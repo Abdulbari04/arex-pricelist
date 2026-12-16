@@ -3,8 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0284c7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="أركس ووتر">
     <title>أركس ووتر (Arex Water) - منظومة الكتالوجات وعروض الأسعار</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +89,7 @@
                 padding: 0 !important;
                 overflow: visible !important;
             }
-            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #quickSaveAuthModal, #publicShareModal, .no-print {
+            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, .no-print {
                 display: none !important;
             }
             #quoteModal {
@@ -636,10 +642,74 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">أركس ووتر (Arex Water)</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.37</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.38</span>
             </div>
         </div>
     </footer>
+
+    <!-- إشعار تثبيت التطبيق عبر المتصفح لمدة 10 ثوانٍ -->
+    <div id="installNotificationBanner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-2xl bg-slate-900/95 dark:bg-[#0f172a]/95 text-white backdrop-blur-md rounded-2xl border border-sky-400/50 shadow-2xl overflow-hidden no-print">
+        <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-xl shrink-0 shadow">
+                    📲
+                </div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-black text-white">تثبيت «أركس ووتر» كبرنامج على جهازك</span>
+                        <span id="installCountdownBadge" class="px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/40 text-[11px] font-black">10 ث</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-300 font-semibold mt-0.5 leading-relaxed">
+                        اضغط «تثبيت التطبيق» لإضافته وسط برامج جهازك (كمبيوتر أو هاتف — متاح لأي عدد من الأجهزة).
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button type="button" onclick="triggerAppInstall()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-black text-xs sm:text-sm shadow transition whitespace-nowrap">
+                    ⬇️ تثبيت التطبيق
+                </button>
+                <button type="button" onclick="dismissInstallNotification()" title="إغلاق الإشعار" aria-label="إغلاق الإشعار" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-black flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+        </div>
+        <!-- شريط تنازلي لمدة 10 ثوانٍ -->
+        <div class="w-full h-1 bg-slate-800">
+            <div id="installProgressBar" class="h-full bg-gradient-to-l from-sky-400 to-teal-400 transition-all duration-100 ease-linear" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <!-- نافذة خطوات التثبيت اليدوي عند عدم ظهور نافذة المتصفح تلقائياً -->
+    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📲</span>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">تثبيت «أركس ووتر» وسط برامجك</h3>
+                </div>
+                <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-black">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
+                يمكنك تثبيت المنظومة على <strong>أي عدد من الهواتف أو أجهزة الكمبيوتر</strong> لتظهر كبرنامج مستقل ضمن تطبيقاتك:
+            </p>
+            <div class="space-y-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800">
+                    <div class="font-black text-sky-800 dark:text-sky-300 mb-1">💻 الكمبيوتر (Chrome / Edge):</div>
+                    <p>اضغط على أيقونة التثبيت في شريط العنوان بالأعلى، أو افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت أركس ووتر» / «Install»</strong>.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+                    <div class="font-black text-emerald-800 dark:text-emerald-300 mb-1">📱 أندرويد (Chrome):</div>
+                    <p>افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+                    <div class="font-black text-indigo-800 dark:text-indigo-300 mb-1">🍎 آيفون / آيباد (Safari):</div>
+                    <p>اضغط على زر المشاركة (مربع بسهم للأعلى) ثم اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeInstallGuideModal()" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow transition">فهمت</button>
+        </div>
+    </div>
 
     <!-- الشريط السفلي العائم للسلة مع زر X علوي يمين لإلغاء وتفريغ السلة -->
     <div id="floatingCartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3 no-print">
@@ -817,6 +887,160 @@
     </div>
 
     <script>
+        // =====================================================================
+        // 0. تهيئة PWA (Manifest + Service Worker) وإشعار التثبيت لمدة 10 ثوانٍ
+        // =====================================================================
+        let deferredInstallPrompt = null;
+        let installBannerTimerId = null;
+        let installBannerIntervalId = null;
+
+        function setupPwaSupport() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0284c7"/><path d="M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/></svg>`;
+                const iconDataUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+                const manifestObj = {
+                    name: 'أركس ووتر - Arex Water',
+                    short_name: 'أركس ووتر',
+                    description: 'منظومة الكتالوجات وعروض الأسعار — أركس ووتر (Arex Water)',
+                    start_url: window.location.href,
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'any',
+                    background_color: '#0f172a',
+                    theme_color: '#0284c7',
+                    dir: 'rtl',
+                    lang: 'ar',
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: '192x192 512x512',
+                            type: 'image/svg+xml',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = manifestUrl;
+                document.head.appendChild(manifestLink);
+
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                    const swCode = `
+                        const CACHE_NAME = 'arex-water-v238';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                fetch(event.request).catch(() => caches.match(event.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch((err) => {
+                        console.warn('Service Worker registration skipped:', err);
+                    });
+                }
+            } catch (err) {
+                console.warn('PWA setup error:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            dismissInstallNotification();
+            showToast('✅ تم تثبيت «أركس ووتر» كبرنامج بنجاح على جهازك!');
+        });
+
+        function startTenSecondInstallNotification() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) return;
+
+            const banner = document.getElementById('installNotificationBanner');
+            const badge = document.getElementById('installCountdownBadge');
+            const bar = document.getElementById('installProgressBar');
+            if (!banner || !badge || !bar) return;
+
+            clearTimeout(installBannerTimerId);
+            clearInterval(installBannerIntervalId);
+
+            const durationMs = 10000;
+            const startedAt = Date.now();
+            banner.classList.remove('hidden');
+            badge.textContent = '10 ث';
+            bar.style.width = '100%';
+
+            installBannerIntervalId = setInterval(() => {
+                const elapsed = Date.now() - startedAt;
+                const remainingMs = Math.max(0, durationMs - elapsed);
+                const remainingSec = Math.ceil(remainingMs / 1000);
+                const pct = (remainingMs / durationMs) * 100;
+
+                badge.textContent = `${remainingSec} ث`;
+                bar.style.width = `${pct}%`;
+
+                if (remainingMs <= 0) {
+                    dismissInstallNotification();
+                }
+            }, 100);
+
+            installBannerTimerId = setTimeout(() => {
+                dismissInstallNotification();
+            }, durationMs);
+        }
+
+        function dismissInstallNotification() {
+            clearTimeout(installBannerTimerId);
+            clearInterval(installBannerIntervalId);
+            const banner = document.getElementById('installNotificationBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function triggerAppInstall() {
+            if (deferredInstallPrompt) {
+                const promptEvent = deferredInstallPrompt;
+                deferredInstallPrompt = null;
+                dismissInstallNotification();
+                try {
+                    promptEvent.prompt();
+                    const choiceResult = await promptEvent.userChoice;
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        showToast('✅ جاري تثبيت «أركس ووتر» وسط برامج جهازك...');
+                    } else {
+                        showToast('يمكنك التثبيت في أي وقت من قائمة المتصفح');
+                    }
+                } catch (err) {
+                    openInstallGuideModal();
+                }
+                return;
+            }
+            dismissInstallNotification();
+            openInstallGuideModal();
+        }
+
+        function openInstallGuideModal() {
+            const modal = document.getElementById('installGuideModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeInstallGuideModal() {
+            const modal = document.getElementById('installGuideModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         // =====================================================================
         // 1. إعدادات الربط السحابي مع Supabase (متوافقة مع مفتاح sb_publishable)
         // =====================================================================
@@ -1487,7 +1711,6 @@
 
             setCloudIndicator('syncing');
             try {
-                // محاولة تحديث السجل الموجود أولاً حسب code
                 const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?code=eq.${encodeURIComponent(code)}`, {
                     method: 'PATCH',
                     headers: {
@@ -1514,7 +1737,6 @@
                     }
                 }
 
-                // إدراج سجل جديد إذا لم يكن موجوداً
                 const postRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
                     method: 'POST',
                     headers: {
@@ -1826,7 +2048,6 @@
             showToast(`💾 تم حفظ ومزامنة عرض السعر (${quoteNum}) في قائمة عروضي بنجاح`);
         }
 
-        // مشاركة عرض السعر للجميع وتخزينه في «عروض الجميع»
         function openPublicShareModal() {
             if (appState.cartLines.length === 0) {
                 showToast('أضف أصنافاً أولاً إلى عرض السعر قبل المشاركة');
@@ -2078,7 +2299,7 @@
         }
 
         // =====================================================================
-        // 5. المزامنة السحابية الفورية مع Supabase (الأصناف + الحسابات + العروض + الكتالوجات)
+        // 5. المزامنة السحابية الفورية مع Supabase
         // =====================================================================
         function setCloudIndicator(status) {
             const dot = document.getElementById('cloudStatusDot');
@@ -2131,7 +2352,6 @@
                 const productRows = rows.filter(r => r && r.cat !== SYS_SYNC_CATEGORY);
                 const sysRows = rows.filter(r => r && r.cat === SYS_SYNC_CATEGORY);
 
-                // 1) مزامنة الأصناف المخصصة (باستثناء سجلات النظام)
                 customItems = productRows.map(r => ({
                     id: Number(r.id),
                     category: r.cat || 'fittings',
@@ -2145,7 +2365,6 @@
                     createdAt: r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : ''
                 }));
 
-                // 2) استخراج ودمج سجلات النظام (حسابات المستخدمين، عروضي الخاصة، عروض الجميع، الكتالوجات المخصصة)
                 const cloudUsers = [];
                 const cloudPersonalQuotes = [];
                 const cloudPublicQuotes = [];
@@ -2170,7 +2389,6 @@
                     }
                 });
 
-                // دمج الكتالوجات المخصصة وأي كتالوجات واردة في الأصناف
                 customCatalogs = mergeByKey(cloudCatalogs, customCatalogs, c => String(c.id));
                 customItems.forEach(item => {
                     if (item.category && !customCatalogs.some(c => c.id === item.category) && !baseCatalogs.some(b => b.id === item.category) && !systemSpecialCatalogs.some(s => s.id === item.category)) {
@@ -2184,7 +2402,6 @@
                 localStorage.setItem('arex_custom_catalogs_v1', JSON.stringify(customCatalogs));
                 rebuildCatalogsList();
 
-                // دمج حسابات المستخدمين
                 appState.quoteUsers = mergeByKey(cloudUsers, appState.quoteUsers, u => String(u.password || u.id));
                 localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
 
@@ -2196,11 +2413,9 @@
                     }
                 }
 
-                // دمج عروضي الخاصة
                 appState.savedQuotes = mergeByKey(cloudPersonalQuotes, appState.savedQuotes, q => `${q.userId || 'anon'}_${q.id}`);
                 localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
 
-                // دمج عروض الجميع
                 appState.publicQuotes = mergeByKey(cloudPublicQuotes, appState.publicQuotes, q => String(q.id));
                 localStorage.setItem('arex_public_quotes_v1', JSON.stringify(appState.publicQuotes));
 
@@ -3141,150 +3356,149 @@
                 document.getElementById('adminLockBox').classList.add('hidden');
                 document.getElementById('adminDashboardBox').classList.remove('hidden');
                 fetchCloudProducts(false);
-                updateAdminBadges();
                 renderAdminItems();
-                showToast('تم فتح لوحة مراجعة الأدمن ومزامنة الأصناف السحابية');
+                showToast('تم فتح لوحة مراجعة الأدمن بنجاح');
             } else {
-                showToast('رمز المرور غير صحيح (تلميح: e20)');
+                showToast('رمز الإدارة غير صحيح');
             }
         }
 
         function lockAdmin() {
             appState.adminUnlocked = false;
+            document.getElementById('adminDashboardBox').classList.add('hidden');
+            document.getElementById('adminLockBox').classList.remove('hidden');
             goHome();
         }
 
         function renderAdminItems() {
-            const container = document.getElementById('adminItemsList');
-            if (!container) return;
-            const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
-            if (visibleCustom.length === 0) {
-                container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center">
-                    <p class="text-sm sm:text-base font-bold text-slate-500">لا توجد أصناف مضافة في قاعدة البيانات السحابية حالياً.</p>
-                </div>`;
-                return;
-            }
+            const list = document.getElementById('adminItemsList');
+            if (!list) return;
 
             const selectableCats = getSelectableItemCatalogs();
 
-            container.innerHTML = visibleCustom.map(item => {
+            const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
+            if (visibleCustom.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center">
+                        <p class="text-sm font-bold text-slate-500">لا توجد أصناف مضافة في السحابة حالياً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = visibleCustom.map(item => {
                 const isPending = item.status === 'pending';
                 return `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl border ${isPending ? 'border-amber-400' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-black ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                                ${isPending ? '⏳ بانتظار الاعتماد' : '✅ معتمد ومنشور في الموقع'}
-                            </span>
-                            <span class="text-xs text-slate-400 font-bold">ID: ${item.id}</span>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border ${isPending ? 'border-amber-400' : 'border-emerald-300/80 dark:border-emerald-800'} p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-black ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                    ${isPending ? '⏳ بانتظار الاعتماد' : '✅ معتمد'}
+                                </span>
+                                <span class="text-xs text-slate-400 font-bold">ID: ${item.id}</span>
+                            </div>
+                            <button onclick="deleteAdminItem(${item.id})" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-extrabold transition">حذف الصنف نهائياً</button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">اسم الصنف</label>
-                                <input type="text" id="adm-name-${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div class="lg:col-span-2">
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">اسم الصنف</label>
+                                <input type="text" id="adm_name_${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">الكود</label>
-                                <input type="text" id="adm-code-${item.id}" value="${item.code}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase">
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الكود</label>
+                                <input type="text" id="adm_code_${item.id}" value="${item.code}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold uppercase">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">السعر (ج.م)</label>
-                                <input type="number" step="0.01" id="adm-price-${item.id}" value="${item.price}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">السعر (ج.م)</label>
+                                <input type="number" step="0.01" id="adm_price_${item.id}" value="${item.price}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-black text-sky-600">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">الوحدة</label>
-                                <select id="adm-unit-${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                                    ${['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
-                                </select>
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">المورد</label>
+                                <input type="text" id="adm_supplier_${item.id}" value="${item.supplier.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">الكتالوج</label>
-                                <select id="adm-cat-${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الكتالوج</label>
+                                <select id="adm_cat_${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                                     ${selectableCats.map(c => `<option value="${c.id}" ${item.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">المورد</label>
-                                <input type="text" id="adm-sup-${item.id}" value="${item.supplier.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 mb-1">الضريبة</label>
-                                <select id="adm-tax-${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                                    <option value="false" ${!item.taxInclusive ? 'selected' : ''}>غير شامل</option>
-                                    <option value="true" ${item.taxInclusive ? 'selected' : ''}>شامل الضريبة</option>
+                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الوحدة</label>
+                                <select id="adm_unit_${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                    ${['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                            <button onclick="deleteCustomItem(${item.id})" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition">🗑️ حذف الصنف</button>
-                            <button onclick="saveAndApproveItem(${item.id}, '${item.status}')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition">💾 حفظ التعديل</button>
-                            <button onclick="saveAndApproveItem(${item.id}, 'approved')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition">✅ اعتماد ونشر في الموقع</button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="saveAdminItem(${item.id}, false)" class="flex-1 h-10 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition">حفظ التعديل</button>
+                                <button onclick="saveAdminItem(${item.id}, true)" class="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition">✅ اعتماد ونشر</button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        async function saveAndApproveItem(id, newStatus) {
-            const idx = customItems.findIndex(i => String(i.id) === String(id));
-            if (idx === -1) return;
-            const oldPrice = Number(customItems[idx].price || 0);
+        async function saveAdminItem(itemId, approveNow = false) {
+            const existingItem = customItems.find(i => Number(i.id) === Number(itemId));
+            const oldPrice = existingItem ? Number(existingItem.price) : 0;
 
-            const name = document.getElementById(`adm-name-${id}`).value.trim();
-            const code = document.getElementById(`adm-code-${id}`).value.trim().toUpperCase();
-            const price = parseFloat(document.getElementById(`adm-price-${id}`).value);
-            const unit = document.getElementById(`adm-unit-${id}`).value;
-            const category = document.getElementById(`adm-cat-${id}`).value;
-            const supplier = document.getElementById(`adm-sup-${id}`).value.trim();
-            const taxInclusive = document.getElementById(`adm-tax-${id}`).value === 'true';
+            const updatedFields = {
+                name: document.getElementById(`adm_name_${itemId}`).value.trim(),
+                code: document.getElementById(`adm_code_${itemId}`).value.trim().toUpperCase(),
+                price: parseFloat(document.getElementById(`adm_price_${itemId}`).value) || 0,
+                supplier: document.getElementById(`adm_supplier_${itemId}`).value.trim(),
+                cat: document.getElementById(`adm_cat_${itemId}`).value,
+                unit: document.getElementById(`adm_unit_${itemId}`).value
+            };
+            if (approveNow) updatedFields.status = 'approved';
 
-            if (!name || !code || isNaN(price) || price <= 0) {
-                showToast('تأكد من إدخال الاسم والكود والسعر بشكل صحيح');
-                return;
-            }
-
-            if (Math.abs(oldPrice - price) >= 0.01) {
-                recordPriceChangeHistory(customItems[idx], oldPrice, price, 'تحديث السعر من لوحة الإدارة');
-            }
-
-            setCloudIndicator('syncing');
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${itemId}`, {
                     method: 'PATCH',
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Content-Type': 'application/json',
                         'Prefer': 'return=representation'
                     },
-                    body: JSON.stringify({
-                        name,
-                        code,
-                        price,
-                        unit,
-                        cat: category,
-                        supplier,
-                        is_inclusive: taxInclusive,
-                        status: newStatus
-                    })
+                    body: JSON.stringify(updatedFields)
                 });
-                if (!res.ok) throw new Error('Update failed');
+                if (!res.ok) throw new Error('Patch failed');
+                if (existingItem && Math.abs(oldPrice - updatedFields.price) >= 0.01) {
+                    recordPriceChangeHistory(existingItem, oldPrice, updatedFields.price, approveNow ? 'تعديل واعتماد الأدمن' : 'تحديث سعر بواسطة الأدمن');
+                }
                 await fetchCloudProducts(false);
-                showToast(newStatus === 'approved' ? '✅ تم اعتماد الصنف سحابياً وإزالة علامة المراجعة على كل الأجهزة!' : '☁️ تم حفظ تعديلات الصنف في السحابة');
+                showToast(approveNow ? '✅ تم اعتماد الصنف ونشره سحابياً على كل الأجهزة' : 'تم حفظ التعديلات سحابياً');
             } catch (err) {
-                console.error('Supabase update error:', err);
-                customItems[idx] = { ...customItems[idx], name, code, price, unit, category, supplier, taxInclusive, status: newStatus };
-                syncItemsStorage();
-                renderAdminItems();
-                setCloudIndicator('offline');
-                showToast('تم الحفظ محلياً (تعذر تحديث السحابة)');
+                console.error('Supabase patch error:', err);
+                const idx = customItems.findIndex(i => Number(i.id) === Number(itemId));
+                if (idx !== -1) {
+                    if (Math.abs(oldPrice - updatedFields.price) >= 0.01) {
+                        recordPriceChangeHistory(customItems[idx], oldPrice, updatedFields.price, approveNow ? 'تعديل واعتماد الأدمن' : 'تحديث سعر بواسطة الأدمن');
+                    }
+                    customItems[idx] = {
+                        ...customItems[idx],
+                        name: updatedFields.name,
+                        code: updatedFields.code,
+                        price: updatedFields.price,
+                        supplier: updatedFields.supplier,
+                        category: updatedFields.cat,
+                        unit: updatedFields.unit,
+                        status: updatedFields.status || customItems[idx].status
+                    };
+                    syncItemsStorage();
+                    renderAdminItems();
+                }
+                showToast('تم التحديث محلياً');
             }
         }
 
-        async function deleteCustomItem(id) {
-            setCloudIndicator('syncing');
+        async function deleteAdminItem(itemId) {
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${id}`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${itemId}`, {
                     method: 'DELETE',
                     headers: {
                         'apikey': SUPABASE_KEY,
@@ -3292,26 +3506,19 @@
                     }
                 });
                 if (!res.ok) throw new Error('Delete failed');
-                appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(id));
-                saveCartLines();
-                updateFloatingBar();
                 await fetchCloudProducts(false);
-                showToast('🗑️ تم حذف الصنف نهائياً من قاعدة البيانات السحابية');
+                showToast('تم حذف الصنف نهائياً من السحابة');
             } catch (err) {
                 console.error('Supabase delete error:', err);
-                customItems = customItems.filter(i => String(i.id) !== String(id));
-                appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(id));
-                saveCartLines();
+                customItems = customItems.filter(i => Number(i.id) !== Number(itemId));
                 syncItemsStorage();
-                updateFloatingBar();
                 renderAdminItems();
-                setCloudIndicator('offline');
-                showToast('تم الحذف من النسخة المحلية');
+                showToast('تم حذف الصنف');
             }
         }
 
         // =====================================================================
-        // 11. سلة عرض السعر والطباعة والتصدير (ورقة واحدة + رقم عرض سعر تسلسلي)
+        // 11. إدارة سلة عرض السعر + التكرار + التعديل + الطباعة والتصدير
         // =====================================================================
         function updateCartQty(itemId, delta) {
             const item = findItemById(itemId);
@@ -3325,234 +3532,209 @@
             if (existingIdx === -1) {
                 if (delta > 0) {
                     appState.cartLines.push({
-                        lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        itemId: String(item.id),
-                        qty: delta,
-                        customBasePrice: item.price,
+                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        itemId: item.id,
+                        qty: Number(delta),
+                        customBasePrice: null,
                         note: ''
                     });
                 }
             } else {
-                const next = Math.max(0, appState.cartLines[existingIdx].qty + delta);
-                if (next === 0) {
+                const newQty = Number(appState.cartLines[existingIdx].qty || 0) + Number(delta);
+                if (newQty <= 0) {
                     appState.cartLines.splice(existingIdx, 1);
                 } else {
-                    appState.cartLines[existingIdx].qty = next;
+                    appState.cartLines[existingIdx].qty = Number(newQty.toFixed(2));
                 }
             }
 
             saveCartLines();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
             updateFloatingBar();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderSmartCatalogBar();
+                renderCatalogItems();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
             if (!document.getElementById('quoteModal').classList.contains('hidden')) {
                 renderQuoteTable();
             }
         }
 
-        function setItemDirectCartQty(itemId, rawVal) {
+        function setItemDirectCartQty(itemId, rawValue) {
             const item = findItemById(itemId);
             if (!item) return;
 
-            const parsed = parseFloat(rawVal);
-            const existingIdx = appState.cartLines.findIndex(l => String(l.itemId) === String(itemId));
-
+            const parsed = parseFloat(rawValue);
             if (isNaN(parsed) || parsed <= 0) {
-                if (existingIdx !== -1) {
-                    appState.cartLines.splice(existingIdx, 1);
-                }
+                appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(itemId));
             } else {
-                if (appState.cartLines.length === 0) {
-                    ensureActiveQuoteNumber();
-                }
+                const cleanQty = Number(parsed.toFixed(2));
+                const existingIdx = appState.cartLines.findIndex(l => String(l.itemId) === String(itemId));
                 if (existingIdx === -1) {
+                    if (appState.cartLines.length === 0) ensureActiveQuoteNumber();
                     appState.cartLines.push({
-                        lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        itemId: String(item.id),
-                        qty: parsed,
-                        customBasePrice: item.price,
+                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        itemId: item.id,
+                        qty: cleanQty,
+                        customBasePrice: null,
                         note: ''
                     });
                 } else {
-                    appState.cartLines[existingIdx].qty = parsed;
+                    appState.cartLines[existingIdx].qty = cleanQty;
                 }
             }
 
             saveCartLines();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
             updateFloatingBar();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderSmartCatalogBar();
+                renderCatalogItems();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
             if (!document.getElementById('quoteModal').classList.contains('hidden')) {
                 renderQuoteTable();
             }
         }
 
         function updateLineQty(lineId, newQty) {
-            const line = appState.cartLines.find(l => l.lineId === lineId);
-            if (!line) return;
-            const parsed = parseFloat(newQty);
-            if (isNaN(parsed) || parsed <= 0) {
-                removeLine(lineId);
-                return;
+            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
+            if (idx === -1) return;
+            const q = parseFloat(newQty);
+            if (isNaN(q) || q <= 0) {
+                appState.cartLines.splice(idx, 1);
+            } else {
+                appState.cartLines[idx].qty = Number(q.toFixed(2));
             }
-            line.qty = parsed;
             saveCartLines();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
             updateFloatingBar();
             renderQuoteTable();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderSmartCatalogBar();
+                renderCatalogItems();
+            }
         }
 
-        function updateLineUnitPrice(lineId, newPriceInput) {
-            const line = appState.cartLines.find(l => l.lineId === lineId);
-            const item = line ? findItemById(line.itemId) : null;
-            if (!line || !item) return;
+        function updateLinePrice(lineId, inputDisplayPrice) {
+            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
+            if (idx === -1) return;
+            const line = appState.cartLines[idx];
+            const item = findItemById(line.itemId);
+            if (!item) return;
 
-            const parsed = parseFloat(newPriceInput);
-            if (isNaN(parsed) || parsed < 0) return;
+            let val = parseFloat(inputDisplayPrice);
+            if (isNaN(val) || val < 0) val = 0;
 
-            const oldBase = Number(line.customBasePrice ?? item.price);
-            const newBase = (!item.taxInclusive && appState.includeVat) ? (parsed / 1.14) : parsed;
-            if (Math.abs(oldBase - newBase) >= 0.01) {
-                recordPriceChangeHistory(item, oldBase, newBase, 'تعديل سعر الوحدة داخل عرض السعر');
+            if (!item.taxInclusive && appState.includeVat) {
+                line.customBasePrice = Number((val / 1.14).toFixed(4));
+            } else {
+                line.customBasePrice = Number(val.toFixed(4));
             }
-            line.customBasePrice = Number(newBase.toFixed(4));
+
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
         }
 
         function updateLineNote(lineId, noteVal) {
-            const line = appState.cartLines.find(l => l.lineId === lineId);
-            if (!line) return;
-            line.note = noteVal;
+            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
+            if (idx === -1) return;
+            appState.cartLines[idx].note = noteVal;
             saveCartLines();
         }
 
-        function duplicateLine(lineId) {
+        function duplicateQuoteLine(lineId) {
             const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
             if (idx === -1) return;
             const original = appState.cartLines[idx];
             const copy = {
                 ...original,
-                lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+                lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                note: original.note ? `${original.note} (نسخة إضافية)` : 'سعر / بند إضافي'
             };
             appState.cartLines.splice(idx + 1, 0, copy);
             saveCartLines();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
             updateFloatingBar();
             renderQuoteTable();
-            showToast('تم تكرار البند في عرض السعر');
+            showToast('تم تكرار الصنف لإضافة سعر أو ملاحظة مختلفة');
         }
 
-        function removeLine(lineId) {
+        function removeQuoteLine(lineId) {
             appState.cartLines = appState.cartLines.filter(l => l.lineId !== lineId);
             saveCartLines();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
             updateFloatingBar();
             renderQuoteTable();
-        }
-
-        function getCartTotals() {
-            let subtotalBeforeTax = 0;
-            let vatAmount = 0;
-
-            appState.cartLines.forEach(line => {
-                const item = findItemById(line.itemId);
-                if (!item) return;
-                const qty = Number(line.qty || 0);
-                const baseUnit = Number(line.customBasePrice ?? item.price);
-                const lineBaseTotal = qty * baseUnit;
-
-                if (item.taxInclusive) {
-                    const net = lineBaseTotal / 1.14;
-                    const tax = lineBaseTotal - net;
-                    subtotalBeforeTax += net;
-                    if (appState.includeVat) {
-                        vatAmount += tax;
-                    }
-                } else {
-                    subtotalBeforeTax += lineBaseTotal;
-                    if (appState.includeVat) {
-                        vatAmount += lineBaseTotal * 0.14;
-                    }
-                }
-            });
-
-            const grossAfterVat = subtotalBeforeTax + vatAmount;
-            const withholdingAmount = appState.includeWithholdingTax ? (subtotalBeforeTax * 0.01) : 0;
-            const grandTotal = grossAfterVat - withholdingAmount;
-
-            return {
-                subtotalBeforeTax,
-                vatAmount,
-                withholdingAmount,
-                grandTotal,
-                itemsCount: appState.cartLines.length
-            };
-        }
-
-        function updateFloatingBar() {
-            const totals = getCartTotals();
-            const headerBadge = document.getElementById('headerCartCount');
-            const headerClearBtn = document.getElementById('headerClearCartBtn');
-            const bar = document.getElementById('floatingCartBar');
-            const countBadge = document.getElementById('floatingCountBadge');
-            const totalAmt = document.getElementById('floatingTotalAmount');
-
-            if (headerBadge) headerBadge.textContent = totals.itemsCount;
-            if (headerClearBtn) {
-                if (totals.itemsCount > 0) {
-                    headerClearBtn.classList.remove('hidden');
-                    headerClearBtn.classList.add('inline-flex');
-                } else {
-                    headerClearBtn.classList.add('hidden');
-                    headerClearBtn.classList.remove('inline-flex');
-                }
-            }
-            if (countBadge) countBadge.textContent = totals.itemsCount;
-            if (totalAmt) totalAmt.textContent = `${formatNum(totals.grandTotal)} ج.م`;
-
-            if (bar) {
-                if (totals.itemsCount > 0) bar.classList.remove('hidden');
-                else bar.classList.add('hidden');
-            }
-
-            if (!appState.currentCatalogId) {
-                renderHomeCatalogs();
-            } else if (!['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderSmartCatalogBar();
+                renderCatalogItems();
             }
         }
 
         function cancelAndClearCart() {
             if (appState.cartLines.length === 0) return;
             appState.cartLines = [];
+            appState.includeWithholdingTax = false;
+            const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
+            if (quoteWhCb) quoteWhCb.checked = false;
             saveCartLines();
             updateFloatingBar();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderSmartCatalogBar();
+                renderCatalogItems();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
             if (!document.getElementById('quoteModal').classList.contains('hidden')) {
                 renderQuoteTable();
             }
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
-            }
-            showToast('تم إلغاء وتفريغ سلة عرض السعر');
+            showToast('تم إلغاء وتفريغ السلة');
         }
 
         function clearCart() {
-            appState.cartLines = [];
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
+            cancelAndClearCart();
+        }
+
+        function getCartTotals() {
+            let subtotal = 0;
+            let itemsCount = 0;
+            appState.cartLines.forEach(line => {
+                const item = findItemById(line.itemId);
+                if (!item) return;
+                const unitPrice = getLineEffectiveUnitPrice(line, item);
+                subtotal += unitPrice * Number(line.qty || 0);
+                itemsCount += 1;
+            });
+            const vatAmount = appState.includeVat ? subtotal * 0.14 : 0;
+            const withholdingAmount = appState.includeWithholdingTax ? subtotal * 0.01 : 0;
+            const grandTotal = subtotal + vatAmount - withholdingAmount;
+            return { subtotal, vatAmount, withholdingAmount, grandTotal, itemsCount };
+        }
+
+        function updateFloatingBar() {
+            const totals = getCartTotals();
+            const headerBadge = document.getElementById('headerCartCount');
+            const headerClearBtn = document.getElementById('headerClearCartBtn');
+            const floatingBar = document.getElementById('floatingCartBar');
+            const floatingCount = document.getElementById('floatingCountBadge');
+            const floatingTotal = document.getElementById('floatingTotalAmount');
+
+            if (headerBadge) headerBadge.textContent = totals.itemsCount;
+            if (headerClearBtn) {
+                if (totals.itemsCount > 0) {
+                    headerClearBtn.classList.remove('hidden');
+                    headerClearBtn.classList.add('flex');
+                } else {
+                    headerClearBtn.classList.add('hidden');
+                    headerClearBtn.classList.remove('flex');
+                }
+            }
+            if (floatingCount) floatingCount.textContent = totals.itemsCount;
+            if (floatingTotal) floatingTotal.textContent = `${formatNum(totals.grandTotal)} ج.م`;
+
+            if (floatingBar) {
+                if (totals.itemsCount > 0) floatingBar.classList.remove('hidden');
+                else floatingBar.classList.add('hidden');
             }
         }
 
@@ -3562,7 +3744,7 @@
             } else {
                 updateQuoteNumberDisplay();
             }
-            document.getElementById('quoteDateLabel').textContent = 'التاريخ: ' + new Date().toLocaleDateString('ar-EG');
+            document.getElementById('quoteDateLabel').textContent = `التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
             const quoteVatCb = document.getElementById('quoteVatCheckbox');
             if (quoteVatCb) quoteVatCb.checked = appState.includeVat;
             const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
@@ -3580,37 +3762,45 @@
             if (!tbody) return;
 
             if (appState.cartLines.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-bold">السلة فارغة — أضف أصنافاً من أي كتالوج لتكوين عرض السعر.</td></tr>`;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="p-8 text-center text-slate-500 font-bold">السلة فارغة — أضف أصنافاً من الكتالوجات لتكوين عرض السعر.</td>
+                    </tr>
+                `;
             } else {
-                tbody.innerHTML = appState.cartLines.map((line, idx) => {
+                tbody.innerHTML = appState.cartLines.map((line, index) => {
                     const item = findItemById(line.itemId);
                     if (!item) return '';
-                    const unitPriceShown = getLineEffectiveUnitPrice(line, item);
-                    const rowTotal = Number(line.qty || 0) * unitPriceShown;
-                    const isPipe = item.category === 'pipes' || item.unit === 'بالمتر';
-                    const pipeHint = isPipe ? ` <span class="text-[11px] text-teal-600 font-bold">(${(Number(line.qty || 0) / 6).toFixed(2)} عود)</span>` : '';
+                    const unitPrice = getLineEffectiveUnitPrice(line, item);
+                    const lineTotal = unitPrice * Number(line.qty || 0);
+                    const isModified = line.customBasePrice !== null && line.customBasePrice !== undefined;
 
                     return `
                         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                            <td class="p-2 text-center font-black text-slate-400">${idx + 1}</td>
-                            <td class="p-2 font-extrabold text-slate-600 dark:text-slate-300 whitespace-nowrap">${item.code}</td>
+                            <td class="p-2 text-center font-bold text-slate-400">${index + 1}</td>
+                            <td class="p-2 font-extrabold text-slate-600 dark:text-slate-300">${item.code}</td>
                             <td class="p-2">
-                                <div class="font-extrabold text-slate-900 dark:text-white leading-snug">${item.name}${pipeHint}</div>
-                                <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" oninput="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة للبند (اختياري)..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold outline-none focus:border-sky-500">
+                                <div class="font-extrabold text-slate-900 dark:text-white">${item.name}</div>
+                                <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" onchange="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة أو مواصفة مخصصة لهذا البند..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-semibold outline-none focus:border-sky-500">
                             </td>
                             <td class="p-2 text-center">
-                                <div class="inline-flex items-center justify-center gap-1">
+                                <div class="inline-flex items-center gap-1">
                                     <input type="number" step="any" min="0.1" value="${line.qty}" onchange="updateLineQty('${line.lineId}', this.value)" class="w-16 h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-black text-xs sm:text-sm outline-none focus:border-sky-500">
-                                    <span class="text-xs text-slate-500 font-bold">${item.unit}</span>
+                                    <span class="text-[11px] font-bold text-slate-500">${item.unit}</span>
                                 </div>
                             </td>
                             <td class="p-2">
-                                <input type="number" step="0.01" min="0" value="${Number(unitPriceShown.toFixed(2))}" onchange="updateLineUnitPrice('${line.lineId}', this.value)" class="w-24 sm:w-28 h-8 px-2 rounded-lg bg-sky-50/70 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 font-black text-sky-700 dark:text-sky-300 text-xs sm:text-sm outline-none focus:border-sky-500">
+                                <div class="flex items-center gap-1">
+                                    <input type="number" step="0.01" min="0" value="${Number(unitPrice.toFixed(2))}" onchange="updateLinePrice('${line.lineId}', this.value)" class="w-24 h-8 px-2 rounded-lg ${isModified ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'} border font-black text-xs sm:text-sm outline-none focus:border-sky-500">
+                                    <span class="text-[11px] font-bold text-slate-400">ج.م</span>
+                                </div>
                             </td>
-                            <td class="p-2 font-black text-slate-900 dark:text-white whitespace-nowrap">${formatNum(rowTotal)} ج.م</td>
-                            <td class="p-2 text-center no-print whitespace-nowrap">
-                                <button onclick="duplicateLine('${line.lineId}')" title="تكرار البند" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-black transition">⧉</button>
-                                <button onclick="removeLine('${line.lineId}')" title="حذف البند" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-black transition">✕</button>
+                            <td class="p-2 font-black text-sky-600 dark:text-sky-400 whitespace-nowrap">${formatNum(lineTotal)} ج.م</td>
+                            <td class="p-2 text-center no-print">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="duplicateQuoteLine('${line.lineId}')" title="تكرار الصنف بسعر أو ملاحظة أخرى" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-extrabold transition">تكرار</button>
+                                    <button onclick="removeQuoteLine('${line.lineId}')" title="حذف البند" class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-black transition">✕</button>
+                                </div>
                             </td>
                         </tr>
                     `;
@@ -3618,7 +3808,7 @@
             }
 
             const totals = getCartTotals();
-            document.getElementById('quoteSubtotal').textContent = `${formatNum(totals.subtotalBeforeTax)} ج.م`;
+            document.getElementById('quoteSubtotal').textContent = `${formatNum(totals.subtotal)} ج.م`;
             document.getElementById('quoteVatTotal').textContent = `+ ${formatNum(totals.vatAmount)} ج.م`;
             document.getElementById('quoteWithholdingTotal').textContent = `- ${formatNum(totals.withholdingAmount)} ج.م`;
             document.getElementById('quoteGrandTotal').textContent = `${formatNum(totals.grandTotal)} ج.م`;
@@ -3638,31 +3828,36 @@
                 return;
             }
             const quoteNum = ensureActiveQuoteNumber();
-            const customer = document.getElementById('customerNameInput').value.trim();
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل كريم';
             const totals = getCartTotals();
-            let text = `*عرض سعر — أركس ووتر (Arex Water)*\n`;
-            text += `رقم العرض: *${quoteNum}*\n`;
-            if (customer) text += `العميل / المشروع: *${customer}*\n`;
-            text += `التاريخ: ${new Date().toLocaleDateString('ar-EG')}\n`;
-            text += `---------------------------\n`;
+            let msg = `*عرض سعر - أركس ووتر (Arex Water)*\n`;
+            msg += `رقم العرض: *${quoteNum}*\n`;
+            msg += `العميل: *${customer}*\n`;
+            msg += `التاريخ: ${new Date().toLocaleDateString('ar-EG')}\n`;
+            msg += `----------------------------\n`;
 
             appState.cartLines.forEach((line, i) => {
                 const item = findItemById(line.itemId);
                 if (!item) return;
                 const uPrice = getLineEffectiveUnitPrice(line, item);
-                const rTotal = Number(line.qty || 0) * uPrice;
-                text += `${i + 1}. *${item.name}* (${item.code})\n`;
-                text += `   الكمية: ${line.qty} ${item.unit} × ${formatNum(uPrice)} = *${formatNum(rTotal)} ج.م*\n`;
-                if (line.note) text += `   ملاحظة: ${line.note}\n`;
+                const lTotal = uPrice * Number(line.qty || 0);
+                msg += `${i + 1}. *${item.name}* (${item.code})\n`;
+                msg += `   الكمية: ${line.qty} ${item.unit} × ${formatNum(uPrice)} = *${formatNum(lTotal)} ج.م*\n`;
+                if (line.note) msg += `   ملاحظة: ${line.note}\n`;
             });
 
-            text += `---------------------------\n`;
-            text += `الإجمالي قبل الضريبة: ${formatNum(totals.subtotalBeforeTax)} ج.م\n`;
-            if (appState.includeVat) text += `ضريبة القيمة المضافة (14%): + ${formatNum(totals.vatAmount)} ج.م\n`;
-            if (appState.includeWithholdingTax) text += `ضريبة الخصم والتحصيل (1%): - ${formatNum(totals.withholdingAmount)} ج.م\n`;
-            text += `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*`;
+            msg += `----------------------------\n`;
+            msg += `الإجمالي قبل الضريبة: ${formatNum(totals.subtotal)} ج.م\n`;
+            if (appState.includeVat) {
+                msg += `ضريبة القيمة المضافة (14%): +${formatNum(totals.vatAmount)} ج.م\n`;
+            }
+            if (appState.includeWithholdingTax) {
+                msg += `ضريبة الخصم والتحصيل (1%): -${formatNum(totals.withholdingAmount)} ج.م\n`;
+            }
+            msg += `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*`;
 
-            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+            const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
         }
 
         function exportExcelCSV() {
@@ -3671,59 +3866,57 @@
                 return;
             }
             const quoteNum = ensureActiveQuoteNumber();
-            const customer = document.getElementById('customerNameInput').value.trim() || 'عام';
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل';
             const totals = getCartTotals();
-            const safeQuoteTag = quoteNum.replace(/[^a-zA-Z0-9_-]/g, '_');
 
-            const rows = [
-                ['رقم عرض السعر', quoteNum, 'العميل / المشروع', customer, 'التاريخ', new Date().toLocaleDateString('ar-EG')],
-                ['#', 'الكود', 'اسم الصنف', 'الملاحظة', 'الكمية', 'الوحدة', 'سعر الوحدة (ج.م)', 'الإجمالي (ج.م)']
-            ];
+            let csv = '\uFEFF';
+            csv += `رقم عرض السعر,${quoteNum},العميل,${customer},التاريخ,${new Date().toLocaleDateString('ar-EG')}\n`;
+            csv += 'م,الكود,اسم الصنف,ملاحظة,الكمية,الوحدة,سعر الوحدة (ج.م),الإجمالي (ج.م)\n';
 
-            appState.cartLines.forEach((line, idx) => {
+            appState.cartLines.forEach((line, i) => {
                 const item = findItemById(line.itemId);
                 if (!item) return;
                 const uPrice = getLineEffectiveUnitPrice(line, item);
-                const rTotal = Number(line.qty || 0) * uPrice;
-                rows.push([
-                    idx + 1,
-                    item.code,
-                    item.name,
-                    line.note || '',
-                    line.qty,
-                    item.unit,
-                    Number(uPrice.toFixed(2)),
-                    Number(rTotal.toFixed(2))
-                ]);
+                const lTotal = uPrice * Number(line.qty || 0);
+                csv += `${i + 1},"${item.code}","${item.name.replace(/"/g, '""')}","${(line.note || '').replace(/"/g, '""')}",${line.qty},"${item.unit}",${uPrice.toFixed(2)},${lTotal.toFixed(2)}\n`;
             });
 
-            rows.push([]);
-            rows.push(['', '', '', '', '', '', 'الإجمالي قبل الضريبة', Number(totals.subtotalBeforeTax.toFixed(2))]);
-            rows.push(['', '', '', '', '', '', 'ضريبة القيمة المضافة (14%)', Number(totals.vatAmount.toFixed(2))]);
-            rows.push(['', '', '', '', '', '', 'خصم ضريبة الخصم والتحصيل (1%)', Number(-totals.withholdingAmount.toFixed(2))]);
-            rows.push(['', '', '', '', '', '', 'الإجمالي النهائي', Number(totals.grandTotal.toFixed(2))]);
+            csv += `\n,,,,,,الإجمالي قبل الضريبة,${totals.subtotal.toFixed(2)}\n`;
+            if (appState.includeVat) {
+                csv += `,,,,,,ضريبة القيمة المضافة (14%),${totals.vatAmount.toFixed(2)}\n`;
+            }
+            if (appState.includeWithholdingTax) {
+                csv += `,,,,,,خصم ضريبة الخصم والتحصيل (1%),-${totals.withholdingAmount.toFixed(2)}\n`;
+            }
+            csv += `,,,,,,الإجمالي النهائي,${totals.grandTotal.toFixed(2)}\n`;
 
-            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Arex_Water_Quote_${safeQuoteTag}_${Date.now()}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`تم تصدير عرض السعر (${quoteNum}) إلى ملف CSV / Excel`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            const safeNum = quoteNum.replace(/[^a-zA-Z0-9_-]/g, '');
+            link.download = `Arex_Water_Quote_${safeNum}.csv`;
+            link.click();
+            showToast('تم تصدير ملف Excel (CSV) بنجاح');
         }
 
         // =====================================================================
-        // 12. التشغيل الأولي
+        // 12. التشغيل الأولي للمنظومة
         // =====================================================================
-        rebuildCatalogsList();
-        updateThemeLabel();
-        updateAdminBadges();
-        updateQuoteUserBadge();
-        renderHomeCatalogs();
-        updateFloatingBar();
-        fetchCloudProducts(false);
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPwaSupport();
+            startTenSecondInstallNotification();
+
+            updateThemeLabel();
+            rebuildCatalogsList();
+            if (appState.currentQuoteNumber) {
+                updateQuoteNumberDisplay();
+            }
+            updateQuoteUserBadge();
+            updateAdminBadges();
+            updateFloatingBar();
+            renderHomeCatalogs();
+            fetchCloudProducts(false);
+        });
     </script>
 </body>
 </html>
