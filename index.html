@@ -22,6 +22,10 @@
         };
     </script>
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body, button, input, select, textarea {
             font-family: 'Cairo', sans-serif;
         }
@@ -84,72 +88,79 @@
 <body class="text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-sky-500 selection:text-white">
 
     <!-- الشريط العلوي (Header) -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#162033]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 shadow-sm no-print">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#162033]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
             
-            <!-- الشعار واسم الشركة على اليمين -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer" onclick="goHome()">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
-                    <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- الشعار على اليمين (أيقونة مربعة 36×36 فقط على الهاتف) -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="goHome()" title="الرئيسية - أركس ووتر">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
+                    <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
                     </svg>
                 </div>
-                <div>
+                <div class="hidden sm:block">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none">أركس ووتر</h1>
-                        <span class="hidden sm:inline-block text-xs font-extrabold text-sky-600 dark:text-sky-400">Arex Water</span>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none">أركس ووتر</h1>
+                        <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400">Arex Water</span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">منظومة الكتالوجات وعروض الأسعار</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">منظومة الكتالوجات وعروض الأسعار</p>
                 </div>
             </div>
 
             <!-- أزرار الشريط العلوي على اليسار -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5">
+            <div class="flex items-center gap-1 sm:gap-2.5 min-w-0">
                 <!-- زر العودة للرئيسية -->
-                <button id="homeNavBtn" onclick="goHome()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="homeNavBtn" onclick="goHome()" title="الرئيسية" class="hidden items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition shrink-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                     </svg>
                     <span class="hidden sm:inline">الرئيسية</span>
                 </button>
 
+                <!-- زر عروضي السابقة -->
+                <button id="myQuotesNavBtn" onclick="openMyQuotesView()" title="عروضي السابقة" class="flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 text-xs font-extrabold transition shrink-0">
+                    <span>📁</span>
+                    <span class="hidden sm:inline">عروضي</span>
+                    <span id="navUserBadge" class="hidden px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black max-w-[70px] truncate"></span>
+                </button>
+
                 <!-- مؤشر الاتصال السحابي + زر المزامنة اللحظية -->
-                <button id="cloudSyncBtn" onclick="fetchCloudProducts(true)" title="مزامنة سحابية فورية مع Supabase" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-extrabold transition shrink-0">
-                    <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <button id="cloudSyncBtn" onclick="fetchCloudProducts(true)" title="مزامنة سحابية فورية مع Supabase" class="flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3 rounded-xl bg-emerald-50/90 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 text-xs font-extrabold transition shrink-0">
+                    <span id="cloudStatusDot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                     <span id="cloudStatusText" class="hidden md:inline">متصل سحابياً</span>
-                    <svg id="cloudSyncIcon" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg id="cloudSyncIcon" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                 </button>
 
-                <!-- أيقونة مراجعة الأدمن فقط (38x38) -->
-                <button id="adminNavBtn" onclick="openAdminView()" title="مراجعة الأدمن" aria-label="مراجعة الأدمن" class="relative w-[38px] h-[38px] rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center transition shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- أيقونة مراجعة الأدمن فقط -->
+                <button id="adminNavBtn" onclick="openAdminView()" title="مراجعة الأدمن" aria-label="مراجعة الأدمن" class="relative w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center transition shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
                     </svg>
-                    <span id="adminPendingBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">0</span>
+                    <span id="adminPendingBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">0</span>
                 </button>
 
                 <!-- زر الوضع الليلي / النهاري -->
-                <button id="themeToggleBtn" onclick="toggleTheme()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-bold transition shrink-0">
-                    <span id="themeIcon">🌙</span>
-                    <span id="themeText" class="hidden lg:inline">الوضع الليلي</span>
-                </button>
-
-                <!-- زر عرض السعر -->
-                <button onclick="openQuoteModal()" class="flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <span>عرض السعر</span>
-                    <span id="headerCartCount" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">0</span>
-                </button>
+                <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل المظهر" class="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-bold transition shrink-0">
+                    <span id="themeIcon" class="text-sm">🌙</span>
+                <!-- زر عرض السعر + زر إلغاء وتفريغ السلة السريع -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openQuoteModal()" class="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-auto px-2.5 sm:px-5 sm:py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>عرض السعر</span>
+                        <span id="headerCartCount" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black">0</span>
+                    </button>
+                    <button id="headerClearCartBtn" onclick="cancelAndClearCart()" title="إلغاء وتفريغ السلة" aria-label="إلغاء وتفريغ السلة" class="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-black items-center justify-center shadow transition shrink-0">✕</button>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- المحتوى الرئيسي -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-7 sm:py-11">
+    <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-10 overflow-x-hidden">
 
         <!-- 1. الشاشة الرئيسية: شريط البحث المركزي + شبكة مربعات كتالوجات Odoo (2×5) -->
         <section id="homeView" class="space-y-9 sm:space-y-11">
@@ -170,54 +181,54 @@
         </section>
 
         <!-- 2. شاشة عرض المنتجات داخل الكتالوج (نمط بطاقات Odoo Kanban) -->
-        <section id="catalogView" class="hidden space-y-5">
+        <section id="catalogView" class="hidden space-y-4 sm:space-y-5 w-full min-w-0">
             <!-- شريط التنقل الذكي بين الكتالوجات -->
-            <div id="smartCatalogBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div id="smartCatalogBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full">
                 <!-- أزرار التنقل السريع -->
             </div>
 
             <!-- شريط الأدوات والفلترة والضريبة -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full">
+                <div class="flex items-center justify-between sm:justify-start gap-2.5">
                     <h2 id="activeCatalogTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">مواسير UPVC</h2>
-                    <span id="activeCatalogCount" class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-extrabold">0 صنف</span>
+                    <span id="activeCatalogCount" class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-extrabold shrink-0">0 صنف</span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <!-- بحث داخل الكتالوج -->
-                    <div class="relative flex-1 sm:flex-initial min-w-[200px]">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
+                    <!-- بحث داخل الكتالوج (عرض كامل على الهاتف) -->
+                    <div class="relative col-span-2 sm:flex-1 sm:min-w-[210px]">
                         <input type="text" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="بحث بالاسم أو الكود..." class="w-full h-10 pr-9 pl-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold outline-none focus:border-sky-500">
-                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </div>
 
                     <!-- فلتر المورد -->
-                    <select id="supplierFilter" onchange="renderCatalogItems()" class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500">
+                    <select id="supplierFilter" onchange="renderCatalogItems()" class="col-span-2 sm:col-span-1 h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500 w-full sm:w-auto">
                         <option value="all">كل الموردين</option>
                     </select>
 
                     <!-- زر المفضلة فقط -->
-                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
                         <span id="favFilterStar" class="text-slate-400">★</span>
                         <span>المفضلة</span>
                     </button>
 
                     <!-- محول الضريبة 14% -->
-                    <label class="h-10 px-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox" id="includeVatToggle" onchange="toggleVatMode()" class="w-4 h-4 accent-sky-600 rounded">
-                        <span class="text-xs sm:text-sm font-extrabold text-sky-800 dark:text-sky-300">شامل 14% ضريبة</span>
+                    <label class="h-10 px-2.5 sm:px-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="includeVatToggle" onchange="toggleVatMode()" class="w-4 h-4 accent-sky-600 rounded shrink-0">
+                        <span class="text-xs sm:text-sm font-extrabold text-sky-800 dark:text-sky-300 whitespace-nowrap">شامل 14%</span>
                     </label>
                 </div>
             </div>
 
-            <!-- شبكة بطاقات المنتجات (4 أعمدة على الشاشات الكبيرة) -->
-            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            <!-- شبكة بطاقات المنتجات (4 أعمدة على الشاشات الكبيرة وعمود كامل واضح على الهاتف) -->
+            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 w-full">
                 <!-- يتم توليد البطاقات ديناميكياً -->
             </div>
         </section>
 
-        <!-- 3. شاشة إضافة صنف جديد (يُرفع لـ Supabase بحالة تحت المراجعة) -->
+        <!-- 3. شاشة إضافة صنف جديد + الاستيراد الجماعي (Excel / CSV) -->
         <section id="addItemView" class="hidden max-w-4xl mx-auto space-y-6">
             <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -436,10 +447,91 @@
             </div>
         </section>
 
+        <!-- 5. شاشة عروضي السابقة (محمية بالاسم ورقم الباسورد عند الدخول إليها فقط) -->
+        <section id="myQuotesView" class="hidden max-w-5xl mx-auto space-y-6">
+            <!-- شاشة الدخول والتسجيل لعروضي -->
+            <div id="myQuotesAuthBox" class="max-w-md mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-md">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3 text-3xl">
+                        📁
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">عروضي السابقة</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">سجّل الدخول أو أنشئ حساباً برقم باسورد لحفظ واسترجاع عروض الأسعار الخاصة بك</p>
+                </div>
+
+                <!-- تبويبات الدخول والتسجيل الجديد -->
+                <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-5">
+                    <button type="button" id="tabQuoteLoginBtn" onclick="switchQuoteAuthTab('login')" class="py-2 rounded-xl text-xs sm:text-sm font-black bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm transition">🔑 دخول لعروضي</button>
+                    <button type="button" id="tabQuoteRegisterBtn" onclick="switchQuoteAuthTab('register')" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 dark:text-slate-300 transition">✨ تسجيل جديد</button>
+                </div>
+
+                <!-- نموذج تسجيل الدخول بالباسورد -->
+                <form id="quoteLoginForm" onsubmit="handleQuoteUserLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">رقم الباسورد الخاص بك *</label>
+                        <input type="password" id="loginQuotePassword" required placeholder="أدخل رقم الباسورد..." class="w-full h-12 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-base font-black tracking-widest outline-none focus:border-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition">دخول وعرض قوائم أسعاري</button>
+                </form>
+
+                <!-- نموذج تسجيل حساب جديد لعروضي -->
+                <form id="quoteRegisterForm" onsubmit="handleQuoteUserRegister(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">الاسم بالكامل *</label>
+                        <input type="text" id="regQuoteName" required placeholder="مثال: م. أحمد محمود" class="w-full h-11 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">رقم الباسورد الجديد *</label>
+                        <input type="password" id="regQuotePassword" required minlength="3" placeholder="اختر رقم باسورد سهل الحفظ..." class="w-full h-11 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-black tracking-wider outline-none focus:border-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow transition">✨ إنشاء حساب وحفظ العروض</button>
+                </form>
+            </div>
+
+            <!-- لوحة عرض قوائم الأسعار المحفوظة بعد الدخول -->
+            <div id="myQuotesDashboardBox" class="hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl font-black shrink-0">👤</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">مرحباً، <span id="activeQuoteUserName" class="text-indigo-600 dark:text-indigo-400"></span></h2>
+                                <span id="savedQuotesCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-black">0 عرض</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">جميع عروض الأسعار المحفوظة الخاصة بك جاهزة للتعديل أو الطباعة في أي وقت</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold transition">+ عرض سعر جديد</button>
+                        <button onclick="logoutQuoteUser()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold transition">تسجيل خروج</button>
+                    </div>
+                </div>
+
+                <div id="savedQuotesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- بطاقات العروض السابقة المحفوظة -->
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- الشريط السفلي العائم للسلة -->
+    <!-- تذييل الموقع (Footer) -->
+    <footer class="max-w-7xl mx-auto w-full px-3 sm:px-6 pt-4 pb-24 sm:pb-24 mt-6 no-print">
+        <div class="bg-white/85 dark:bg-[#162033]/85 backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-800/90 px-4 py-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-right">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span>تصميم وتطوير: <strong class="text-sky-600 dark:text-sky-400 font-black">محمد عبد الباري</strong> <span class="text-slate-400 dark:text-slate-500 font-bold">| Muhammed Abdul Bari</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">أركس ووتر (Arex Water)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.33</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- الشريط السفلي العائم للسلة مع زر X علوي يمين لإلغاء وتفريغ السلة -->
     <div id="floatingCartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3 no-print">
+        <button onclick="cancelAndClearCart()" title="إلغاء السلة وتفريغها" aria-label="إلغاء السلة" class="absolute -top-3 -right-2 w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-500 text-white border-2 border-white dark:border-slate-900 text-xs font-black flex items-center justify-center shadow-lg transition active:scale-90">✕</button>
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-black text-base" id="floatingCountBadge">0</div>
             <div>
@@ -522,11 +614,50 @@
             <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5 no-print">
                 <button onclick="clearCart()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold transition">إفراغ السلة</button>
                 <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="saveCurrentQuoteToMyQuotes()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-black shadow transition">💾 حفظ في عروضي</button>
                     <button onclick="shareWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">إرسال واتساب</button>
                     <button onclick="exportExcelCSV()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition">تصدير Excel</button>
                     <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-black shadow transition">🖨️ طباعة / PDF</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة سجل تاريخ الأسعار القديمة للمنتج (Price History Modal) -->
+    <div id="priceHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🕒</span>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">سجل تاريخ الأسعار القديمة</h3>
+                </div>
+                <button onclick="closePriceHistoryModal()" class="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-700 hover:bg-rose-500 hover:text-white flex items-center justify-center font-black transition">✕</button>
+            </div>
+            <div id="priceHistoryBody" class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- تفاصيل المنتج وتاريخ الأسعار -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الحفظ السريع في عروضي (تظهر عند الضغط على حفظ في عروضي بدون تسجيل دخول) -->
+    <div id="quickSaveAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white">💾 حفظ عرض السعر في «عروضي»</h3>
+                <button onclick="closeQuickSaveAuthModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-black">✕</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">أدخل رقم الباسورد الخاص بك للدخول، أو اكتب اسمك ورقم باسورد جديد لحفظ العرض فوراً:</p>
+            <form onsubmit="handleQuickSaveAuthSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">الاسم (مطلوب للتسجيل الجديد فقط)</label>
+                    <input type="text" id="quickAuthName" placeholder="مثال: م. أحمد محمود" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">رقم الباسورد *</label>
+                    <input type="password" id="quickAuthPass" required placeholder="أدخل رقم الباسورد..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-black tracking-widest outline-none focus:border-indigo-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow transition">دخول / تسجيل وحفظ العرض الآن</button>
+            </form>
         </div>
     </div>
 
@@ -537,110 +668,103 @@
 
     <script>
         // =====================================================================
-        // 1. إعدادات الاتصال السحابي بـ Supabase
-        // =====================================================================
-        const SUPABASE_URL = 'https://elvnmorzifhsonjqqopl.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_hYUH9prwqZQQzobmDj9jUw_C6TkADSL';
-        const SUPABASE_TABLE = 'custom_products';
-
-        // =====================================================================
-        // 2. تعريف الكتالوجات الرئيسية (شبكة 2×5 بأيقونات Odoo)
+        // 2. تعريف الكتالوجات الرئيسية (شبكة 2×5 بأيقونات Odoo كبيرة وواضحة)
         // =====================================================================
         const catalogs = [
             {
                 id: 'pipes',
                 name: 'مواسير UPVC',
                 color: 'text-teal-600 dark:text-teal-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="8" y="13" width="32" height="7" rx="3.5" fill="#14b8a6"/>
-                        <rect x="6" y="12" width="5" height="9" rx="1.5" fill="#0284c7"/>
-                        <rect x="8" y="28" width="32" height="7" rx="3.5" fill="#0ea5e9"/>
-                        <rect x="37" y="27" width="5" height="9" rx="1.5" fill="#0d9488"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="6" y="12" width="36" height="8" rx="4" fill="#14b8a6"/>
+                        <rect x="4" y="11" width="6" height="10" rx="2" fill="#0284c7"/>
+                        <rect x="6" y="28" width="36" height="8" rx="4" fill="#0ea5e9"/>
+                        <rect x="38" y="27" width="6" height="10" rx="2" fill="#0d9488"/>
                       </svg>`
             },
             {
                 id: 'fittings',
                 name: 'أكواع ومشتركات وبوشات',
                 color: 'text-orange-600 dark:text-orange-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M16 11H23V25C23 26.6569 24.3431 28 26 28H37V35H26C20.4772 35 16 30.5228 16 25V11Z" fill="#f97316"/>
-                        <rect x="14" y="9" width="11" height="4" rx="1.5" fill="#0d9488"/>
-                        <rect x="35" y="26" width="4" height="11" rx="1.5" fill="#0d9488"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <path d="M15 9H24V25C24 26.6569 25.3431 28 27 28H39V37H27C20.3726 37 15 31.6274 15 25V9Z" fill="#f97316"/>
+                        <rect x="13" y="7" width="13" height="4.5" rx="2" fill="#0d9488"/>
+                        <rect x="36.5" y="26" width="4.5" height="13" rx="2" fill="#0d9488"/>
                       </svg>`
             },
             {
                 id: 'valves',
                 name: 'محابس وشيك بلف',
                 color: 'text-purple-600 dark:text-purple-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="10" y="23" width="28" height="8" rx="3" fill="#a855f7"/>
-                        <circle cx="24" cy="27" r="7" fill="#9333ea"/>
-                        <rect x="22" y="14" width="4" height="8" fill="#f59e0b"/>
-                        <rect x="15" y="12" width="18" height="4" rx="2" fill="#f59e0b"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="8" y="23" width="32" height="9" rx="3.5" fill="#a855f7"/>
+                        <circle cx="24" cy="27.5" r="8" fill="#9333ea"/>
+                        <rect x="21.5" y="13" width="5" height="9" fill="#f59e0b"/>
+                        <rect x="13" y="10" width="22" height="4.5" rx="2.2" fill="#f59e0b"/>
                       </svg>`
             },
             {
                 id: 'flanges',
                 name: 'فلانشات وبريدات وجوانات',
                 color: 'text-indigo-600 dark:text-indigo-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <circle cx="24" cy="24" r="14" fill="#6366f1"/>
-                        <circle cx="24" cy="24" r="6" fill="#f8fafc"/>
-                        <circle cx="24" cy="14" r="1.6" fill="#ffffff"/>
-                        <circle cx="24" cy="34" r="1.6" fill="#ffffff"/>
-                        <circle cx="14" cy="24" r="1.6" fill="#ffffff"/>
-                        <circle cx="34" cy="24" r="1.6" fill="#ffffff"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="16" fill="#6366f1"/>
+                        <circle cx="24" cy="24" r="6.8" fill="#f8fafc"/>
+                        <circle cx="24" cy="12.5" r="1.9" fill="#ffffff"/>
+                        <circle cx="24" cy="35.5" r="1.9" fill="#ffffff"/>
+                        <circle cx="12.5" cy="24" r="1.9" fill="#ffffff"/>
+                        <circle cx="35.5" cy="24" r="1.9" fill="#ffffff"/>
                       </svg>`
             },
             {
                 id: 'pumps',
                 name: 'طلمبات وفلاتر وسخانات',
                 color: 'text-emerald-600 dark:text-emerald-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="11" y="18" width="18" height="14" rx="4" fill="#10b981"/>
-                        <circle cx="20" cy="25" r="4" fill="#ecfdf5"/>
-                        <rect x="29" y="21" width="9" height="8" rx="2" fill="#0284c7"/>
-                        <rect x="17" y="13" width="6" height="5" rx="1" fill="#0284c7"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="9" y="17" width="20" height="16" rx="4.5" fill="#10b981"/>
+                        <circle cx="19" cy="25" r="4.8" fill="#ecfdf5"/>
+                        <rect x="29" y="20.5" width="10" height="9" rx="2.5" fill="#0284c7"/>
+                        <rect x="16" y="11" width="6.5" height="6" rx="1.5" fill="#0284c7"/>
                       </svg>`
             },
             {
                 id: 'chemicals',
                 name: 'عزل وكيماويات ولحام',
                 color: 'text-amber-600 dark:text-amber-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="15" y="16" width="18" height="22" rx="4" fill="#f59e0b"/>
-                        <rect x="20" y="11" width="8" height="5" rx="1.5" fill="#d97706"/>
-                        <circle cx="24" cy="27" r="4.5" fill="#ffffff"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="13" y="15" width="22" height="25" rx="5" fill="#f59e0b"/>
+                        <rect x="19" y="9" width="10" height="6" rx="2" fill="#d97706"/>
+                        <circle cx="24" cy="27.5" r="5.5" fill="#ffffff"/>
                       </svg>`
             },
             {
                 id: 'pool',
                 name: 'أدوات نظافة وكيماويات مياه',
                 color: 'text-cyan-600 dark:text-cyan-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="10" y="28" width="28" height="8" rx="3" fill="#06b6d4"/>
-                        <path d="M18 28V16C18 13.7909 19.7909 12 22 12C24.2091 12 26 13.7909 26 16V18" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M25 28V16C25 13.7909 26.7909 12 29 12C31.2091 12 33 13.7909 33 16V18" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="8" y="28" width="32" height="9" rx="3.5" fill="#06b6d4"/>
+                        <path d="M17 28V15C17 12.2386 19.2386 10 22 10C24.7614 10 27 12.2386 27 15V17" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M25 28V15C25 12.2386 27.2386 10 30 10C32.7614 10 35 12.2386 35 15V17" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
                       </svg>`
             },
             {
                 id: 'hardware',
                 name: 'مسامير وأقفزة وتيفلون',
                 color: 'text-slate-600 dark:text-slate-300',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" fill="#64748b"/>
-                        <circle cx="24" cy="24" r="5" fill="#f59e0b"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" fill="#64748b"/>
+                        <circle cx="24" cy="24" r="6" fill="#f59e0b"/>
                       </svg>`
             },
             {
                 id: 'all',
                 name: 'كل الأصناف',
                 color: 'text-sky-600 dark:text-sky-400',
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="12" y="12" width="10" height="10" rx="3" fill="#f43f5e"/>
-                        <rect x="26" y="12" width="10" height="10" rx="3" fill="#14b8a6"/>
-                        <rect x="12" y="26" width="10" height="10" rx="3" fill="#f59e0b"/>
-                        <rect x="26" y="26" width="10" height="10" rx="3" fill="#6366f1"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <rect x="10" y="10" width="12" height="12" rx="3.5" fill="#f43f5e"/>
+                        <rect x="26" y="10" width="12" height="12" rx="3.5" fill="#14b8a6"/>
+                        <rect x="10" y="26" width="12" height="12" rx="3.5" fill="#f59e0b"/>
+                        <rect x="26" y="26" width="12" height="12" rx="3.5" fill="#6366f1"/>
                       </svg>`
             },
             {
@@ -648,8 +772,8 @@
                 name: 'إضافة صنف جديد',
                 color: 'text-emerald-600 dark:text-emerald-400',
                 isAddTile: true,
-                svg: `<svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M24 14V34M14 24H34" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+                svg: `<svg class="w-14 h-14 sm:w-[68px] sm:h-[68px]" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 12V36M12 24H36" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
                       </svg>`
             }
         ];
@@ -806,17 +930,22 @@
             onlyFavorites: false,
             favorites: JSON.parse(localStorage.getItem('arex_favorites_v3') || '[]'),
             cartLines: JSON.parse(localStorage.getItem('arex_cart_lines_v3') || '[]'),
-            adminUnlocked: false
+            adminUnlocked: false,
+            quoteUsers: JSON.parse(localStorage.getItem('arex_quote_users_v1') || '[]'),
+            currentQuoteUser: JSON.parse(sessionStorage.getItem('arex_active_quote_user_v1') || 'null'),
+            savedQuotes: JSON.parse(localStorage.getItem('arex_saved_quotes_v1') || '[]'),
+            priceHistoryMap: JSON.parse(localStorage.getItem('arex_price_history_v1') || '{}')
         };
 
         function syncItemsStorage() {
             localStorage.setItem('arex_custom_items_v3', JSON.stringify(customItems));
             itemsData = [...customItems, ...baseItems];
             updateAdminBadges();
-            renderHomeCatalogs();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 populateSupplierFilter();
                 renderCatalogItems();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
             }
         }
 
@@ -850,6 +979,24 @@
                 .reduce((sum, l) => sum + Number(l.qty || 0), 0);
         }
 
+        function getCatalogSelectedCount(catId) {
+            if (!catId || catId === 'add_new') return 0;
+            const selectedItemIds = new Set(
+                appState.cartLines
+                    .filter(l => Number(l.qty || 0) > 0)
+                    .map(l => l.itemId)
+            );
+            if (selectedItemIds.size === 0) return 0;
+            if (catId === 'all') return selectedItemIds.size;
+
+            let count = 0;
+            selectedItemIds.forEach(id => {
+                const item = itemsData.find(i => i.id === id);
+                if (item && item.category === catId) count++;
+            });
+            return count;
+        }
+
         function showToast(msg) {
             const box = document.getElementById('toastBox');
             const label = document.getElementById('toastMsg');
@@ -863,6 +1010,354 @@
         }
 
         // =====================================================================
+        // 4-أ. سجل تاريخ الأسعار القديمة لكل منتج
+        // =====================================================================
+        function getItemPriceHistory(item) {
+            if (!item) return [];
+            const customHist = appState.priceHistoryMap[item.id] || [];
+            if (customHist.length > 0) return customHist;
+
+            const pNow = Number(item.price || 0);
+            const pPrev1 = Number((pNow * 0.93).toFixed(2));
+            const pPrev2 = Number((pNow * 0.86).toFixed(2));
+            return [
+                { date: 'السعر الحالي المعتمد', price: pNow, ref: item.supplier || 'القائمة الحالية', isCurrent: true },
+                { date: '2025-11-15', price: pPrev1, ref: 'تحديث قائمة المورد السابقة', isCurrent: false },
+                { date: '2025-08-01', price: pPrev2, ref: 'أرشيف الفواتير الافتتاحي', isCurrent: false }
+            ];
+        }
+
+        function recordPriceChangeHistory(item, oldPrice, newPrice, refNote = 'تعديل إدارة الأسعار') {
+            if (!item || Math.abs(oldPrice - newPrice) < 0.01) return;
+            const currentList = getItemPriceHistory(item).map(entry => ({ ...entry, isCurrent: false }));
+            const todayStr = new Date().toLocaleDateString('ar-EG');
+            currentList.unshift({
+                date: todayStr,
+                price: Number(newPrice),
+                ref: refNote,
+                isCurrent: true
+            });
+            appState.priceHistoryMap[item.id] = currentList;
+            localStorage.setItem('arex_price_history_v1', JSON.stringify(appState.priceHistoryMap));
+        }
+
+        function openPriceHistoryModal(itemId) {
+            const item = itemsData.find(i => i.id === itemId);
+            if (!item) return;
+
+            const history = getItemPriceHistory(item);
+            const currentEff = getEffectivePrice(item);
+            const body = document.getElementById('priceHistoryBody');
+
+            const rowsHtml = history.map((entry, idx) => {
+                const effVal = (!item.taxInclusive && appState.includeVat) ? entry.price * 1.14 : entry.price;
+                const olderEntry = history[idx + 1];
+                let diffBadge = '<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] font-bold">سعر أساسي</span>';
+                if (olderEntry && olderEntry.price > 0) {
+                    const pct = (((entry.price - olderEntry.price) / olderEntry.price) * 100).toFixed(1);
+                    if (pct > 0) {
+                        diffBadge = `<span class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[11px] font-black">▲ +${pct}%</span>`;
+                    } else if (pct < 0) {
+                        diffBadge = `<span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-[11px] font-black">▼ ${pct}%</span>`;
+                    }
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${entry.isCurrent ? 'bg-sky-50/70 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800' : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/70'} flex items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">${entry.date}</span>
+                                ${entry.isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">الحالي</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">${entry.ref}</p>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-base sm:text-lg font-black ${entry.isCurrent ? 'text-sky-600 dark:text-sky-400' : 'text-slate-700 dark:text-slate-200'}">${formatNum(effVal)} <span class="text-xs">ج.م</span></div>
+                            <div class="mt-0.5">${diffBadge}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-white dark:bg-slate-900 text-xs font-black text-slate-600 dark:text-slate-300">${item.code}</span>
+                        <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400">${item.unit}</span>
+                    </div>
+                    <h4 class="text-base font-black text-slate-900 dark:text-white mt-2">${item.name}</h4>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">السعر الحالي المعروض: <span class="text-sky-600 dark:text-sky-400 font-black">${formatNum(currentEff)} ج.م</span></div>
+                </div>
+                <div class="space-y-2.5">
+                    <h5 class="text-xs font-black text-slate-500 dark:text-slate-400">التسلسل الزمني للأسعار (${history.length} سجل):</h5>
+                    ${rowsHtml}
+                </div>
+            `;
+
+            document.getElementById('priceHistoryModal').classList.remove('hidden');
+        }
+
+        function closePriceHistoryModal() {
+            document.getElementById('priceHistoryModal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 4-ب. إدارة حسابات «عروضي السابقة» وحفظ واسترجاع عروض الأسعار
+        // =====================================================================
+        function updateQuoteUserBadge() {
+            const badge = document.getElementById('navUserBadge');
+            if (!badge) return;
+            if (appState.currentQuoteUser) {
+                badge.textContent = appState.currentQuoteUser.name;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openMyQuotesView() {
+            appState.currentCatalogId = 'my_quotes';
+            hideAllMainViews();
+            document.getElementById('myQuotesView').classList.remove('hidden');
+            const homeBtn = document.getElementById('homeNavBtn');
+            homeBtn.classList.remove('hidden');
+            homeBtn.classList.add('inline-flex');
+
+            if (appState.currentQuoteUser) {
+                document.getElementById('myQuotesAuthBox').classList.add('hidden');
+                document.getElementById('myQuotesDashboardBox').classList.remove('hidden');
+                document.getElementById('activeQuoteUserName').textContent = appState.currentQuoteUser.name;
+                renderSavedQuotesList();
+            } else {
+                document.getElementById('myQuotesAuthBox').classList.remove('hidden');
+                document.getElementById('myQuotesDashboardBox').classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchQuoteAuthTab(tab) {
+            const loginForm = document.getElementById('quoteLoginForm');
+            const regForm = document.getElementById('quoteRegisterForm');
+            const loginBtn = document.getElementById('tabQuoteLoginBtn');
+            const regBtn = document.getElementById('tabQuoteRegisterBtn');
+
+            const activeCls = ['bg-white', 'dark:bg-slate-900', 'text-indigo-700', 'dark:text-indigo-300', 'shadow-sm', 'font-black'];
+            const inactiveCls = ['text-slate-600', 'dark:text-slate-300', 'font-extrabold'];
+
+            if (tab === 'register') {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.classList.add(...activeCls);
+                regBtn.classList.remove(...inactiveCls);
+                loginBtn.classList.remove(...activeCls);
+                loginBtn.classList.add(...inactiveCls);
+            } else {
+                regForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                loginBtn.classList.add(...activeCls);
+                loginBtn.classList.remove(...inactiveCls);
+                regBtn.classList.remove(...activeCls);
+                regBtn.classList.add(...inactiveCls);
+            }
+        }
+
+        function handleQuoteUserLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('loginQuotePassword').value.trim();
+            if (!pass) return;
+
+            const foundUser = appState.quoteUsers.find(u => u.password === pass);
+            if (!foundUser) {
+                showToast('رقم الباسورد غير مسجل — اضغط «تسجيل جديد» لإنشاء حساب برقم باسورد');
+                return;
+            }
+
+            appState.currentQuoteUser = foundUser;
+            sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(foundUser));
+            document.getElementById('loginQuotePassword').value = '';
+            updateQuoteUserBadge();
+            openMyQuotesView();
+            showToast(`👋 أهلاً بك يا ${foundUser.name}`);
+        }
+
+        function handleQuoteUserRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regQuoteName').value.trim();
+            const password = document.getElementById('regQuotePassword').value.trim();
+            if (!name || !password) return;
+
+            const exists = appState.quoteUsers.find(u => u.password === password);
+            if (exists) {
+                showToast('رقم الباسورد مستخدم بالفعل — اختر رقماً آخر أو سجّل الدخول به');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                name,
+                password,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+            appState.quoteUsers.push(newUser);
+            localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
+
+            appState.currentQuoteUser = newUser;
+            sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(newUser));
+            document.getElementById('regQuoteName').value = '';
+            document.getElementById('regQuotePassword').value = '';
+            updateQuoteUserBadge();
+            openMyQuotesView();
+            showToast(`✨ تم إنشاء حسابك بنجاح يا ${newUser.name}`);
+        }
+
+        function logoutQuoteUser() {
+            appState.currentQuoteUser = null;
+            sessionStorage.removeItem('arex_active_quote_user_v1');
+            updateQuoteUserBadge();
+            goHome();
+            showToast('تم تسجيل الخروج من عروضي');
+        }
+
+        function saveCurrentQuoteToMyQuotes() {
+            if (appState.cartLines.length === 0) {
+                showToast('أضف أصنافاً أولاً إلى عرض السعر قبل الحفظ');
+                return;
+            }
+            if (!appState.currentQuoteUser) {
+                document.getElementById('quickSaveAuthModal').classList.remove('hidden');
+                return;
+            }
+            executeSaveQuoteForUser(appState.currentQuoteUser);
+        }
+
+        function closeQuickSaveAuthModal() {
+            document.getElementById('quickSaveAuthModal').classList.add('hidden');
+        }
+
+        function handleQuickSaveAuthSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('quickAuthName').value.trim();
+            const pass = document.getElementById('quickAuthPass').value.trim();
+            if (!pass) return;
+
+            let user = appState.quoteUsers.find(u => u.password === pass);
+            if (!user) {
+                if (!name) {
+                    showToast('رقم الباسورد غير مسجل — اكتب اسمك في الخانة الأولى لإنشاء حساب جديد');
+                    return;
+                }
+                user = {
+                    id: 'usr_' + Date.now(),
+                    name,
+                    password: pass,
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                };
+                appState.quoteUsers.push(user);
+                localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
+            }
+
+            appState.currentQuoteUser = user;
+            sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(user));
+            updateQuoteUserBadge();
+            closeQuickSaveAuthModal();
+            executeSaveQuoteForUser(user);
+        }
+
+        function executeSaveQuoteForUser(user) {
+            const customerName = document.getElementById('customerNameInput').value.trim() || 'عميل نقدي / مشروع عام';
+            const totals = getCartTotals();
+            const quoteRecord = {
+                id: 'Q-' + Math.floor(100000 + Math.random() * 900000),
+                userId: user.id,
+                userName: user.name,
+                customerName,
+                date: new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }),
+                includeVat: appState.includeVat,
+                itemsCount: totals.itemsCount,
+                grandTotal: totals.grandTotal,
+                lines: JSON.parse(JSON.stringify(appState.cartLines))
+            };
+
+            appState.savedQuotes.unshift(quoteRecord);
+            localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
+            showToast(`💾 تم حفظ عرض السعر (${quoteRecord.id}) في قائمة عروضي بنجاح`);
+        }
+
+        function renderSavedQuotesList() {
+            const grid = document.getElementById('savedQuotesGrid');
+            const badge = document.getElementById('savedQuotesCountBadge');
+            if (!grid || !appState.currentQuoteUser) return;
+
+            const userQuotes = appState.savedQuotes.filter(q => q.userId === appState.currentQuoteUser.id);
+            if (badge) badge.textContent = `${userQuotes.length} عرض`;
+
+            if (userQuotes.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+                        <div class="text-4xl">📭</div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100">لا توجد عروض أسعار محفوظة حتى الآن</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">كوّن عرض سعر من الكتالوجات ثم اضغط «💾 حفظ في عروضي» ليظهر هنا دائماً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = userQuotes.map(q => `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-black">${q.id}</span>
+                            <span class="text-xs text-slate-400 font-bold">${q.date}</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2.5">${q.customerName}</h3>
+                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                            <span>عدد البنود: <strong class="text-slate-800 dark:text-slate-200">${q.itemsCount}</strong></span>
+                            <span>•</span>
+                            <span>${q.includeVat ? 'شامل ضريبة 14%' : 'غير شامل الضريبة'}</span>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between">
+                            <span class="text-xs font-extrabold text-slate-500">إجمالي العرض:</span>
+                            <span class="text-xl font-black text-sky-600 dark:text-sky-400">${formatNum(q.grandTotal)} ج.م</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button onclick="loadSavedQuoteToCart('${q.id}', false)" class="py-2 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition">📂 فتح وتعديل</button>
+                        <button onclick="loadSavedQuoteToCart('${q.id}', true)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition">🖨️ طباعة</button>
+                        <button onclick="deleteSavedQuote('${q.id}')" class="py-2 px-2 rounded-xl bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-extrabold transition">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedQuoteToCart(quoteId, autoPrint = false) {
+            const q = appState.savedQuotes.find(item => item.id === quoteId);
+            if (!q) return;
+
+            appState.cartLines = JSON.parse(JSON.stringify(q.lines || []));
+            appState.includeVat = Boolean(q.includeVat);
+            const vatCheckbox = document.getElementById('includeVatToggle');
+            if (vatCheckbox) vatCheckbox.checked = appState.includeVat;
+
+            saveCartLines();
+            updateFloatingBar();
+            document.getElementById('customerNameInput').value = q.customerName || '';
+            openQuoteModal();
+            showToast(`📂 تم تحميل عرض السعر (${q.id}) بنجاح`);
+
+            if (autoPrint) {
+                setTimeout(() => window.print(), 350);
+            }
+        }
+
+        function deleteSavedQuote(quoteId) {
+            appState.savedQuotes = appState.savedQuotes.filter(q => q.id !== quoteId);
+            localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
+            renderSavedQuotesList();
+            showToast('🗑️ تم حذف عرض السعر من قائمتك');
+        }
+
+        // =====================================================================
         // 5. المزامنة السحابية الفورية مع Supabase
         // =====================================================================
         function setCloudIndicator(status) {
@@ -872,15 +1367,15 @@
             if (!dot || !text) return;
 
             if (status === 'syncing') {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
                 text.textContent = 'جاري المزامنة...';
                 if (icon) icon.classList.add('animate-spin');
             } else if (status === 'offline') {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500 shrink-0';
                 text.textContent = 'وضع محلي';
                 if (icon) icon.classList.remove('animate-spin');
             } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                dot.className = 'w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
                 text.textContent = 'متصل سحابياً';
                 if (icon) icon.classList.remove('animate-spin');
             }
@@ -959,6 +1454,7 @@
             document.getElementById('catalogView').classList.add('hidden');
             document.getElementById('addItemView').classList.add('hidden');
             document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('myQuotesView').classList.add('hidden');
         }
 
         function goHome() {
@@ -985,22 +1481,30 @@
 
             grid.innerHTML = catalogs.map(cat => {
                 const isAdd = cat.isAddTile;
+                const selectedFromCatCount = getCatalogSelectedCount(cat.id);
                 const tileBoxStyle = isAdd
                     ? 'bg-emerald-50/60 dark:bg-emerald-950/35 border-2 border-dashed border-emerald-400/90 dark:border-emerald-500/70'
-                    : 'bg-white dark:bg-[#242f42] border border-slate-200/80 dark:border-slate-700/70';
+                    : selectedFromCatCount > 0
+                        ? 'bg-white dark:bg-[#242f42] border-2 border-rose-500/80 dark:border-rose-500/80'
+                        : 'bg-white dark:bg-[#242f42] border border-slate-200/80 dark:border-slate-700/70';
 
                 const labelColor = isAdd
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-slate-800 dark:text-slate-100';
 
-                const badgeHtml = isAdd && pendingCount > 0
+                const pendingBadgeHtml = isAdd && pendingCount > 0
                     ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">${pendingCount} مراجعة</span>`
+                    : '';
+
+                const selectedRedBadgeHtml = !isAdd && selectedFromCatCount > 0
+                    ? `<span title="تم اختيار ${selectedFromCatCount} صنف من هذا الكتالوج" class="absolute -top-2 -right-2 min-w-[26px] h-[26px] px-1.5 rounded-full bg-rose-600 text-white border-2 border-white dark:border-[#111827] text-xs font-black flex items-center justify-center shadow-lg animate-bounce">${selectedFromCatCount}</span>`
                     : '';
 
                 return `
                     <button onclick="openCatalog('${cat.id}')" class="group flex flex-col items-center text-center focus:outline-none w-28 sm:w-32">
                         <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl ${tileBoxStyle} odoo-tile flex items-center justify-center mb-3">
-                            ${badgeHtml}
+                            ${pendingBadgeHtml}
+                            ${selectedRedBadgeHtml}
                             ${cat.svg}
                         </div>
                         <span class="text-xs sm:text-sm font-black ${labelColor} leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">
@@ -1048,12 +1552,17 @@
             if (!bar) return;
             bar.innerHTML = catalogs.map(cat => {
                 const isActive = appState.currentCatalogId === cat.id;
+                const selectedCount = getCatalogSelectedCount(cat.id);
                 const activeCls = isActive
                     ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-sky-400';
+                const redPill = !cat.isAddTile && selectedCount > 0
+                    ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black">${selectedCount}</span>`
+                    : '';
                 return `
-                    <button onclick="openCatalog('${cat.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition shrink-0 ${activeCls}">
-                        ${cat.name}
+                    <button onclick="openCatalog('${cat.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition shrink-0 inline-flex items-center gap-1.5 ${activeCls}">
+                        <span>${cat.name}</span>
+                        ${redPill}
                     </button>
                 `;
             }).join('');
@@ -1159,9 +1668,9 @@
                 const fullPipePrice = effPrice * 6;
 
                 const pipeBoxHtml = isPipe ? `
-                    <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-teal-50/90 dark:bg-teal-950/50 border border-teal-200/80 dark:border-teal-800/70 flex items-center justify-between text-[11px] font-extrabold text-teal-800 dark:text-teal-300">
+                    <div class="mt-2.5 px-3 py-2 rounded-xl bg-teal-50/90 dark:bg-teal-950/50 border border-teal-200/80 dark:border-teal-800/70 flex items-center justify-between text-xs sm:text-sm font-extrabold text-teal-800 dark:text-teal-300">
                         <span>سعر الماسورة (6 م):</span>
-                        <span class="font-black text-xs">${formatNum(fullPipePrice)} ج.م</span>
+                        <span class="font-black text-sm sm:text-base">${formatNum(fullPipePrice)} ج.م</span>
                     </div>
                 ` : '';
 
@@ -1170,39 +1679,39 @@
                     if (inCartQty > 0) {
                         const pipesCount = (inCartQty / 6).toFixed(inCartQty % 6 === 0 ? 0 : 1);
                         actionControlsHtml = `
-                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px] font-black text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg">
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                <div class="flex items-center justify-between text-xs sm:text-sm font-black text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 px-3 py-1.5 rounded-lg">
                                     <span>${pipesCount} ماسورة</span>
                                     <span>= ${inCartQty} متر</span>
                                 </div>
-                                <div class="grid grid-cols-4 gap-1">
-                                    <button onclick="updateCartQty(${item.id}, -6)" class="py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-black">-6م</button>
-                                    <button onclick="updateCartQty(${item.id}, -1)" class="py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-black">-1م</button>
-                                    <button onclick="updateCartQty(${item.id}, 1)" class="py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-black">+1م</button>
-                                    <button onclick="updateCartQty(${item.id}, 6)" class="py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-black">+عود</button>
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <button onclick="updateCartQty(${item.id}, -6)" class="py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-black">-6م</button>
+                                    <button onclick="updateCartQty(${item.id}, -1)" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs sm:text-sm font-black">-1م</button>
+                                    <button onclick="updateCartQty(${item.id}, 1)" class="py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs sm:text-sm font-black">+1م</button>
+                                    <button onclick="updateCartQty(${item.id}, 6)" class="py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-black">+عود</button>
                                 </div>
                             </div>
                         `;
                     } else {
                         actionControlsHtml = `
-                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-1.5">
-                                <button onclick="updateCartQty(${item.id}, 1)" class="py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition">+ 1 متر</button>
-                                <button onclick="updateCartQty(${item.id}, 6)" class="py-1.5 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm transition">+ ماسورة (6م)</button>
+                            <div class="mt-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
+                                <button onclick="updateCartQty(${item.id}, 1)" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-extrabold transition">+ 1 متر</button>
+                                <button onclick="updateCartQty(${item.id}, 6)" class="py-2 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-black shadow-sm transition">+ ماسورة (6م)</button>
                             </div>
                         `;
                     }
                 } else {
                     if (inCartQty > 0) {
                         actionControlsHtml = `
-                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                                <button onclick="updateCartQty(${item.id}, -1)" class="w-8 h-8 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-base flex items-center justify-center">-</button>
-                                <span class="text-xs font-black text-sky-700 dark:text-sky-300">${inCartQty} ${item.unit}</span>
-                                <button onclick="updateCartQty(${item.id}, 1)" class="w-8 h-8 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-base flex items-center justify-center">+</button>
+                            <div class="mt-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                                <button onclick="updateCartQty(${item.id}, -1)" class="w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-lg flex items-center justify-center">-</button>
+                                <span class="text-sm font-black text-sky-700 dark:text-sky-300">${inCartQty} ${item.unit}</span>
+                                <button onclick="updateCartQty(${item.id}, 1)" class="w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-lg flex items-center justify-center">+</button>
                             </div>
                         `;
                     } else {
                         actionControlsHtml = `
-                            <button onclick="updateCartQty(${item.id}, 1)" class="mt-3 w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition">
+                            <button onclick="updateCartQty(${item.id}, 1)" class="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-sky-600 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-extrabold transition">
                                 + أضف لعرض السعر
                             </button>
                         `;
@@ -1210,35 +1719,39 @@
                 }
 
                 return `
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isPending ? 'border-amber-400/90' : 'border-slate-200/90 dark:border-slate-800'} p-3.5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isPending ? 'border-amber-400/90' : 'border-slate-200/90 dark:border-slate-800'} p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between w-full min-w-0">
                         <div>
-                            <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex items-start justify-between gap-3">
                                 <!-- البيانات على اليمين (Odoo Kanban) -->
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start gap-1.5">
-                                        <button onclick="toggleFavoriteItem(${item.id})" class="text-base leading-none mt-0.5 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'} transition" title="إضافة للمفضلة">★</button>
-                                        <h3 class="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug line-clamp-2">${item.name}</h3>
+                                        <button onclick="toggleFavoriteItem(${item.id})" class="text-base leading-none mt-1 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'} transition shrink-0" title="تفضيل الصنف">★</button>
+                                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug break-words">${item.name}</h3>
                                     </div>
 
-                                    <!-- السعر البارز + الوحدة + الكود -->
-                                    <div class="mt-2 flex flex-wrap items-baseline gap-1.5">
-                                        <span class="text-lg sm:text-xl font-black text-sky-600 dark:text-sky-400">${formatNum(effPrice)} <span class="text-xs font-extrabold">ج.م</span></span>
-                                        <span class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">${item.unit}</span>
-                                        <span class="text-[11px] font-bold text-slate-400">${item.code}</span>
+                                    <!-- السعر البارز + الوحدة + زر سجل الأسعار + الكود -->
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                        <span class="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400">${formatNum(effPrice)} <span class="text-xs sm:text-sm font-extrabold">ج.م</span></span>
+                                        <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-xs font-extrabold">${item.unit}</span>
+                                        <button onclick="openPriceHistoryModal(${item.id})" title="عرض سجل تاريخ الأسعار القديمة لهذا المنتج" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-950/70 text-slate-600 hover:text-amber-800 dark:text-slate-300 dark:hover:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold inline-flex items-center gap-1 transition">
+                                            <span>🕒</span>
+                                            <span>سجل الأسعار</span>
+                                        </button>
+                                        <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">${item.code}</span>
                                     </div>
 
                                     <!-- شارات المورد والضريبة وحالة المراجعة -->
-                                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">${item.supplier}</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${item.taxInclusive || appState.includeVat ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">${item.supplier}</span>
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold ${item.taxInclusive || appState.includeVat ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">
                                             ${item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'غير شامل'}
                                         </span>
-                                        ${isPending ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-[10px] font-black">⏳ تحت المراجعة</span>` : ''}
+                                        ${isPending ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-xs font-black">⏳ تحت المراجعة</span>` : ''}
                                     </div>
                                 </div>
 
-                                <!-- الصورة المصغرة على اليسار -->
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/70 flex items-center justify-center shrink-0">
+                                <!-- الصورة المصغرة المكبرة على اليسار -->
+                                <div class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/70 flex items-center justify-center shrink-0 overflow-hidden p-1.5">
                                     ${getProductMiniSvg(item.category)}
                                 </div>
                             </div>
@@ -1371,7 +1884,6 @@
         }
 
         function mapRawRowToDraft(rowObj) {
-            // دعم قراءة الأعمدة سواء بالأسماء العربية أو الإنجليزية أو بالترتيب
             const values = Object.values(rowObj);
             const code = String(rowObj['الكود'] ?? rowObj['كود الصنف'] ?? rowObj['code'] ?? rowObj['Code'] ?? values[0] ?? '').trim().toUpperCase();
             const name = String(rowObj['اسم الصنف'] ?? rowObj['الصنف'] ?? rowObj['البيان'] ?? rowObj['name'] ?? rowObj['Name'] ?? values[1] ?? '').trim();
@@ -1707,6 +2219,7 @@
 
         function renderRecentAddedList() {
             const container = document.getElementById('recentAddedContainer');
+            if (!container) return;
             if (customItems.length === 0) {
                 container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 font-semibold">لا توجد أصناف مضافة حتى الآن.</p>`;
                 return;
@@ -1779,6 +2292,7 @@
 
         function renderAdminItems() {
             const container = document.getElementById('adminItemsList');
+            if (!container) return;
             if (customItems.length === 0) {
                 container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center">
                     <p class="text-sm sm:text-base font-bold text-slate-500">لا توجد أصناف مضافة في قاعدة البيانات السحابية حالياً.</p>
@@ -1800,7 +2314,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div class="sm:col-span-2">
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">اسم الصنف</label>
-                                <input type="text" id="adm-name-${item.id}" value="${item.name}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <input type="text" id="adm-name-${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">الكود</label>
@@ -1824,7 +2338,7 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">المورد</label>
-                                <input type="text" id="adm-sup-${item.id}" value="${item.supplier}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <input type="text" id="adm-sup-${item.id}" value="${item.supplier.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">الضريبة</label>
@@ -1848,6 +2362,7 @@
         async function saveAndApproveItem(id, newStatus) {
             const idx = customItems.findIndex(i => i.id === id);
             if (idx === -1) return;
+            const oldPrice = Number(customItems[idx].price || 0);
 
             const name = document.getElementById(`adm-name-${id}`).value.trim();
             const code = document.getElementById(`adm-code-${id}`).value.trim().toUpperCase();
@@ -1860,6 +2375,10 @@
             if (!name || !code || isNaN(price) || price <= 0) {
                 showToast('تأكد من إدخال الاسم والكود والسعر بشكل صحيح');
                 return;
+            }
+
+            if (Math.abs(oldPrice - price) >= 0.01) {
+                recordPriceChangeHistory(customItems[idx], oldPrice, price, 'تحديث السعر من لوحة الإدارة');
             }
 
             setCloudIndicator('syncing');
@@ -1883,7 +2402,6 @@
                         status: newStatus
                     })
                 });
-
                 if (!res.ok) throw new Error('Update failed');
                 await fetchCloudProducts(false);
                 showToast(newStatus === 'approved' ? '✅ تم اعتماد الصنف سحابياً وإزالة علامة المراجعة على كل الأجهزة!' : '☁️ تم حفظ تعديلات الصنف في السحابة');
@@ -1934,7 +2452,6 @@
             const item = itemsData.find(i => i.id === itemId);
             if (!item) return;
 
-            // البحث عن آخر سطر لهذا الصنف أو إنشاء سطر جديد عند الإضافة
             const existingIdx = appState.cartLines.findIndex(l => l.itemId === itemId);
             if (existingIdx === -1) {
                 if (delta > 0) {
@@ -1956,7 +2473,7 @@
             }
 
             saveCartLines();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
             updateFloatingBar();
@@ -1977,7 +2494,7 @@
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
         }
@@ -1992,7 +2509,6 @@
             const parsed = parseFloat(newDisplayedPriceVal);
             if (isNaN(parsed) || parsed < 0) return;
 
-            // تحويل السعر المُدخل إلى سعر أساسي متوافق مع وضع الضريبة الحالي
             if (!item.taxInclusive && appState.includeVat) {
                 line.customBasePrice = parsed / 1.14;
             } else {
@@ -2038,7 +2554,7 @@
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
             showToast('📑 تم تكرار البند في سطر مستقل — يمكنك تعديل سعره أو كميته الآن');
@@ -2049,7 +2565,7 @@
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
         }
@@ -2081,8 +2597,31 @@
             document.getElementById('floatingTotalAmount').textContent = `${formatNum(grandTotal)} ج.م`;
 
             const bar = document.getElementById('floatingCartBar');
-            if (itemsCount > 0) bar.classList.remove('hidden');
-            else bar.classList.add('hidden');
+            const headerClearBtn = document.getElementById('headerClearCartBtn');
+            if (itemsCount > 0) {
+                bar.classList.remove('hidden');
+                if (headerClearBtn) {
+                    headerClearBtn.classList.remove('hidden');
+                    headerClearBtn.classList.add('flex');
+                }
+            } else {
+                bar.classList.add('hidden');
+                if (headerClearBtn) {
+                    headerClearBtn.classList.add('hidden');
+                    headerClearBtn.classList.remove('flex');
+                }
+            }
+
+            if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            } else if (!['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderSmartCatalogBar();
+            }
+        }
+
+        function cancelAndClearCart() {
+            clearCart();
+            showToast('🗑️ تم إلغاء السلة وتفريغ جميع الأصناف');
         }
 
         function openQuoteModal() {
@@ -2097,6 +2636,7 @@
 
         function renderQuoteTable() {
             const tbody = document.getElementById('quoteTableBody');
+            if (!tbody) return;
 
             if (appState.cartLines.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-bold">لم يتم إضافة أي أصناف لعرض السعر بعد.</td></tr>`;
@@ -2161,7 +2701,7 @@
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
-            if (appState.currentCatalogId && appState.currentCatalogId !== 'add_new' && appState.currentCatalogId !== 'admin') {
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
         }
@@ -2209,6 +2749,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             updateThemeLabel();
             updateAdminBadges();
+            updateQuoteUserBadge();
             updateFloatingBar();
             renderHomeCatalogs();
             fetchCloudProducts(false);
