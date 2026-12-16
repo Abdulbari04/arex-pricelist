@@ -548,7 +548,7 @@
                             📁
                         </div>
                         <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">عروضي السابقة الخاصة</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">سجّل الدخول أو أنشئ حساباً برقم باسورد لحفظ واسترجاع عروض الأسعار الخاصة بك (أو اضغط <strong class="text-teal-600">«🌐 عروض الجميع»</strong> بالأعلى لتصفح العروض العامة فوراً)</p>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">سجّل الدخول أو أنشئ حساباً برقم باسورد لحفظ واسترجاع عروض الأسعار الخاصة بك ومزامنتها سحابياً (أو اضغط <strong class="text-teal-600">«🌐 عروض الجميع»</strong> بالأعلى لتصفح العروض العامة فوراً)</p>
                     </div>
 
                     <!-- تبويبات الدخول والتسجيل الجديد -->
@@ -570,7 +570,7 @@
                     <form id="quoteRegisterForm" onsubmit="handleQuoteUserRegister(event)" class="hidden space-y-4">
                         <div>
                             <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">الاسم بالكامل *</label>
-                            <input type="text" id="regQuoteName" required placeholder="مثال: م. أحمد محمود" class="w-full h-11 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
+                            <input type="text" id="regQuoteName" required placeholder="مثال: م. سارة محمود" class="w-full h-11 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
                         </div>
                         <div>
                             <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">رقم الباسورد الجديد *</label>
@@ -590,7 +590,7 @@
                                     <h2 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">مرحباً، <span id="activeQuoteUserName" class="text-indigo-600 dark:text-indigo-400"></span></h2>
                                     <span id="savedQuotesCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-black">0 عرض</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">جميع عروض الأسعار المحفوظة الخاصة بك جاهزة للتعديل أو الطباعة أو المشاركة للجميع</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">جميع عروض الأسعار المحفوظة الخاصة بك متزامنة سحابياً وجاهزة للتعديل أو الطباعة أو المشاركة للجميع</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -636,7 +636,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">أركس ووتر (Arex Water)</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.36</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.37</span>
             </div>
         </div>
     </footer>
@@ -778,7 +778,7 @@
             <form onsubmit="handleQuickSaveAuthSubmit(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">الاسم (مطلوب للتسجيل الجديد فقط)</label>
-                    <input type="text" id="quickAuthName" placeholder="مثال: م. أحمد محمود" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
+                    <input type="text" id="quickAuthName" placeholder="مثال: م. سارة محمود" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-indigo-500">
                 </div>
                 <div>
                     <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">رقم الباسورد *</label>
@@ -823,6 +823,13 @@
         const SUPABASE_URL = 'https://elvnmorzifhsonjqqopl.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_hYUH9prwqZQQzobmDj9jUw_C6TkADSL';
         const SUPABASE_TABLE = 'custom_products';
+        const SYS_SYNC_CATEGORY = '__sys_sync__';
+        const SYS_PREFIX = {
+            USER: 'SYS_USR_',
+            PERSONAL_QUOTE: 'SYS_PQ_',
+            PUBLIC_QUOTE: 'SYS_PUBQ_',
+            CUSTOM_CATALOG: 'SYS_CAT_'
+        };
 
         // =====================================================================
         // 2. تعريف الكتالوجات الرئيسية + الكتالوجات المخصصة الديناميكية
@@ -1043,11 +1050,12 @@
             }
 
             const newCatId = 'cat_' + Date.now().toString(36);
-            customCatalogs.push({
+            const newCatObj = {
                 id: newCatId,
                 name: rawName,
                 colorKey: colorKey
-            });
+            };
+            customCatalogs.push(newCatObj);
             localStorage.setItem('arex_custom_catalogs_v1', JSON.stringify(customCatalogs));
 
             rebuildCatalogsList();
@@ -1056,7 +1064,8 @@
             if (nameInput) nameInput.value = '';
 
             renderHomeCatalogs();
-            showToast(`📂 تم إنشاء الكتالوج «${rawName}» وإضافته للرئيسية بنجاح!`);
+            syncCustomCatalogToCloud(newCatObj);
+            showToast(`📂 تم إنشاء الكتالوج «${rawName}» ومزامنته سحابياً بنجاح!`);
         }
 
         // =====================================================================
@@ -1202,7 +1211,7 @@
         // =====================================================================
         // 4. إدارة الحالة العامة (State) والتخزين المحلي
         // =====================================================================
-        let customItems = JSON.parse(localStorage.getItem('arex_custom_items_v3') || '[]');
+        let customItems = JSON.parse(localStorage.getItem('arex_custom_items_v3') || '[]').filter(i => i && i.category !== SYS_SYNC_CATEGORY);
         let itemsData = [...customItems, ...baseItems];
 
         const appState = {
@@ -1265,6 +1274,7 @@
         }
 
         function syncItemsStorage() {
+            customItems = customItems.filter(i => i && i.category !== SYS_SYNC_CATEGORY);
             localStorage.setItem('arex_custom_items_v3', JSON.stringify(customItems));
             itemsData = [...customItems, ...baseItems];
             updateAdminBadges();
@@ -1429,8 +1439,154 @@
         }
 
         // =====================================================================
-        // 4-ج. إدارة حسابات «عروضي السابقة» و«🌐 عروض الجميع»
+        // 4-ج. إدارة حسابات «عروضي السابقة» و«🌐 عروض الجميع» + المزامنة السحابية
         // =====================================================================
+        function encodeSysPayload(obj) {
+            const jsonStr = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        function decodeSysPayload(encodedStr) {
+            if (!encodedStr || typeof encodedStr !== 'string') return null;
+            const clean = encodedStr.startsWith('SYSB64:') ? encodedStr.slice(7) : encodedStr;
+            const bin = atob(clean);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        }
+
+        function buildSysRecordId(prefix, key) {
+            const safeKey = String(key || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 28);
+            let hash = 2166136261;
+            const full = `${prefix}_${String(key)}`;
+            for (let i = 0; i < full.length; i++) {
+                hash ^= full.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            const positiveHash = (hash >>> 0) % 900000 + 100000;
+            return Number(`${positiveHash}${safeKey.length}`);
+        }
+
+        async function upsertSystemRecordToCloud(codePrefix, uniqueKey, dataObj, numericIdHint = null) {
+            const code = `${codePrefix}${String(uniqueKey || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40)}`;
+            const payloadObj = {
+                ...dataObj,
+                _syncKey: String(uniqueKey),
+                _updatedAt: Date.now()
+            };
+            const encodedName = `SYSB64:${encodeSysPayload(payloadObj)}`;
+            const recordId = numericIdHint || buildSysRecordId(codePrefix, uniqueKey);
+
+            setCloudIndicator('syncing');
+            try {
+                // محاولة تحديث السجل الموجود أولاً حسب code
+                const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?code=eq.${encodeURIComponent(code)}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify({
+                        name: encodedName,
+                        cat: SYS_SYNC_CATEGORY,
+                        unit: 'sys',
+                        supplier: 'system_sync',
+                        price: 0,
+                        is_inclusive: false,
+                        status: 'approved'
+                    })
+                });
+
+                if (patchRes.ok) {
+                    const patchedRows = await patchRes.json();
+                    if (Array.isArray(patchedRows) && patchedRows.length > 0) {
+                        setCloudIndicator('online');
+                        return true;
+                    }
+                }
+
+                // إدراج سجل جديد إذا لم يكن موجوداً
+                const postRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify({
+                        id: recordId,
+                        code: code,
+                        name: encodedName,
+                        price: 0,
+                        unit: 'sys',
+                        cat: SYS_SYNC_CATEGORY,
+                        supplier: 'system_sync',
+                        is_inclusive: false,
+                        status: 'approved'
+                    })
+                });
+
+                if (!postRes.ok) throw new Error(`System upsert failed: ${postRes.status}`);
+                setCloudIndicator('online');
+                return true;
+            } catch (err) {
+                console.warn('Supabase system sync error:', err);
+                setCloudIndicator('offline');
+                return false;
+            }
+        }
+
+        async function deleteSystemRecordFromCloud(codePrefix, uniqueKey) {
+            const code = `${codePrefix}${String(uniqueKey || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40)}`;
+            setCloudIndicator('syncing');
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?code=eq.${encodeURIComponent(code)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (!res.ok) throw new Error(`System delete failed: ${res.status}`);
+                setCloudIndicator('online');
+                return true;
+            } catch (err) {
+                console.warn('Supabase system delete error:', err);
+                setCloudIndicator('offline');
+                return false;
+            }
+        }
+
+        function syncUserAccountToCloud(userObj) {
+            if (!userObj || !userObj.password) return Promise.resolve(false);
+            return upsertSystemRecordToCloud(SYS_PREFIX.USER, userObj.password, userObj);
+        }
+
+        function syncPersonalQuoteToCloud(quoteObj) {
+            if (!quoteObj || !quoteObj.id) return Promise.resolve(false);
+            const key = `${quoteObj.userId || 'anon'}_${quoteObj.id}`;
+            return upsertSystemRecordToCloud(SYS_PREFIX.PERSONAL_QUOTE, key, quoteObj);
+        }
+
+        function syncPublicQuoteToCloud(quoteObj) {
+            if (!quoteObj || !quoteObj.id) return Promise.resolve(false);
+            return upsertSystemRecordToCloud(SYS_PREFIX.PUBLIC_QUOTE, quoteObj.id, quoteObj);
+        }
+
+        function syncCustomCatalogToCloud(catObj) {
+            if (!catObj || !catObj.id) return Promise.resolve(false);
+            return upsertSystemRecordToCloud(SYS_PREFIX.CUSTOM_CATALOG, catObj.id, catObj);
+        }
+
         function updateQuoteUserBadge() {
             const badge = document.getElementById('navUserBadge');
             const pubNavBadge = document.getElementById('publicQuotesNavBadge');
@@ -1575,7 +1731,8 @@
             document.getElementById('regQuotePassword').value = '';
             updateQuoteUserBadge();
             openMyQuotesView('personal');
-            showToast(`✨ تم إنشاء حسابك بنجاح يا ${newUser.name}`);
+            syncUserAccountToCloud(newUser);
+            showToast(`✨ تم إنشاء حسابك ومزامنته سحابياً بنجاح يا ${newUser.name}`);
         }
 
         function logoutQuoteUser() {
@@ -1609,6 +1766,7 @@
             const pass = document.getElementById('quickAuthPass').value.trim();
             if (!pass) return;
 
+            let isNewUser = false;
             let user = appState.quoteUsers.find(u => u.password === pass);
             if (!user) {
                 if (!name) {
@@ -1621,6 +1779,7 @@
                     password: pass,
                     createdAt: new Date().toLocaleDateString('ar-EG')
                 };
+                isNewUser = true;
                 appState.quoteUsers.push(user);
                 localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
             }
@@ -1629,6 +1788,9 @@
             sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(user));
             updateQuoteUserBadge();
             closeQuickSaveAuthModal();
+            if (isNewUser) {
+                syncUserAccountToCloud(user);
+            }
             executeSaveQuoteForUser(user);
         }
 
@@ -1657,7 +1819,11 @@
                 appState.savedQuotes.unshift(quoteRecord);
             }
             localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
-            showToast(`💾 تم حفظ عرض السعر (${quoteNum}) في قائمة عروضي بنجاح`);
+            syncPersonalQuoteToCloud(quoteRecord);
+            if (appState.currentCatalogId === 'my_quotes' && !document.getElementById('personalQuotesSection').classList.contains('hidden')) {
+                renderSavedQuotesList();
+            }
+            showToast(`💾 تم حفظ ومزامنة عرض السعر (${quoteNum}) في قائمة عروضي بنجاح`);
         }
 
         // مشاركة عرض السعر للجميع وتخزينه في «عروض الجميع»
@@ -1714,9 +1880,13 @@
                 executeSaveQuoteForUser(appState.currentQuoteUser);
             }
 
+            syncPublicQuoteToCloud(publicRecord);
             updateQuoteUserBadge();
             closePublicShareModal();
-            showToast(`🌐 تم نشر عرض السعر (${quoteNum}) في «عروضي ← عروض الجميع» بنجاح!`);
+            if (appState.currentCatalogId === 'my_quotes' && !document.getElementById('publicQuotesSection').classList.contains('hidden')) {
+                renderPublicQuotesList();
+            }
+            showToast(`🌐 تم نشر ومزامنة عرض السعر (${quoteNum}) في «عروضي ← عروض الجميع» بنجاح!`);
         }
 
         function shareSavedQuoteToPublic(quoteId) {
@@ -1743,8 +1913,9 @@
                 appState.publicQuotes.unshift(publicRecord);
             }
             localStorage.setItem('arex_public_quotes_v1', JSON.stringify(appState.publicQuotes));
+            syncPublicQuoteToCloud(publicRecord);
             updateQuoteUserBadge();
-            showToast(`🌐 تم مشاركة العرض (${q.id}) في «عروض الجميع» بنجاح`);
+            showToast(`🌐 تم مشاركة ومزامنة العرض (${q.id}) في «عروض الجميع» بنجاح`);
         }
 
         function renderSavedQuotesList() {
@@ -1760,7 +1931,7 @@
                     <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
                         <div class="text-4xl">📭</div>
                         <h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100">لا توجد عروض أسعار محفوظة حتى الآن</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">كوّن عرض سعر من الكتالوجات ثم اضغط «💾 حفظ في عروضي» ليظهر هنا دائماً.</p>
+                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">كوّن عرض سعر من الكتالوجات ثم اضغط «💾 حفظ في عروضي» ليظهر هنا دائماً ويتزامن سحابياً.</p>
                     </div>
                 `;
                 return;
@@ -1886,8 +2057,13 @@
         }
 
         function deleteSavedQuote(quoteId) {
-            appState.savedQuotes = appState.savedQuotes.filter(q => String(q.id) !== String(quoteId));
+            const targetUserId = appState.currentQuoteUser ? appState.currentQuoteUser.id : '';
+            const targetQuote = appState.savedQuotes.find(q => String(q.id) === String(quoteId) && (!targetUserId || q.userId === targetUserId));
+            appState.savedQuotes = appState.savedQuotes.filter(q => !(String(q.id) === String(quoteId) && (!targetUserId || q.userId === targetUserId)));
             localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
+            if (targetQuote) {
+                deleteSystemRecordFromCloud(SYS_PREFIX.PERSONAL_QUOTE, `${targetQuote.userId || 'anon'}_${targetQuote.id}`);
+            }
             renderSavedQuotesList();
             showToast('🗑️ تم حذف عرض السعر من قائمتك');
         }
@@ -1895,13 +2071,14 @@
         function deletePublicQuote(quoteId) {
             appState.publicQuotes = appState.publicQuotes.filter(q => String(q.id) !== String(quoteId));
             localStorage.setItem('arex_public_quotes_v1', JSON.stringify(appState.publicQuotes));
+            deleteSystemRecordFromCloud(SYS_PREFIX.PUBLIC_QUOTE, quoteId);
             updateQuoteUserBadge();
             renderPublicQuotesList();
             showToast('🗑️ تم إزالة العرض من عروض الجميع');
         }
 
         // =====================================================================
-        // 5. المزامنة السحابية الفورية مع Supabase
+        // 5. المزامنة السحابية الفورية مع Supabase (الأصناف + الحسابات + العروض + الكتالوجات)
         // =====================================================================
         function setCloudIndicator(status) {
             const dot = document.getElementById('cloudStatusDot');
@@ -1924,6 +2101,21 @@
             }
         }
 
+        function mergeByKey(cloudArr, localArr, keyFn) {
+            const map = new Map();
+            (Array.isArray(localArr) ? localArr : []).forEach(item => {
+                if (!item) return;
+                const k = keyFn(item);
+                if (k) map.set(k, item);
+            });
+            (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => {
+                if (!item) return;
+                const k = keyFn(item);
+                if (k) map.set(k, item);
+            });
+            return Array.from(map.values());
+        }
+
         async function fetchCloudProducts(manualNotify = false) {
             setCloudIndicator('syncing');
             try {
@@ -1936,7 +2128,11 @@
                 if (!res.ok) throw new Error(`Cloud fetch failed: ${res.status}`);
                 const rows = await res.json();
 
-                customItems = rows.map(r => ({
+                const productRows = rows.filter(r => r && r.cat !== SYS_SYNC_CATEGORY);
+                const sysRows = rows.filter(r => r && r.cat === SYS_SYNC_CATEGORY);
+
+                // 1) مزامنة الأصناف المخصصة (باستثناء سجلات النظام)
+                customItems = productRows.map(r => ({
                     id: Number(r.id),
                     category: r.cat || 'fittings',
                     code: r.code || '',
@@ -1949,28 +2145,81 @@
                     createdAt: r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : ''
                 }));
 
-                // ضمان تسجيل أي كتالوجات مخصصة واردة من السحابة تلقائياً
-                let discoveredNewCat = false;
+                // 2) استخراج ودمج سجلات النظام (حسابات المستخدمين، عروضي الخاصة، عروض الجميع، الكتالوجات المخصصة)
+                const cloudUsers = [];
+                const cloudPersonalQuotes = [];
+                const cloudPublicQuotes = [];
+                const cloudCatalogs = [];
+
+                sysRows.forEach(r => {
+                    try {
+                        const parsed = decodeSysPayload(r.name);
+                        if (!parsed || typeof parsed !== 'object') return;
+                        const codeStr = String(r.code || '');
+                        if (codeStr.startsWith(SYS_PREFIX.USER) && parsed.password) {
+                            cloudUsers.push(parsed);
+                        } else if (codeStr.startsWith(SYS_PREFIX.PERSONAL_QUOTE) && parsed.id) {
+                            cloudPersonalQuotes.push(parsed);
+                        } else if (codeStr.startsWith(SYS_PREFIX.PUBLIC_QUOTE) && parsed.id) {
+                            cloudPublicQuotes.push(parsed);
+                        } else if (codeStr.startsWith(SYS_PREFIX.CUSTOM_CATALOG) && parsed.id && parsed.name) {
+                            cloudCatalogs.push(parsed);
+                        }
+                    } catch (parseErr) {
+                        console.warn('Skip malformed system record:', r.code, parseErr);
+                    }
+                });
+
+                // دمج الكتالوجات المخصصة وأي كتالوجات واردة في الأصناف
+                customCatalogs = mergeByKey(cloudCatalogs, customCatalogs, c => String(c.id));
                 customItems.forEach(item => {
-                    if (item.category && !catalogs.some(c => c.id === item.category)) {
+                    if (item.category && !customCatalogs.some(c => c.id === item.category) && !baseCatalogs.some(b => b.id === item.category) && !systemSpecialCatalogs.some(s => s.id === item.category)) {
                         customCatalogs.push({
                             id: item.category,
                             name: item.category,
                             colorKey: 'sky'
                         });
-                        discoveredNewCat = true;
                     }
                 });
-                if (discoveredNewCat) {
-                    localStorage.setItem('arex_custom_catalogs_v1', JSON.stringify(customCatalogs));
-                    rebuildCatalogsList();
+                localStorage.setItem('arex_custom_catalogs_v1', JSON.stringify(customCatalogs));
+                rebuildCatalogsList();
+
+                // دمج حسابات المستخدمين
+                appState.quoteUsers = mergeByKey(cloudUsers, appState.quoteUsers, u => String(u.password || u.id));
+                localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
+
+                if (appState.currentQuoteUser) {
+                    const refreshedUser = appState.quoteUsers.find(u => String(u.password) === String(appState.currentQuoteUser.password) || String(u.id) === String(appState.currentQuoteUser.id));
+                    if (refreshedUser) {
+                        appState.currentQuoteUser = refreshedUser;
+                        sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(refreshedUser));
+                    }
                 }
 
+                // دمج عروضي الخاصة
+                appState.savedQuotes = mergeByKey(cloudPersonalQuotes, appState.savedQuotes, q => `${q.userId || 'anon'}_${q.id}`);
+                localStorage.setItem('arex_saved_quotes_v1', JSON.stringify(appState.savedQuotes));
+
+                // دمج عروض الجميع
+                appState.publicQuotes = mergeByKey(cloudPublicQuotes, appState.publicQuotes, q => String(q.id));
+                localStorage.setItem('arex_public_quotes_v1', JSON.stringify(appState.publicQuotes));
+
+                updateQuoteUserBadge();
                 syncItemsStorage();
+
+                if (appState.currentCatalogId === 'my_quotes') {
+                    if (!document.getElementById('publicQuotesSection').classList.contains('hidden')) {
+                        renderPublicQuotesList();
+                    } else if (appState.currentQuoteUser) {
+                        document.getElementById('activeQuoteUserName').textContent = appState.currentQuoteUser.name;
+                        renderSavedQuotesList();
+                    }
+                }
                 if (appState.adminUnlocked) renderAdminItems();
                 if (appState.currentCatalogId === 'add_new') renderRecentAddedList();
+
                 setCloudIndicator('online');
-                if (manualNotify) showToast(`☁️ تمت المزامنة السحابية بنجاح (${customItems.length} صنف مضاف)`);
+                if (manualNotify) showToast(`☁️ تمت المزامنة الشاملة بنجاح (${customItems.length} صنف، ${appState.quoteUsers.length} حساب، ${appState.publicQuotes.length} عرض عام)`);
             } catch (err) {
                 console.warn('Supabase sync fallback to localStorage:', err);
                 setCloudIndicator('offline');
@@ -1995,7 +2244,7 @@
         }
 
         function updateAdminBadges() {
-            const pendingCount = customItems.filter(i => i.status === 'pending').length;
+            const pendingCount = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY && i.status === 'pending').length;
             const badge = document.getElementById('adminPendingBadge');
             if (!badge) return;
             if (pendingCount > 0) {
@@ -2037,7 +2286,7 @@
         function renderHomeCatalogs() {
             const grid = document.getElementById('catalogTilesGrid');
             if (!grid) return;
-            const pendingCount = customItems.filter(i => i.status === 'pending').length;
+            const pendingCount = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY && i.status === 'pending').length;
 
             grid.innerHTML = catalogs.map(cat => {
                 const isAdd = cat.isAddTile;
@@ -2133,9 +2382,10 @@
             const select = document.getElementById('supplierFilter');
             if (!select) return;
             const currentVal = select.value;
+            const visibleItems = itemsData.filter(i => i.category !== SYS_SYNC_CATEGORY);
             const scopedItems = appState.currentCatalogId === 'all'
-                ? itemsData
-                : itemsData.filter(i => i.category === appState.currentCatalogId);
+                ? visibleItems
+                : visibleItems.filter(i => i.category === appState.currentCatalogId);
 
             const suppliers = [...new Set(scopedItems.map(i => i.supplier).filter(Boolean))];
             select.innerHTML = `<option value="all">كل الموردين (${suppliers.length})</option>` +
@@ -2211,9 +2461,10 @@
             const searchTerm = (document.getElementById('catalogSearchInput')?.value || '').trim().toLowerCase();
             const supplierVal = document.getElementById('supplierFilter')?.value || 'all';
 
+            const catalogProducts = itemsData.filter(i => i.category !== SYS_SYNC_CATEGORY);
             let filtered = appState.currentCatalogId === 'all'
-                ? [...itemsData]
-                : itemsData.filter(i => i.category === appState.currentCatalogId);
+                ? [...catalogProducts]
+                : catalogProducts.filter(i => i.category === appState.currentCatalogId);
 
             if (supplierVal !== 'all') {
                 filtered = filtered.filter(i => i.supplier === supplierVal);
@@ -2832,11 +3083,12 @@
         function renderRecentAddedList() {
             const container = document.getElementById('recentAddedContainer');
             if (!container) return;
-            if (customItems.length === 0) {
+            const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
+            if (visibleCustom.length === 0) {
                 container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 font-semibold">لا توجد أصناف مضافة حتى الآن.</p>`;
                 return;
             }
-            container.innerHTML = customItems.map(item => {
+            container.innerHTML = visibleCustom.map(item => {
                 const isPending = item.status === 'pending';
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
@@ -2905,7 +3157,8 @@
         function renderAdminItems() {
             const container = document.getElementById('adminItemsList');
             if (!container) return;
-            if (customItems.length === 0) {
+            const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
+            if (visibleCustom.length === 0) {
                 container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center">
                     <p class="text-sm sm:text-base font-bold text-slate-500">لا توجد أصناف مضافة في قاعدة البيانات السحابية حالياً.</p>
                 </div>`;
@@ -2914,7 +3167,7 @@
 
             const selectableCats = getSelectableItemCatalogs();
 
-            container.innerHTML = customItems.map(item => {
+            container.innerHTML = visibleCustom.map(item => {
                 const isPending = item.status === 'pending';
                 return `
                     <div class="bg-white dark:bg-slate-900 rounded-3xl border ${isPending ? 'border-amber-400' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm space-y-4">
@@ -3136,137 +3389,140 @@
             }
         }
 
-        function updateLineQty(lineId, newQtyVal) {
-            const idx = appState.cartLines.findIndex(l => String(l.lineId) === String(lineId));
-            if (idx === -1) return;
-            const parsed = parseFloat(newQtyVal);
+        function updateLineQty(lineId, newQty) {
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            if (!line) return;
+            const parsed = parseFloat(newQty);
             if (isNaN(parsed) || parsed <= 0) {
-                removeCartLine(lineId);
+                removeLine(lineId);
                 return;
             }
-            appState.cartLines[idx].qty = parsed;
+            line.qty = parsed;
             saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
             if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
+            updateFloatingBar();
+            renderQuoteTable();
         }
 
-        function updateLinePrice(lineId, newDisplayedPriceVal) {
-            const idx = appState.cartLines.findIndex(l => String(l.lineId) === String(lineId));
-            if (idx === -1) return;
-            const line = appState.cartLines[idx];
-            const item = findItemById(line.itemId);
-            if (!item) return;
+        function updateLineUnitPrice(lineId, newPriceInput) {
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            const item = line ? findItemById(line.itemId) : null;
+            if (!line || !item) return;
 
-            const parsed = parseFloat(newDisplayedPriceVal);
+            const parsed = parseFloat(newPriceInput);
             if (isNaN(parsed) || parsed < 0) return;
 
-            if (!item.taxInclusive && appState.includeVat) {
-                line.customBasePrice = parsed / 1.14;
-            } else {
-                line.customBasePrice = parsed;
+            const oldBase = Number(line.customBasePrice ?? item.price);
+            const newBase = (!item.taxInclusive && appState.includeVat) ? (parsed / 1.14) : parsed;
+            if (Math.abs(oldBase - newBase) >= 0.01) {
+                recordPriceChangeHistory(item, oldBase, newBase, 'تعديل سعر الوحدة داخل عرض السعر');
             }
-
+            line.customBasePrice = Number(newBase.toFixed(4));
             saveCartLines();
             updateFloatingBar();
             renderQuoteTable();
         }
 
-        function resetLinePrice(lineId) {
-            const idx = appState.cartLines.findIndex(l => String(l.lineId) === String(lineId));
-            if (idx === -1) return;
-            const item = findItemById(appState.cartLines[idx].itemId);
-            if (!item) return;
-            appState.cartLines[idx].customBasePrice = item.price;
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-            showToast('تمت استعادة السعر الأصلي للكتالوج');
-        }
-
-        function updateLineNote(lineId, noteText) {
-            const idx = appState.cartLines.findIndex(l => String(l.lineId) === String(lineId));
-            if (idx === -1) return;
-            appState.cartLines[idx].note = noteText;
+        function updateLineNote(lineId, noteVal) {
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            if (!line) return;
+            line.note = noteVal;
             saveCartLines();
         }
 
-        function duplicateCartLine(lineId) {
-            const idx = appState.cartLines.findIndex(l => String(l.lineId) === String(lineId));
+        function duplicateLine(lineId) {
+            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
             if (idx === -1) return;
             const original = appState.cartLines[idx];
-            const cloned = {
-                lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                itemId: String(original.itemId),
-                qty: original.qty,
-                customBasePrice: original.customBasePrice,
-                note: original.note ? `${original.note} (نسخة)` : ''
+            const copy = {
+                ...original,
+                lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
             };
-            appState.cartLines.splice(idx + 1, 0, cloned);
+            appState.cartLines.splice(idx + 1, 0, copy);
             saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
             if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
-            showToast('📑 تم تكرار البند في سطر مستقل — يمكنك تعديل سعره أو كميته الآن');
+            updateFloatingBar();
+            renderQuoteTable();
+            showToast('تم تكرار البند في عرض السعر');
         }
 
-        function removeCartLine(lineId) {
-            appState.cartLines = appState.cartLines.filter(l => String(l.lineId) !== String(lineId));
+        function removeLine(lineId) {
+            appState.cartLines = appState.cartLines.filter(l => l.lineId !== lineId);
             saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
             if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
                 renderCatalogItems();
             }
+            updateFloatingBar();
+            renderQuoteTable();
         }
 
         function getCartTotals() {
-            let itemsCount = 0;
-            let subtotal = 0;
-            let vatTotal = 0;
+            let subtotalBeforeTax = 0;
+            let vatAmount = 0;
 
             appState.cartLines.forEach(line => {
                 const item = findItemById(line.itemId);
-                if (!item || line.qty <= 0) return;
-                itemsCount++;
+                if (!item) return;
+                const qty = Number(line.qty || 0);
                 const baseUnit = Number(line.customBasePrice ?? item.price);
-                const lineBase = baseUnit * line.qty;
-                subtotal += lineBase;
-                if (!item.taxInclusive && appState.includeVat) {
-                    vatTotal += lineBase * 0.14;
+                const lineBaseTotal = qty * baseUnit;
+
+                if (item.taxInclusive) {
+                    const net = lineBaseTotal / 1.14;
+                    const tax = lineBaseTotal - net;
+                    subtotalBeforeTax += net;
+                    if (appState.includeVat) {
+                        vatAmount += tax;
+                    }
+                } else {
+                    subtotalBeforeTax += lineBaseTotal;
+                    if (appState.includeVat) {
+                        vatAmount += lineBaseTotal * 0.14;
+                    }
                 }
             });
 
-            const withholdingTaxTotal = appState.includeWithholdingTax ? subtotal * 0.01 : 0;
-            const grandTotal = subtotal + vatTotal - withholdingTaxTotal;
+            const grossAfterVat = subtotalBeforeTax + vatAmount;
+            const withholdingAmount = appState.includeWithholdingTax ? (subtotalBeforeTax * 0.01) : 0;
+            const grandTotal = grossAfterVat - withholdingAmount;
 
-            return { itemsCount, subtotal, vatTotal, withholdingTaxTotal, grandTotal };
+            return {
+                subtotalBeforeTax,
+                vatAmount,
+                withholdingAmount,
+                grandTotal,
+                itemsCount: appState.cartLines.length
+            };
         }
 
         function updateFloatingBar() {
-            const { itemsCount, grandTotal } = getCartTotals();
-            document.getElementById('headerCartCount').textContent = itemsCount;
-            document.getElementById('floatingCountBadge').textContent = itemsCount;
-            document.getElementById('floatingTotalAmount').textContent = `${formatNum(grandTotal)} ج.م`;
-
-            const bar = document.getElementById('floatingCartBar');
+            const totals = getCartTotals();
+            const headerBadge = document.getElementById('headerCartCount');
             const headerClearBtn = document.getElementById('headerClearCartBtn');
-            if (itemsCount > 0) {
-                bar.classList.remove('hidden');
-                if (headerClearBtn) {
+            const bar = document.getElementById('floatingCartBar');
+            const countBadge = document.getElementById('floatingCountBadge');
+            const totalAmt = document.getElementById('floatingTotalAmount');
+
+            if (headerBadge) headerBadge.textContent = totals.itemsCount;
+            if (headerClearBtn) {
+                if (totals.itemsCount > 0) {
                     headerClearBtn.classList.remove('hidden');
-                    headerClearBtn.classList.add('flex');
-                }
-            } else {
-                bar.classList.add('hidden');
-                if (headerClearBtn) {
+                    headerClearBtn.classList.add('inline-flex');
+                } else {
                     headerClearBtn.classList.add('hidden');
-                    headerClearBtn.classList.remove('flex');
+                    headerClearBtn.classList.remove('inline-flex');
                 }
+            }
+            if (countBadge) countBadge.textContent = totals.itemsCount;
+            if (totalAmt) totalAmt.textContent = `${formatNum(totals.grandTotal)} ج.م`;
+
+            if (bar) {
+                if (totals.itemsCount > 0) bar.classList.remove('hidden');
+                else bar.classList.add('hidden');
             }
 
             if (!appState.currentCatalogId) {
@@ -3277,13 +3533,36 @@
         }
 
         function cancelAndClearCart() {
-            clearCart();
-            showToast('🗑️ تم إلغاء السلة وتفريغ جميع الأصناف');
+            if (appState.cartLines.length === 0) return;
+            appState.cartLines = [];
+            saveCartLines();
+            updateFloatingBar();
+            if (!document.getElementById('quoteModal').classList.contains('hidden')) {
+                renderQuoteTable();
+            }
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+            }
+            showToast('تم إلغاء وتفريغ سلة عرض السعر');
+        }
+
+        function clearCart() {
+            appState.cartLines = [];
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+            }
         }
 
         function openQuoteModal() {
-            ensureActiveQuoteNumber();
-            document.getElementById('quoteDateLabel').textContent = `التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
+            if (appState.cartLines.length > 0) {
+                ensureActiveQuoteNumber();
+            } else {
+                updateQuoteNumberDisplay();
+            }
+            document.getElementById('quoteDateLabel').textContent = 'التاريخ: ' + new Date().toLocaleDateString('ar-EG');
             const quoteVatCb = document.getElementById('quoteVatCheckbox');
             if (quoteVatCb) quoteVatCb.checked = appState.includeVat;
             const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
@@ -3296,173 +3575,155 @@
             document.getElementById('quoteModal').classList.add('hidden');
         }
 
-        function printQuotationClean() {
-            const quoteNum = ensureActiveQuoteNumber();
-            const customer = document.getElementById('customerNameInput').value.trim();
-            const origTitle = document.title;
-            document.title = `${quoteNum.replace('#', '')}${customer ? ' - ' + customer : ''} - أركس ووتر`;
-            window.print();
-            setTimeout(() => {
-                document.title = origTitle;
-            }, 500);
-        }
-
         function renderQuoteTable() {
             const tbody = document.getElementById('quoteTableBody');
             if (!tbody) return;
 
-            const quoteVatCb = document.getElementById('quoteVatCheckbox');
-            if (quoteVatCb) quoteVatCb.checked = appState.includeVat;
-            const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
-            if (quoteWhCb) quoteWhCb.checked = appState.includeWithholdingTax;
-
             if (appState.cartLines.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-bold">لم يتم إضافة أي أصناف لعرض السعر بعد.</td></tr>`;
-                document.getElementById('quoteSubtotal').textContent = '0.00 ج.م';
-                document.getElementById('quoteVatTotal').textContent = '+ 0.00 ج.م';
-                const whEl = document.getElementById('quoteWithholdingTotal');
-                if (whEl) whEl.textContent = '- 0.00 ج.م';
-                document.getElementById('quoteGrandTotal').textContent = '0.00 ج.م';
-                return;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-bold">السلة فارغة — أضف أصنافاً من أي كتالوج لتكوين عرض السعر.</td></tr>`;
+            } else {
+                tbody.innerHTML = appState.cartLines.map((line, idx) => {
+                    const item = findItemById(line.itemId);
+                    if (!item) return '';
+                    const unitPriceShown = getLineEffectiveUnitPrice(line, item);
+                    const rowTotal = Number(line.qty || 0) * unitPriceShown;
+                    const isPipe = item.category === 'pipes' || item.unit === 'بالمتر';
+                    const pipeHint = isPipe ? ` <span class="text-[11px] text-teal-600 font-bold">(${(Number(line.qty || 0) / 6).toFixed(2)} عود)</span>` : '';
+
+                    return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                            <td class="p-2 text-center font-black text-slate-400">${idx + 1}</td>
+                            <td class="p-2 font-extrabold text-slate-600 dark:text-slate-300 whitespace-nowrap">${item.code}</td>
+                            <td class="p-2">
+                                <div class="font-extrabold text-slate-900 dark:text-white leading-snug">${item.name}${pipeHint}</div>
+                                <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" oninput="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة للبند (اختياري)..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold outline-none focus:border-sky-500">
+                            </td>
+                            <td class="p-2 text-center">
+                                <div class="inline-flex items-center justify-center gap-1">
+                                    <input type="number" step="any" min="0.1" value="${line.qty}" onchange="updateLineQty('${line.lineId}', this.value)" class="w-16 h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-black text-xs sm:text-sm outline-none focus:border-sky-500">
+                                    <span class="text-xs text-slate-500 font-bold">${item.unit}</span>
+                                </div>
+                            </td>
+                            <td class="p-2">
+                                <input type="number" step="0.01" min="0" value="${Number(unitPriceShown.toFixed(2))}" onchange="updateLineUnitPrice('${line.lineId}', this.value)" class="w-24 sm:w-28 h-8 px-2 rounded-lg bg-sky-50/70 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 font-black text-sky-700 dark:text-sky-300 text-xs sm:text-sm outline-none focus:border-sky-500">
+                            </td>
+                            <td class="p-2 font-black text-slate-900 dark:text-white whitespace-nowrap">${formatNum(rowTotal)} ج.م</td>
+                            <td class="p-2 text-center no-print whitespace-nowrap">
+                                <button onclick="duplicateLine('${line.lineId}')" title="تكرار البند" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-black transition">⧉</button>
+                                <button onclick="removeLine('${line.lineId}')" title="حذف البند" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-black transition">✕</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
-            tbody.innerHTML = appState.cartLines.map((line, index) => {
-                const item = findItemById(line.itemId);
-                if (!item) return '';
-                const unitPrice = getLineEffectiveUnitPrice(line, item);
-                const catalogEffectivePrice = getEffectivePrice(item);
-                const isModified = Math.abs(unitPrice - catalogEffectivePrice) > 0.009;
-                const lineTotal = unitPrice * line.qty;
-                const isPipe = item.category === 'pipes' || item.unit === 'بالمتر';
-                const pipeNote = isPipe ? ` <span class="text-[11px] text-teal-600 dark:text-teal-400 font-extrabold">(${(line.qty / 6).toFixed(line.qty % 6 === 0 ? 0 : 1)} ماسورة × 6م)</span>` : '';
-
-                return `
-                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                        <td class="p-2 text-center font-black text-slate-400">${index + 1}</td>
-                        <td class="p-2 font-bold text-slate-500">${item.code}</td>
-                        <td class="p-2">
-                            <div class="font-extrabold text-slate-900 dark:text-white">${item.name}${pipeNote}</div>
-                            <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" onchange="updateLineNote('${line.lineId}', this.value)" placeholder="إضافة ملاحظة للسطر (اختياري)..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 outline-none focus:border-sky-400 no-print">
-                            ${line.note ? `<div class="hidden print:block text-[10px] text-slate-600 mt-0.5">ملاحظة: ${line.note}</div>` : ''}
-                        </td>
-                        <td class="p-2 text-center">
-                            <div class="inline-flex items-center gap-1">
-                                <input type="number" step="any" min="0.1" value="${line.qty}" onchange="updateLineQty('${line.lineId}', this.value)" class="w-16 h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-black text-xs outline-none focus:border-sky-500">
-                                <span class="text-[11px] font-bold text-slate-500">${item.unit}</span>
-                            </div>
-                        </td>
-                        <td class="p-2">
-                            <div class="flex items-center gap-1">
-                                <input type="number" step="0.01" min="0" value="${unitPrice.toFixed(2)}" onchange="updateLinePrice('${line.lineId}', this.value)" class="w-24 h-8 px-2 rounded-lg bg-amber-50/60 dark:bg-slate-800 border ${isModified ? 'border-amber-400 text-amber-700 dark:text-amber-300' : 'border-slate-200 dark:border-slate-700'} font-black text-xs outline-none focus:border-sky-500">
-                                ${isModified ? `<button onclick="resetLinePrice('${line.lineId}')" title="استعادة السعر الأصلي (${formatNum(catalogEffectivePrice)})" class="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-black flex items-center justify-center shrink-0 no-print">↺</button>` : ''}
-                            </div>
-                        </td>
-                        <td class="p-2 font-black text-sky-600 dark:text-sky-400 whitespace-nowrap">${formatNum(lineTotal)} ج.م</td>
-                        <td class="p-2 text-center no-print">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="duplicateCartLine('${line.lineId}')" title="تكرار هذا البند في سطر مستقل بسعر مختلف" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-600 hover:text-white text-sky-700 text-[11px] font-black transition">📑 تكرار</button>
-                                <button onclick="removeCartLine('${line.lineId}')" title="حذف السطر" class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-black transition">✕</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            const { subtotal, vatTotal, withholdingTaxTotal, grandTotal } = getCartTotals();
-            document.getElementById('quoteSubtotal').textContent = `${formatNum(subtotal)} ج.م`;
-            document.getElementById('quoteVatTotal').textContent = `+ ${formatNum(vatTotal)} ج.م`;
-            const whEl = document.getElementById('quoteWithholdingTotal');
-            if (whEl) whEl.textContent = `- ${formatNum(withholdingTaxTotal)} ج.م`;
-            document.getElementById('quoteGrandTotal').textContent = `${formatNum(grandTotal)} ج.م`;
+            const totals = getCartTotals();
+            document.getElementById('quoteSubtotal').textContent = `${formatNum(totals.subtotalBeforeTax)} ج.م`;
+            document.getElementById('quoteVatTotal').textContent = `+ ${formatNum(totals.vatAmount)} ج.م`;
+            document.getElementById('quoteWithholdingTotal').textContent = `- ${formatNum(totals.withholdingAmount)} ج.م`;
+            document.getElementById('quoteGrandTotal').textContent = `${formatNum(totals.grandTotal)} ج.م`;
         }
 
-        function clearCart() {
-            appState.cartLines = [];
-            saveCartLines();
-            allocateSequentialQuoteNumber();
-            updateFloatingBar();
-            renderQuoteTable();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderCatalogItems();
+        function printQuotationClean() {
+            if (appState.cartLines.length === 0) {
+                showToast('أضف أصنافاً أولاً قبل الطباعة');
+                return;
             }
+            window.print();
         }
 
         function shareWhatsApp() {
             if (appState.cartLines.length === 0) {
-                showToast('السلة فارغة!');
+                showToast('أضف أصنافاً أولاً للمشاركة');
                 return;
             }
             const quoteNum = ensureActiveQuoteNumber();
             const customer = document.getElementById('customerNameInput').value.trim();
-            let text = `*عرض سعر - أركس ووتر (Arex Water)*\n`;
-            text += `*رقم العرض:* ${quoteNum}\n`;
-            if (customer) text += `*العميل:* ${customer}\n`;
-            text += `------------------------\n`;
+            const totals = getCartTotals();
+            let text = `*عرض سعر — أركس ووتر (Arex Water)*\n`;
+            text += `رقم العرض: *${quoteNum}*\n`;
+            if (customer) text += `العميل / المشروع: *${customer}*\n`;
+            text += `التاريخ: ${new Date().toLocaleDateString('ar-EG')}\n`;
+            text += `---------------------------\n`;
 
-            appState.cartLines.forEach((line, idx) => {
+            appState.cartLines.forEach((line, i) => {
                 const item = findItemById(line.itemId);
                 if (!item) return;
-                const price = getLineEffectiveUnitPrice(line, item);
-                const noteTxt = line.note ? ` [${line.note}]` : '';
-                text += `${idx + 1}. ${item.name}${noteTxt}\n   الكمية: ${line.qty} (${item.unit}) × ${formatNum(price)} = *${formatNum(price * line.qty)} ج.م*\n`;
+                const uPrice = getLineEffectiveUnitPrice(line, item);
+                const rTotal = Number(line.qty || 0) * uPrice;
+                text += `${i + 1}. *${item.name}* (${item.code})\n`;
+                text += `   الكمية: ${line.qty} ${item.unit} × ${formatNum(uPrice)} = *${formatNum(rTotal)} ج.م*\n`;
+                if (line.note) text += `   ملاحظة: ${line.note}\n`;
             });
 
-            const { subtotal, vatTotal, withholdingTaxTotal, grandTotal } = getCartTotals();
-            text += `------------------------\n`;
-            text += `الإجمالي قبل الضريبة: ${formatNum(subtotal)} ج.م\n`;
-            if (vatTotal > 0) text += `ضريبة القيمة المضافة (14%): + ${formatNum(vatTotal)} ج.م\n`;
-            if (withholdingTaxTotal > 0) text += `ضريبة الخصم والتحصيل (1%): - ${formatNum(withholdingTaxTotal)} ج.م\n`;
-            text += `*الإجمالي النهائي: ${formatNum(grandTotal)} ج.م*`;
+            text += `---------------------------\n`;
+            text += `الإجمالي قبل الضريبة: ${formatNum(totals.subtotalBeforeTax)} ج.م\n`;
+            if (appState.includeVat) text += `ضريبة القيمة المضافة (14%): + ${formatNum(totals.vatAmount)} ج.م\n`;
+            if (appState.includeWithholdingTax) text += `ضريبة الخصم والتحصيل (1%): - ${formatNum(totals.withholdingAmount)} ج.م\n`;
+            text += `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*`;
+
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         }
 
         function exportExcelCSV() {
             if (appState.cartLines.length === 0) {
-                showToast('السلة فارغة!');
+                showToast('أضف أصنافاً أولاً للتصدير');
                 return;
             }
             const quoteNum = ensureActiveQuoteNumber();
-            const rows = [['رقم العرض', 'الكود', 'اسم الصنف', 'ملاحظة', 'الكمية', 'الوحدة', 'سعر الوحدة', 'الإجمالي']];
-            appState.cartLines.forEach(line => {
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عام';
+            const totals = getCartTotals();
+            const safeQuoteTag = quoteNum.replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const rows = [
+                ['رقم عرض السعر', quoteNum, 'العميل / المشروع', customer, 'التاريخ', new Date().toLocaleDateString('ar-EG')],
+                ['#', 'الكود', 'اسم الصنف', 'الملاحظة', 'الكمية', 'الوحدة', 'سعر الوحدة (ج.م)', 'الإجمالي (ج.م)']
+            ];
+
+            appState.cartLines.forEach((line, idx) => {
                 const item = findItemById(line.itemId);
                 if (!item) return;
-                const price = getLineEffectiveUnitPrice(line, item);
-                rows.push([quoteNum, item.code, item.name, line.note || '', line.qty, item.unit, price.toFixed(2), (price * line.qty).toFixed(2)]);
+                const uPrice = getLineEffectiveUnitPrice(line, item);
+                const rTotal = Number(line.qty || 0) * uPrice;
+                rows.push([
+                    idx + 1,
+                    item.code,
+                    item.name,
+                    line.note || '',
+                    line.qty,
+                    item.unit,
+                    Number(uPrice.toFixed(2)),
+                    Number(rTotal.toFixed(2))
+                ]);
             });
 
-            const { subtotal, vatTotal, withholdingTaxTotal, grandTotal } = getCartTotals();
-            rows.push(['', '', '', '', '', '', 'الإجمالي قبل الضريبة', subtotal.toFixed(2)]);
-            if (vatTotal > 0) {
-                rows.push(['', '', '', '', '', '', 'ضريبة القيمة المضافة (14%)', vatTotal.toFixed(2)]);
-            }
-            if (withholdingTaxTotal > 0) {
-                rows.push(['', '', '', '', '', '', 'ضريبة الخصم والتحصيل (1%)', `-${withholdingTaxTotal.toFixed(2)}`]);
-            }
-            rows.push(['', '', '', '', '', '', 'الإجمالي النهائي', grandTotal.toFixed(2)]);
+            rows.push([]);
+            rows.push(['', '', '', '', '', '', 'الإجمالي قبل الضريبة', Number(totals.subtotalBeforeTax.toFixed(2))]);
+            rows.push(['', '', '', '', '', '', 'ضريبة القيمة المضافة (14%)', Number(totals.vatAmount.toFixed(2))]);
+            rows.push(['', '', '', '', '', '', 'خصم ضريبة الخصم والتحصيل (1%)', Number(-totals.withholdingAmount.toFixed(2))]);
+            rows.push(['', '', '', '', '', '', 'الإجمالي النهائي', Number(totals.grandTotal.toFixed(2))]);
 
-            const csvContent = '\uFEFF' + rows.map(e => e.map(v => `"${v}"`).join(',')).join('\n');
+            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${quoteNum.replace('#', '')}_Arex_Water.csv`;
+            a.download = `Arex_Water_Quote_${safeQuoteTag}_${Date.now()}.csv`;
             a.click();
             URL.revokeObjectURL(url);
+            showToast(`تم تصدير عرض السعر (${quoteNum}) إلى ملف CSV / Excel`);
         }
 
         // =====================================================================
-        // 12. التشغيل الأولي عند فتح الصفحة
+        // 12. التشغيل الأولي
         // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            updateThemeLabel();
-            rebuildCatalogsList();
-            ensureActiveQuoteNumber();
-            updateAdminBadges();
-            updateQuoteUserBadge();
-            renderHomeCatalogs();
-            updateFloatingBar();
-            fetchCloudProducts(false);
-        });
+        rebuildCatalogsList();
+        updateThemeLabel();
+        updateAdminBadges();
+        updateQuoteUserBadge();
+        renderHomeCatalogs();
+        updateFloatingBar();
+        fetchCloudProducts(false);
     </script>
 </body>
 </html>
