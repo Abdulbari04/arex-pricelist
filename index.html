@@ -126,13 +126,12 @@
 
             <!-- أزرار الشريط العلوي -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- زر مراجعة الأدمن -->
-                <button id="adminNavBtn" onclick="openAdminView()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 text-xs sm:text-sm font-extrabold transition">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- أيقونة مراجعة الأدمن فقط (38x38) -->
+                <button id="adminNavBtn" onclick="openAdminView()" title="مراجعة الأدمن" aria-label="مراجعة الأدمن" class="relative w-[38px] h-[38px] rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 flex items-center justify-center transition shrink-0">
+                    <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
                     </svg>
-                    <span>مراجعة الأدمن</span>
-                    <span id="adminPendingBadge" class="bg-rose-500 text-white text-xs font-black px-2 py-0.5 rounded-full hidden">0</span>
+                    <span id="adminPendingBadge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center border border-white dark:border-slate-900 hidden">0</span>
                 </button>
 
                 <!-- زر تبديل الوضع الليلي / النهاري -->
@@ -223,6 +222,19 @@
                 <div>
                     <label class="block text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">السعر (ج.م) *</label>
                     <input type="number" id="newItemPrice" required min="0.01" step="0.01" placeholder="0.00" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">وحدة القياس *</label>
+                    <select id="newItemUnit" required class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="بالوحدة">بالوحدة</option>
+                        <option value="بالمتر">بالمتر</option>
+                        <option value="بالكيلو">بالكيلو</option>
+                        <option value="بالبكرة">بالبكرة</option>
+                        <option value="بالعبوة">بالعبوة</option>
+                        <option value="بالمجموعة">بالمجموعة</option>
+                        <option value="بالجركن">بالجركن</option>
+                    </select>
                 </div>
 
                 <div>
@@ -417,8 +429,8 @@
             </div>
         </div>
 
-        <!-- شبكة بطاقات المنتجات بنمط Odoo Kanban بحجم أكبر وأكثر وضوحاً -->
-        <div id="itemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- شبكة بطاقات المنتجات بنمط Odoo Kanban (4 بطاقات في الصف على الشاشات الكبيرة) -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- يتم توليد بطاقات الأصناف هنا -->
         </div>
 
@@ -573,6 +585,7 @@
                     <th class="border border-slate-300 p-2">م</th>
                     <th class="border border-slate-300 p-2">الكود</th>
                     <th class="border border-slate-300 p-2">بيان الصنف</th>
+                    <th class="border border-slate-300 p-2 text-center">الوحدة</th>
                     <th class="border border-slate-300 p-2 text-center">الكمية</th>
                     <th class="border border-slate-300 p-2">سعر الوحدة (ج.م)</th>
                     <th class="border border-slate-300 p-2">الإجمالي (ج.م)</th>
@@ -734,130 +747,140 @@
             }
         ];
 
-        // قاعدة البيانات الأساسية لجميع الأصناف (113 بنداً)
+        // قاعدة البيانات الأساسية لجميع الأصناف (113 بنداً مع وحدات القياس الدقيقة)
         const baseItemsData = [
-            { id: 110, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 151.38, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 111, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 146.52, taxInclusive: false, note: '00177' },
-            { id: 112, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 183.16, taxInclusive: false, note: 'صورة 3' },
-            { id: 113, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 331.0790, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 114, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 317.26, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 115, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 307.0877, taxInclusive: false, note: '00177' },
-            { id: 116, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 369.4649, taxInclusive: false, note: '00114' },
-            { id: 117, category: 'pipes', code: 'P9', name: 'مواسير يو بي في سي قطر 200 سمك 9.6 ضغط 10 بار', supplier: 'الشوربجي', price: 574.7983, taxInclusive: false, note: '00114' },
-            { id: 118, category: 'pipes', code: 'P21', name: 'مواسير 315 مم 10 بار', supplier: 'الشوربجي', price: 1411.6667, taxInclusive: false, note: '00114' },
+            // ================= 1. مواسير UPVC (pipes) =================
+            { id: 101, category: 'pipes', code: 'P1', name: 'ماسورة 63 مم 10 بار', supplier: 'نايسكو', price: 51.6895, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 1' },
+            { id: 102, category: 'pipes', code: 'P1', name: 'ماسورة 63 مم 10 بار', supplier: 'نايسكو', price: 49.5320, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 103, category: 'pipes', code: 'P1', name: 'مواسير 63 مم 10 بار رمادي', supplier: 'الشوربجي', price: 47.947, unit: 'بالمتر', taxInclusive: false, note: '00177' },
+            { id: 104, category: 'pipes', code: 'P4', name: 'ماسورة 75 مللي', supplier: 'نايسكو', price: 73.8421, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 1' },
+            { id: 105, category: 'pipes', code: 'P4', name: 'ماسورة 75 مللي', supplier: 'نايسكو', price: 70.76, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 106, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'نايسكو', price: 105.9211, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 1' },
+            { id: 107, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'نايسكو', price: 101.50, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 108, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'الشوربجي', price: 118.2018, unit: 'بالمتر', taxInclusive: false, note: '00114' },
+            { id: 109, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 157.9737, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 1' },
+            { id: 110, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 151.38, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 111, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 146.52, unit: 'بالمتر', taxInclusive: false, note: '00177' },
+            { id: 112, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 183.16, unit: 'بالمتر', taxInclusive: false, note: 'صورة 3' },
+            { id: 113, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 331.0790, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 1' },
+            { id: 114, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 317.26, unit: 'بالمتر', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 115, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 307.0877, unit: 'بالمتر', taxInclusive: false, note: '00177' },
+            { id: 116, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 369.4649, unit: 'بالمتر', taxInclusive: false, note: '00114' },
+            { id: 117, category: 'pipes', code: 'P9', name: 'مواسير يو بي في سي قطر 200 سمك 9.6 ضغط 10 بار', supplier: 'الشوربجي', price: 574.7983, unit: 'بالمتر', taxInclusive: false, note: '00114' },
+            { id: 118, category: 'pipes', code: 'P21', name: 'مواسير 315 مم 10 بار', supplier: 'الشوربجي', price: 1411.6667, unit: 'بالمتر', taxInclusive: false, note: '00114' },
 
             // ================= 2. أكواع ولوازم (fittings) =================
-            { id: 201, category: 'fittings', code: 'EL9', name: 'كوع 32 زاوية 90', supplier: 'الشوربجي', price: 11.0877, taxInclusive: false, note: '00114' },
-            { id: 202, category: 'fittings', code: 'EL14', name: 'كوع 63 زاوية 45', supplier: 'نايسكو', price: 57.3942, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 203, category: 'fittings', code: 'EL20', name: 'كوع 63 زاوية 90', supplier: 'نايسكو', price: 51.5361, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 204, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 55.052, taxInclusive: false, note: '00177' },
-            { id: 205, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 50.0175, taxInclusive: false, note: '00114' },
-            { id: 206, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'نايسكو', price: 91.6184, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 207, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'الشوربجي', price: 93.535, taxInclusive: false, note: '00177' },
-            { id: 208, category: 'fittings', code: 'EL 24', name: 'كوع 90 / 90 مم', supplier: 'الشوربجي', price: 135.6316, taxInclusive: false, note: '00114' },
-            { id: 209, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.289, taxInclusive: false, note: '00177' },
-            { id: 210, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.39, taxInclusive: false, note: 'صورة 3' },
-            { id: 211, category: 'fittings', code: 'EL 29', name: 'كوع 90 / 160 مم', supplier: 'نايسكو', price: 750.2230, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 212, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 766.254, taxInclusive: false, note: '00177' },
-            { id: 213, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 728.2281, taxInclusive: false, note: '00114' },
-            { id: 214, category: 'fittings', code: 'EL1', name: 'كوع 200 زاوية قائمة 90 درجة', supplier: 'الشوربجي', price: 1485.3333, taxInclusive: false, note: '00114' },
-            { id: 215, category: 'fittings', code: 'ES13', name: 'مشترك 90 / 32 مم', supplier: 'الشوربجي', price: 20.6491, taxInclusive: false, note: '00114' },
-            { id: 216, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'نايسكو', price: 63.0384, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 217, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 67.4122, taxInclusive: false, note: '00177' },
-            { id: 218, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 61.193, taxInclusive: false, note: '00114' },
-            { id: 219, category: 'fittings', code: 'ES 13', name: 'مشترك 90 / 75 مم', supplier: 'نايسكو', price: 117.7968, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 220, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'نايسكو', price: 215.9146, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 221, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'الشوربجي', price: 209.579, taxInclusive: false, note: '00114' },
-            { id: 222, category: 'fittings', code: 'ES17', name: 'مشترك 110 / 90 مم', supplier: 'الشوربجي', price: 339.657, taxInclusive: false, note: '00177' },
-            { id: 223, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 149.263, taxInclusive: false, note: '00177' },
-            { id: 224, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 933.7018, taxInclusive: false, note: '00114' },
-            { id: 225, category: 'fittings', code: 'ES23', name: 'مشترك 160 مم', supplier: 'الشوربجي', price: 982.342, taxInclusive: false, note: '00177' },
-            { id: 226, category: 'fittings', code: 'ES 19', name: 'مشترك 200 / 90 - 200', supplier: 'الشوربجي', price: 1741.0351, taxInclusive: false, note: '00114' },
-            { id: 227, category: 'fittings', code: 'BU3', name: 'بوش 75 / 63', supplier: 'نايسكو', price: 21.4866, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 228, category: 'fittings', code: 'BU10', name: 'بوش 90 / 63', supplier: 'نايسكو', price: 57.6978, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 229, category: 'fittings', code: 'BU28', name: 'بوش 75 / 90 مم دبي بلاست', supplier: 'الشوربجي', price: 219.403, taxInclusive: false, note: '00177' },
-            { id: 230, category: 'fittings', code: 'BU5', name: 'بوش 110 / 90', supplier: 'نايسكو', price: 92.1910, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 231, category: 'fittings', code: 'BU6', name: 'بوش 110 / 63', supplier: 'نايسكو', price: 92.1910, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 232, category: 'fittings', code: 'BU16', name: 'بوش 160 / 90', supplier: 'الشوربجي', price: 225.1491, taxInclusive: false, note: '00114' },
-            { id: 233, category: 'fittings', code: 'BU18', name: 'بوش 160 × 110 مم', supplier: 'الشوربجي', price: 219.4035, taxInclusive: false, note: '00177' },
-            { id: 234, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 273.807, taxInclusive: false, note: '00177' },
-            { id: 235, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 280.9825, taxInclusive: false, note: '00114' },
-            { id: 236, category: 'fittings', code: 'BU19', name: 'بوش 200 / 110 مم', supplier: 'الشوربجي', price: 728.2105, taxInclusive: false, note: '00114' },
-            { id: 237, category: 'fittings', code: 'BU31', name: 'بوش 200 × 90', supplier: 'الشوربجي', price: 503.0614, taxInclusive: false, note: '00114' },
-            { id: 238, category: 'fittings', code: 'BU40', name: 'بوش 200 / 90 مم', supplier: 'الشوربجي', price: 728.2105, taxInclusive: false, note: '00114' },
-            { id: 239, category: 'fittings', code: 'UP28', name: 'مسلوب 160 × 110 مم', supplier: 'الشوربجي', price: 387.219, taxInclusive: false, note: '00177' },
-            { id: 240, category: 'fittings', code: 'CAP 02', name: 'طبة 63 مم', supplier: 'نايسكو', price: 32.1885, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 241, category: 'fittings', code: 'RN164', name: 'أدبتور سن ذكر 20 × 1/2', supplier: 'الشوربجي', price: 42.00, taxInclusive: false, note: '00177' },
+            { id: 201, category: 'fittings', code: 'EL9', name: 'كوع 32 زاوية 90', supplier: 'الشوربجي', price: 11.0877, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 202, category: 'fittings', code: 'EL14', name: 'كوع 63 زاوية 45', supplier: 'نايسكو', price: 57.3942, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 203, category: 'fittings', code: 'EL20', name: 'كوع 63 زاوية 90', supplier: 'نايسكو', price: 51.5361, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 204, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 55.052, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 205, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 50.0175, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 206, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'نايسكو', price: 91.6184, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 207, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'الشوربجي', price: 93.535, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 208, category: 'fittings', code: 'EL 24', name: 'كوع 90 / 90 مم', supplier: 'الشوربجي', price: 135.6316, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 209, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.289, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 210, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.39, unit: 'بالوحدة', taxInclusive: false, note: 'صورة 3' },
+            { id: 211, category: 'fittings', code: 'EL 29', name: 'كوع 90 / 160 مم', supplier: 'نايسكو', price: 750.2230, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 212, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 766.254, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 213, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 728.2281, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 214, category: 'fittings', code: 'EL1', name: 'كوع 200 زاوية قائمة 90 درجة', supplier: 'الشوربجي', price: 1485.3333, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 215, category: 'fittings', code: 'ES13', name: 'مشترك 90 / 32 مم', supplier: 'الشوربجي', price: 20.6491, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 216, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'نايسكو', price: 63.0384, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 217, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 67.4122, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 218, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 61.193, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 219, category: 'fittings', code: 'ES 13', name: 'مشترك 90 / 75 مم', supplier: 'نايسكو', price: 117.7968, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 220, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'نايسكو', price: 215.9146, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 221, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'الشوربجي', price: 209.579, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 222, category: 'fittings', code: 'ES17', name: 'مشترك 110 / 90 مم', supplier: 'الشوربجي', price: 339.657, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 223, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 149.263, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 224, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 933.7018, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 225, category: 'fittings', code: 'ES23', name: 'مشترك 160 مم', supplier: 'الشوربجي', price: 982.342, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 226, category: 'fittings', code: 'ES 19', name: 'مشترك 200 / 90 - 200', supplier: 'الشوربجي', price: 1741.0351, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 227, category: 'fittings', code: 'BU3', name: 'بوش 75 / 63', supplier: 'نايسكو', price: 21.4866, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 228, category: 'fittings', code: 'BU10', name: 'بوش 90 / 63', supplier: 'نايسكو', price: 57.6978, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 229, category: 'fittings', code: 'BU28', name: 'بوش 75 / 90 مم دبي بلاست', supplier: 'الشوربجي', price: 219.403, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 230, category: 'fittings', code: 'BU5', name: 'بوش 110 / 90', supplier: 'نايسكو', price: 92.1910, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 231, category: 'fittings', code: 'BU6', name: 'بوش 110 / 63', supplier: 'نايسكو', price: 92.1910, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 232, category: 'fittings', code: 'BU16', name: 'بوش 160 / 90', supplier: 'الشوربجي', price: 225.1491, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 233, category: 'fittings', code: 'BU18', name: 'بوش 160 × 110 مم', supplier: 'الشوربجي', price: 219.4035, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 234, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 273.807, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 235, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 280.9825, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 236, category: 'fittings', code: 'BU19', name: 'بوش 200 / 110 مم', supplier: 'الشوربجي', price: 728.2105, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 237, category: 'fittings', code: 'BU31', name: 'بوش 200 × 90', supplier: 'الشوربجي', price: 503.0614, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 238, category: 'fittings', code: 'BU40', name: 'بوش 200 / 90 مم', supplier: 'الشوربجي', price: 728.2105, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 239, category: 'fittings', code: 'UP28', name: 'مسلوب 160 × 110 مم', supplier: 'الشوربجي', price: 387.219, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 240, category: 'fittings', code: 'CAP 02', name: 'طبة 63 مم', supplier: 'نايسكو', price: 32.1885, unit: 'بالوحدة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 241, category: 'fittings', code: 'RN164', name: 'أدبتور سن ذكر 20 × 1/2', supplier: 'الشوربجي', price: 42.00, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
 
             // ================= 3. محابس وشيك بلف (valves) =================
-            { id: 301, category: 'valves', code: 'S 18', name: 'لاكور تجميع 63 مم', supplier: 'الشوربجي', price: 131.07, taxInclusive: false, note: '00177' },
-            { id: 302, category: 'valves', code: 'S 21', name: 'محبس 2 لاكور 32 مم', supplier: 'الشوربجي', price: 304.5614, taxInclusive: false, note: '00114' },
-            { id: 303, category: 'valves', code: 'S 22', name: 'محبس 2 لاكور 63 مم', supplier: 'الشوربجي', price: 642.807, taxInclusive: false, note: '00114' },
-            { id: 304, category: 'valves', code: 'S55', name: 'محبس 75 مم', supplier: 'الشوربجي', price: 1703.333, taxInclusive: false, note: '00177' },
-            { id: 305, category: 'valves', code: 'S9', name: 'محبس فراشة 90 مللي', supplier: 'الشوربجي', price: 2047.7193, taxInclusive: false, note: '00114' },
-            { id: 306, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 1974.736, taxInclusive: false, note: '00177' },
-            { id: 307, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 2054.7368, taxInclusive: false, note: '00114' },
-            { id: 308, category: 'valves', code: 'S 26', name: 'محبس فراشة 110 كومر 110', supplier: 'الشوربجي', price: 2383.1579, taxInclusive: false, note: '00114' },
-            { id: 309, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3302.894, taxInclusive: false, note: '00177' },
-            { id: 310, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3361.4035, taxInclusive: false, note: '00114' },
-            { id: 311, category: 'valves', code: 'S1', name: 'محبس فراشة 200 مللي', supplier: 'الشوربجي', price: 9089.8246, taxInclusive: false, note: '00114' },
-            { id: 312, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 517.631, taxInclusive: false, note: '00177' },
-            { id: 313, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 535.4386, taxInclusive: false, note: '00114' },
-            { id: 314, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1529.561, taxInclusive: false, note: '00177' },
-            { id: 315, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1583.8597, taxInclusive: false, note: '00114' },
+            { id: 301, category: 'valves', code: 'S 18', name: 'لاكور تجميع 63 مم', supplier: 'الشوربجي', price: 131.07, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 302, category: 'valves', code: 'S 21', name: 'محبس 2 لاكور 32 مم', supplier: 'الشوربجي', price: 304.5614, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 303, category: 'valves', code: 'S 22', name: 'محبس 2 لاكور 63 مم', supplier: 'الشوربجي', price: 642.807, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 304, category: 'valves', code: 'S55', name: 'محبس 75 مم', supplier: 'الشوربجي', price: 1703.333, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 305, category: 'valves', code: 'S9', name: 'محبس فراشة 90 مللي', supplier: 'الشوربجي', price: 2047.7193, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 306, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 1974.736, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 307, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 2054.7368, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 308, category: 'valves', code: 'S 26', name: 'محبس فراشة 110 كومر 110', supplier: 'الشوربجي', price: 2383.1579, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 309, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3302.894, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 310, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3361.4035, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 311, category: 'valves', code: 'S1', name: 'محبس فراشة 200 مللي', supplier: 'الشوربجي', price: 9089.8246, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 312, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 517.631, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 313, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 535.4386, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 314, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1529.561, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 315, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1583.8597, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
 
             // ================= 4. فلانشات وبريدات (flanges) =================
-            { id: 401, category: 'flanges', code: 'RN 72', name: 'بريدة 90 مم بدون فلانشة', supplier: 'الشوربجي', price: 535.4386, taxInclusive: false, note: '00114' },
-            { id: 402, category: 'flanges', code: 'RN 73', name: 'بريدة 110 مم بدون فلانشة', supplier: 'الشوربجي', price: 117.693, taxInclusive: false, note: '00114' },
-            { id: 403, category: 'flanges', code: 'RN475', name: 'بريدة بالفلانشة 110 مم', supplier: 'الشوربجي', price: 123.70, taxInclusive: false, note: '00177' },
-            { id: 404, category: 'flanges', code: 'RN 76', name: 'بريدة 160 مم بدون فلانشة', supplier: 'الشوربجي', price: 310.1754, taxInclusive: false, note: '00114' },
-            { id: 405, category: 'flanges', code: 'RN316', name: 'بريدة بالفلانشة 160 مم', supplier: 'الشوربجي', price: 316.692, taxInclusive: false, note: '00177' },
-            { id: 406, category: 'flanges', code: 'RN 77', name: 'بريدة 200 مم بدون فلانشة', supplier: 'الشوربجي', price: 543.5351, taxInclusive: false, note: '00114' },
-            { id: 407, category: 'flanges', code: 'RN260', name: 'بريدة 315 مم', supplier: 'الشوربجي', price: 3137.807, taxInclusive: false, note: '00114' },
-            { id: 408, category: 'flanges', code: 'RN 80', name: 'فلانشة 90 مم', supplier: 'الشوربجي', price: 117.9298, taxInclusive: false, note: '00114' },
-            { id: 409, category: 'flanges', code: 'RN 81', name: 'فلانشة 110 مم', supplier: 'الشوربجي', price: 146.193, taxInclusive: false, note: '00114' },
-            { id: 410, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 248.92, taxInclusive: false, note: '00177' },
-            { id: 411, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 236.4649, taxInclusive: false, note: '00114' },
-            { id: 412, category: 'flanges', code: 'RN 85', name: 'فلانشة 200 مم', supplier: 'الشوربجي', price: 355.2544, taxInclusive: false, note: '00114' },
-            { id: 413, category: 'flanges', code: 'RN449', name: 'فلانشة متحركة 315 مم', supplier: 'الشوربجي', price: 2200.114, taxInclusive: false, note: '00114' },
-            { id: 414, category: 'flanges', code: 'RN443', name: 'فلانشة عمياء 315 مم', supplier: 'الشوربجي', price: 6745.4825, taxInclusive: false, note: '00114' },
-            { id: 415, category: 'flanges', code: 'RN215', name: 'جوان 3 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 8.7719, taxInclusive: false, note: '00114' },
-            { id: 416, category: 'flanges', code: 'RN444', name: 'جوان 12 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 30.7018, taxInclusive: false, note: '00114' },
+            { id: 401, category: 'flanges', code: 'RN 72', name: 'بريدة 90 مم بدون فلانشة', supplier: 'الشوربجي', price: 535.4386, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 402, category: 'flanges', code: 'RN 73', name: 'بريدة 110 مم بدون فلانشة', supplier: 'الشوربجي', price: 117.693, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 403, category: 'flanges', code: 'RN475', name: 'بريدة بالفلانشة 110 مم', supplier: 'الشوربجي', price: 123.70, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 404, category: 'flanges', code: 'RN 76', name: 'بريدة 160 مم بدون فلانشة', supplier: 'الشوربجي', price: 310.1754, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 405, category: 'flanges', code: 'RN316', name: 'بريدة بالفلانشة 160 مم', supplier: 'الشوربجي', price: 316.692, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 406, category: 'flanges', code: 'RN 77', name: 'بريدة 200 مم بدون فلانشة', supplier: 'الشوربجي', price: 543.5351, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 407, category: 'flanges', code: 'RN260', name: 'بريدة 315 مم', supplier: 'الشوربجي', price: 3137.807, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 408, category: 'flanges', code: 'RN 80', name: 'فلانشة 90 مم', supplier: 'الشوربجي', price: 117.9298, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 409, category: 'flanges', code: 'RN 81', name: 'فلانشة 110 مم', supplier: 'الشوربجي', price: 146.193, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 410, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 248.92, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 411, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 236.4649, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 412, category: 'flanges', code: 'RN 85', name: 'فلانشة 200 مم', supplier: 'الشوربجي', price: 355.2544, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 413, category: 'flanges', code: 'RN449', name: 'فلانشة متحركة 315 مم', supplier: 'الشوربجي', price: 2200.114, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 414, category: 'flanges', code: 'RN443', name: 'فلانشة عمياء 315 مم', supplier: 'الشوربجي', price: 6745.4825, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 415, category: 'flanges', code: 'RN215', name: 'جوان 3 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 8.7719, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 416, category: 'flanges', code: 'RN444', name: 'جوان 12 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 30.7018, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
 
             // ================= 5. طلمبات وسخانات (pumps) =================
-            { id: 501, category: 'pumps', code: 'H2', name: 'سخان غاز 32 كيلو ايطالى', supplier: 'خليل عطية', price: 85000.00, taxInclusive: true, note: '' },
-            { id: 502, category: 'pumps', code: 'PU14', name: 'طلمبة غاطس بيدرللـو 1 حصان', supplier: 'خليل عطية', price: 7850.00, taxInclusive: true, note: '' },
-            { id: 503, category: 'pumps', code: 'FL23', name: 'فلتر فاما - NL1200', supplier: 'ترفينا', price: 71491.00, taxInclusive: false, note: '' },
-            { id: 504, category: 'pumps', code: 'EN21', name: 'موتور 5 حصان فاما', supplier: 'ترفينا', price: 48245.00, taxInclusive: false, note: '' },
+            { id: 501, category: 'pumps', code: 'H2', name: 'سخان غاز 32 كيلو ايطالى', supplier: 'خليل عطية', price: 85000.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 502, category: 'pumps', code: 'PU14', name: 'طلمبة غاطس بيدرللـو 1 حصان', supplier: 'خليل عطية', price: 7850.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 503, category: 'pumps', code: 'FL23', name: 'فلتر فاما - NL1200', supplier: 'ترفينا', price: 71491.00, unit: 'بالوحدة', taxInclusive: false, note: '' },
+            { id: 504, category: 'pumps', code: 'EN21', name: 'موتور 5 حصان فاما', supplier: 'ترفينا', price: 48245.00, unit: 'بالوحدة', taxInclusive: false, note: '' },
 
             // ================= 6. عزل وكيماويات ولحام (chemicals) =================
-            { id: 601, category: 'chemicals', code: 'SI005', name: 'مجموعة سيكا 107 ( جركن + شكارة )', supplier: 'الألمانية', price: 956.14, taxInclusive: false, note: '' },
-            { id: 602, category: 'chemicals', code: 'RN436', name: 'سيكا بوند 20 لتر', supplier: 'الألمانية', price: 2490.25, taxInclusive: false, note: '' },
-            { id: 603, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'نايسكو', price: 750.00, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 604, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'الشوربجي', price: 508.7719, taxInclusive: false, note: '00114' },
+            { id: 601, category: 'chemicals', code: 'SI005', name: 'مجموعة سيكا 107 ( جركن + شكارة )', supplier: 'الألمانية', price: 956.14, unit: 'بالمجموعة', taxInclusive: false, note: '' },
+            { id: 602, category: 'chemicals', code: 'RN436', name: 'سيكا بوند 20 لتر', supplier: 'الألمانية', price: 2490.25, unit: 'بالجركن', taxInclusive: false, note: '' },
+            { id: 603, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'نايسكو', price: 750.00, unit: 'بالعبوة', taxInclusive: false, note: 'فاتورة 2' },
+            { id: 604, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'الشوربجي', price: 508.7719, unit: 'بالعبوة', taxInclusive: false, note: '00114' },
 
             // ================= 7. أدوات نظافة وكيماويات مياه (cleaning) =================
-            { id: 701, category: 'cleaning', code: 'SW1', name: 'بلاعة 9 × 9', supplier: 'خليل عطية', price: 350.00, taxInclusive: true, note: '' },
-            { id: 702, category: 'cleaning', code: 'RN8', name: 'شبكة حمام سباحة بيضاء مسطحة', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 703, category: 'cleaning', code: 'B7', name: 'فرشاة بلاستيك بيد معدن', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 704, category: 'cleaning', code: 'RN289', name: 'فلوك أسبانى', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
-            { id: 705, category: 'cleaning', code: 'RN496', name: 'الجا سيد اسبانى - تمارا', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
-            { id: 706, category: 'cleaning', code: 'RN287', name: 'حامض', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 707, category: 'cleaning', code: 'HA6', name: 'ذراع 5 متر محلى', supplier: 'خليل عطية', price: 750.00, taxInclusive: true, note: '' },
+            { id: 701, category: 'cleaning', code: 'SW1', name: 'بلاعة 9 × 9', supplier: 'خليل عطية', price: 350.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 702, category: 'cleaning', code: 'RN8', name: 'شبكة حمام سباحة بيضاء مسطحة', supplier: 'خليل عطية', price: 250.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 703, category: 'cleaning', code: 'B7', name: 'فرشاة بلاستيك بيد معدن', supplier: 'خليل عطية', price: 250.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 704, category: 'cleaning', code: 'RN289', name: 'فلوك أسبانى', supplier: 'خليل عطية', price: 550.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 705, category: 'cleaning', code: 'RN496', name: 'الجا سيد اسبانى - تمارا', supplier: 'خليل عطية', price: 550.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 706, category: 'cleaning', code: 'RN287', name: 'حامض', supplier: 'خليل عطية', price: 250.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
+            { id: 707, category: 'cleaning', code: 'HA6', name: 'ذراع 5 متر محلى', supplier: 'خليل عطية', price: 750.00, unit: 'بالوحدة', taxInclusive: true, note: '' },
 
             // ================= 8. مسامير وأقفزة وتيفلون (hardware) =================
-            { id: 801, category: 'hardware', code: 'RN110', name: 'بكرة تيفلون', supplier: 'الشوربجي', price: 17.5439, taxInclusive: false, note: '00114' },
-            { id: 802, category: 'hardware', code: 'JU40', name: 'قفيز 1 بالجوان كروز', supplier: 'الشوربجي', price: 11.4035, taxInclusive: false, note: '00114' },
-            { id: 803, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.666, taxInclusive: false, note: '00177' },
-            { id: 804, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.6667, taxInclusive: false, note: '00114' },
-            { id: 805, category: 'hardware', code: 'JU28', name: 'قفيز 3 - 10 مم حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 21.9298, taxInclusive: false, note: '00114' },
-            { id: 806, category: 'hardware', code: 'JU38', name: 'قفيز 6 - 10 حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 39.4737, taxInclusive: false, note: '00114' },
-            { id: 807, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات', supplier: 'الشوربجي', price: 21.929, taxInclusive: false, note: '00177' },
-            { id: 808, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 2)', supplier: 'الشوربجي', price: 20.1754, taxInclusive: false, note: '00114' },
-            { id: 809, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 3)', supplier: 'الشوربجي', price: 26.3158, taxInclusive: false, note: '00114' },
-            { id: 810, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 4)', supplier: 'الشوربجي', price: 15.7895, taxInclusive: false, note: '00114' },
-            { id: 811, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 70.1754, taxInclusive: false, note: '00114' },
-            { id: 812, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 57.0175, taxInclusive: false, note: '00114' }
+            { id: 801, category: 'hardware', code: 'RN110', name: 'بكرة تيفلون', supplier: 'الشوربجي', price: 17.5439, unit: 'بالبكرة', taxInclusive: false, note: '00114' },
+            { id: 802, category: 'hardware', code: 'JU40', name: 'قفيز 1 بالجوان كروز', supplier: 'الشوربجي', price: 11.4035, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 803, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.666, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 804, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.6667, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 805, category: 'hardware', code: 'JU28', name: 'قفيز 3 - 10 مم حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 21.9298, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 806, category: 'hardware', code: 'JU38', name: 'قفيز 6 - 10 حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 39.4737, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 807, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات', supplier: 'الشوربجي', price: 21.929, unit: 'بالوحدة', taxInclusive: false, note: '00177' },
+            { id: 808, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 2)', supplier: 'الشوربجي', price: 20.1754, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 809, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 3)', supplier: 'الشوربجي', price: 26.3158, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 810, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 4)', supplier: 'الشوربجي', price: 15.7895, unit: 'بالوحدة', taxInclusive: false, note: '00114' },
+            { id: 811, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 70.1754, unit: 'بالكيلو', taxInclusive: false, note: '00114' },
+            { id: 812, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 57.0175, unit: 'بالكيلو', taxInclusive: false, note: '00114' }
         ];
 
         // تحميل الأصناف المضافة والمخزنة في المتصفح ودمجها مع البيانات الأساسية
@@ -882,6 +905,10 @@
         };
 
         // تحديث شارة الأصناف التي تحت المراجعة في الهيدر ولوحة الأدمن
+        function formatNum(num) {
+            return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function updateAdminBadges() {
             const pendingCount = customItems.filter(i => i.status === 'pending').length;
             const approvedCount = customItems.filter(i => i.status === 'approved').length;
@@ -1018,6 +1045,7 @@
             const name = document.getElementById('newItemName').value.trim();
             const code = document.getElementById('newItemCode').value.trim().toUpperCase();
             const price = parseFloat(document.getElementById('newItemPrice').value);
+            const unit = document.getElementById('newItemUnit').value;
             const category = document.getElementById('newItemCategory').value;
             const supplier = document.getElementById('newItemSupplier').value.trim();
             const taxInclusive = document.getElementById('newItemTax').value === 'true';
@@ -1032,6 +1060,7 @@
                 name,
                 supplier,
                 price,
+                unit,
                 taxInclusive,
                 note,
                 status: 'pending',
@@ -1056,6 +1085,7 @@
             container.innerHTML = customItems.map(item => {
                 const catObj = catalogs.find(c => c.id === item.category);
                 const isPending = item.status === 'pending';
+                const unitText = item.unit || 'بالوحدة';
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div>
@@ -1070,7 +1100,7 @@
                             <p class="text-sm font-extrabold text-slate-900 dark:text-white mt-1">${item.name}</p>
                         </div>
                         <div class="flex items-center justify-between sm:justify-end gap-3">
-                            <span class="text-base font-black text-sky-700 dark:text-sky-400">${formatNum(item.price)} ج.م</span>
+                            <span class="text-base font-black text-sky-700 dark:text-sky-400">${formatNum(item.price)} ج.م <span class="text-xs font-bold text-slate-500 dark:text-slate-400">/ ${unitText}</span></span>
                             <button onclick="openCatalog('${item.category}', '${item.code}')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-50 transition">
                                 عرض في الكتالوج
                             </button>
@@ -1169,7 +1199,7 @@
                     </div>
 
                     <!-- حقول التعديل السريع للأدمن قبل الاعتماد -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                         <div class="lg:col-span-2">
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">اسم الصنف</label>
                             <input type="text" id="adm-name-${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
@@ -1181,6 +1211,18 @@
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">السعر (ج.م)</label>
                             <input type="number" step="0.01" id="adm-price-${item.id}" value="${item.price}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-black text-sky-700 dark:text-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">وحدة القياس</label>
+                            <select id="adm-unit-${item.id}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
+                                <option value="بالوحدة" ${(item.unit || 'بالوحدة') === 'بالوحدة' ? 'selected' : ''}>بالوحدة</option>
+                                <option value="بالمتر" ${item.unit === 'بالمتر' ? 'selected' : ''}>بالمتر</option>
+                                <option value="بالكيلو" ${item.unit === 'بالكيلو' ? 'selected' : ''}>بالكيلو</option>
+                                <option value="بالبكرة" ${item.unit === 'بالبكرة' ? 'selected' : ''}>بالبكرة</option>
+                                <option value="بالعبوة" ${item.unit === 'بالعبوة' ? 'selected' : ''}>بالعبوة</option>
+                                <option value="بالمجموعة" ${item.unit === 'بالمجموعة' ? 'selected' : ''}>بالمجموعة</option>
+                                <option value="بالجركن" ${item.unit === 'بالجركن' ? 'selected' : ''}>بالجركن</option>
+                            </select>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 mb-1">الكتالوج</label>
@@ -1227,6 +1269,7 @@
             const name = document.getElementById(`adm-name-${id}`).value.trim();
             const code = document.getElementById(`adm-code-${id}`).value.trim().toUpperCase();
             const price = parseFloat(document.getElementById(`adm-price-${id}`).value);
+            const unit = document.getElementById(`adm-unit-${id}`).value;
             const category = document.getElementById(`adm-cat-${id}`).value;
             const supplier = document.getElementById(`adm-sup-${id}`).value.trim();
             const taxInclusive = document.getElementById(`adm-tax-${id}`).value === 'true';
@@ -1241,6 +1284,7 @@
                 name,
                 code,
                 price,
+                unit,
                 category,
                 supplier,
                 taxInclusive,
@@ -1517,6 +1561,7 @@
                 const isFav = appState.favorites.includes(item.id);
                 const supplierStyle = getSupplierBadgeStyle(item.supplier);
                 const thumbSvg = getProductThumbnailSvg(item);
+                const unitLabel = item.unit || 'بالوحدة';
 
                 // زر الإضافة الكبير المدمج في أسفل بطاقة Odoo Kanban
                 const actionHtml = qtyInCart === 0 
@@ -1533,8 +1578,8 @@
                 return `
                     <!-- بطاقة منتج بنمط Odoo Kanban بحجم أكبر وأوضح -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${qtyInCart > 0 ? 'border-sky-500 ring-2 ring-sky-500/30' : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} shadow-2xs flex flex-col justify-between transition">
-                        <div class="flex items-start justify-between gap-3">
-                            <!-- الجانب الأيمن: اسم الصنف + نجمة المفضلة + السعر + الكود + المورد -->
+                        <div class="flex items-start justify-between gap-2.5">
+                            <!-- الجانب الأيمن: اسم الصنف + نجمة المفضلة + السعر + وحدة القياس + الكود + المورد -->
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-start justify-between gap-1.5">
                                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2" title="${item.name}">
@@ -1545,9 +1590,21 @@
                                     </button>
                                 </div>
 
-                                <!-- السعر بصيغة Odoo بحجم كبير وبارز متبوعاً بالكود الرمادي -->
+                                <!-- السعر بصيغة Odoo بحجم كبير وبارز مع وحدة القياس والكود -->
+                                <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-lg sm:text-xl font-black text-blue-600 dark:text-sky-400 tracking-tight">
+                                        ${formatNum(priceObj.val)} <span class="text-xs sm:text-sm font-extrabold">ج.م</span>
+                                    </span>
+                                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70">
+                                        ${unitLabel}
+                                    </span>
+                                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                                        ${item.code}
+                                    </span>
+                                </div>
+
                                 <!-- سطر المورد وحالة الضريبة وملاحظة تحت المراجعة -->
-                                <div class="mt-2 flex items-center gap-2 flex-wrap">
+                                <div class="mt-2 flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${supplierStyle}">
                                         ${item.supplier}${item.note ? ` (${item.note})` : ''}
                                     </span>
@@ -1562,8 +1619,8 @@
                                 </div>
                             </div>
 
-                            <!-- الجانب الأيسر: صورة توضيحية مصغرة للمنتج (76x76) -->
-                            <div class="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center overflow-hidden">
+                            <!-- الجانب الأيسر: صورة توضيحية مصغرة للمنتج (64x64) -->
+                            <div class="w-16 h-16 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center overflow-hidden">
                                 ${thumbSvg}
                             </div>
                         </div>
@@ -1673,6 +1730,7 @@
             container.innerHTML = itemIds.map(idStr => {
                 const item = itemsData.find(i => i.id === Number(idStr));
                 const qty = appState.cart[idStr];
+                const unitLabel = item.unit || 'بالوحدة';
                 
                 // استخراج السعر الصافي الأساسي للمورد (بدون ضريبة) ثم إضافة هامش الربح
                 const baseNetPrice = item.taxInclusive ? (item.price / 1.14) : item.price;
@@ -1686,9 +1744,10 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-transparent dark:border-slate-700">${item.code}</span>
                                 <span class="text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/80 px-2 py-0.5 rounded">${item.supplier}${item.note ? ` - ${item.note}` : ''}</span>
+                                <span class="text-[11px] font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/70 px-2 py-0.5 rounded">${unitLabel}</span>
                             </div>
                             <h5 class="text-sm font-extrabold text-slate-900 dark:text-white">${item.name}</h5>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">سعر الوحدة (صافي): <strong class="text-slate-800 dark:text-slate-200">${formatNum(sellingNetUnit)} ج.م</strong></p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">السعر (${unitLabel} صافي): <strong class="text-slate-800 dark:text-slate-200">${formatNum(sellingNetUnit)} ج.م</strong></p>
                         </div>
 
                         <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700">
@@ -1736,6 +1795,7 @@
             tbody.innerHTML = itemIds.map((idStr, idx) => {
                 const item = itemsData.find(i => i.id === Number(idStr));
                 const qty = appState.cart[idStr];
+                const unitLabel = item.unit || 'بالوحدة';
                 const baseNetPrice = item.taxInclusive ? (item.price / 1.14) : item.price;
                 const sellingNetUnit = baseNetPrice * (1 + marginPct / 100);
                 const lineTotal = sellingNetUnit * qty;
@@ -1746,6 +1806,7 @@
                         <td class="border border-slate-300 p-2 text-center">${idx + 1}</td>
                         <td class="border border-slate-300 p-2 font-mono">${item.code}</td>
                         <td class="border border-slate-300 p-2 font-bold">${item.name}</td>
+                        <td class="border border-slate-300 p-2 text-center">${unitLabel}</td>
                         <td class="border border-slate-300 p-2 text-center font-bold">${qty}</td>
                         <td class="border border-slate-300 p-2">${formatNum(sellingNetUnit)}</td>
                         <td class="border border-slate-300 p-2 font-bold">${formatNum(lineTotal)}</td>
@@ -1781,13 +1842,14 @@
             itemIds.forEach((idStr, idx) => {
                 const item = itemsData.find(i => i.id === Number(idStr));
                 const qty = appState.cart[idStr];
+                const unitLabel = item.unit || 'بالوحدة';
                 const baseNetPrice = item.taxInclusive ? (item.price / 1.14) : item.price;
                 const sellingNetUnit = baseNetPrice * (1 + marginPct / 100);
                 const lineTotal = sellingNetUnit * qty;
                 netTotal += lineTotal;
 
                 text += `${idx + 1}. *${item.name}* (${item.code})\n`;
-                text += `   الكمية: ${qty} × ${formatNum(sellingNetUnit)} = *${formatNum(lineTotal)} ج.م*\n`;
+                text += `   الكمية: ${qty} (${unitLabel}) × ${formatNum(sellingNetUnit)} = *${formatNum(lineTotal)} ج.م*\n`;
             });
 
             const vatAmount = vatMode === 'incl' ? (netTotal * 0.14) : 0;
@@ -1816,17 +1878,19 @@
             if (itemIds.length === 0) return;
 
             const marginPct = parseFloat(document.getElementById('quoteMargin').value) || 0;
-            const headers = ['الكود', 'اسم الصنف', 'المورد', 'الكمية', 'سعر الوحدة صافي', 'الإجمالي صافي', 'الإجمالي شامل 14%'];
+            const headers = ['الكود', 'اسم الصنف', 'الوحدة', 'المورد', 'الكمية', 'سعر الوحدة صافي', 'الإجمالي صافي', 'الإجمالي شامل 14%'];
             
             const rows = itemIds.map(idStr => {
                 const item = itemsData.find(i => i.id === Number(idStr));
                 const qty = appState.cart[idStr];
+                const unitLabel = item.unit || 'بالوحدة';
                 const baseNetPrice = item.taxInclusive ? (item.price / 1.14) : item.price;
                 const sellingNetUnit = baseNetPrice * (1 + marginPct / 100);
                 const lineNet = sellingNetUnit * qty;
                 return [
                     `"${item.code}"`,
                     `"${item.name.replace(/"/g, '""')}"`,
+                    `"${unitLabel}"`,
                     `"${item.supplier}"`,
                     qty,
                     sellingNetUnit.toFixed(2),
