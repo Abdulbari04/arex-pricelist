@@ -38,6 +38,35 @@
         body {
             transition: background-color 0.25s ease, color 0.25s ease;
         }
+        /* خلفية منقطة خفيفة مطابقة لواجهة Odoo */
+        .odoo-canvas-bg {
+            background-color: #f6f7f9;
+            background-image: radial-gradient(#e2e6ec 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .dark .odoo-canvas-bg {
+            background-color: #0b1120;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        /* مربعات أيقونات Odoo */
+        .odoo-app-tile {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .dark .odoo-app-tile {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(255, 255, 255, 0.04);
+        }
+        .odoo-app-item:hover .odoo-app-tile {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .dark .odoo-app-item:hover .odoo-app-tile {
+            box-shadow: 0 12px 26px rgba(14, 165, 233, 0.18), 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+        .odoo-app-item:active .odoo-app-tile {
+            transform: scale(0.95);
+        }
         /* إخفاء شريط التمرير مع السماح بالتمرير الأفقي السلس */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -46,7 +75,7 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* تنسيقات الطباعة الرسمية لعرض السعر (دائماً خلفية بيضاء ونص أسود حتى في الوضع الليلي) */
+        /* تنسيقات الطباعة الرسمية لعرض السعر (دائماً خلفية بيضاء ونص أسود) */
         @media print {
             html, body {
                 background: #ffffff !important;
@@ -75,81 +104,95 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-24 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+<body class="odoo-canvas-bg min-h-screen flex flex-col pb-24 text-slate-900 dark:text-slate-100">
 
     <!-- الشريط العلوي البسيط -->
-    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-2xs no-print transition-colors">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 no-print transition-colors">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
             <!-- الشعار -->
-            <div onclick="goHome()" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer group">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight">أركس ووتر <span class="text-sky-600 dark:text-sky-400 font-bold text-xs sm:text-sm">Arex Water</span></h1>
-                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium hidden xs:block">كتالوجات الأصناف وإنشاء عروض الأسعار</p>
+                    <h1 class="text-sm sm:text-lg font-black text-slate-900 dark:text-white leading-tight">أركس ووتر <span class="text-sky-600 dark:text-sky-400 font-bold text-xs">Arex Water</span></h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">منظومة الكتالوجات وعروض الأسعار</p>
                 </div>
             </div>
 
-            <!-- أزرار الشريط العلوي (الوضع الليلي + الرئيسية + سلة عرض السعر) -->
+            <!-- أزرار الشريط العلوي -->
             <div class="flex items-center gap-1.5 sm:gap-2">
                 <!-- زر تبديل الوضع الليلي / النهاري -->
-                <button id="themeToggleBtn" onclick="toggleDarkMode()" title="تبديل المظهر" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-bold transition">
-                    <!-- أيقونة القمر (تظهر في الوضع النهاري) -->
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" title="تبديل المظهر" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-xs font-bold transition">
                     <svg id="moonIcon" class="w-4 h-4 text-slate-700 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                     </svg>
-                    <!-- أيقونة الشمس (تظهر في الوضع الليلي) -->
                     <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                     </svg>
-                    <span id="themeToggleLabel" class="hidden sm:inline text-slate-800 dark:text-slate-100">الوضع الليلي</span>
+                    <span id="themeToggleLabel" class="hidden md:inline text-slate-800 dark:text-slate-100">الوضع الليلي</span>
                 </button>
 
-                <button id="homeNavBtn" onclick="goHome()" class="hidden items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-transparent dark:border-slate-700 text-xs sm:text-sm font-bold transition">
-                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    <span class="hidden md:inline">الرئيسية (الكتالوجات)</span>
+                <!-- زر الرئيسية (شبكة التطبيقات) -->
+                <button id="homeNavBtn" onclick="goHome()" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 text-xs font-bold transition">
+                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                    <span>الرئيسية</span>
                 </button>
-                <button onclick="openQuoteModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+
+                <!-- زر سلة عرض السعر -->
+                <button onclick="openQuoteModal()" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs font-extrabold shadow-xs transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <span>سلة عرض السعر</span>
-                    <span id="headerCartBadge" class="bg-amber-400 text-slate-950 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                    <span>عرض السعر</span>
+                    <span id="headerCartBadge" class="bg-amber-400 text-slate-950 text-[11px] font-black px-1.5 py-0.2 rounded-full">0</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- الشاشة الأولى: مربعات الكتالوجات حسب نوع الأصناف (9 مربعات) -->
-    <!-- ========================================================= -->
-    <section id="homeView" class="max-w-6xl w-full mx-auto px-4 py-8 space-y-6 no-print">
-        <div class="text-center max-w-xl mx-auto space-y-2">
-            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">اختر كتالوج الأصناف</h2>
-            <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">اختر قسم المنتجات المطلوب لتصفح الأسعار وإضافتها مباشرة إلى عرض السعر</p>
+    <!-- ===================================================================== -->
+    <!-- الشاشة الأولى: شبكة تطبيقات Odoo المدمجة (Odoo App Drawer Style)       -->
+    <!-- ===================================================================== -->
+    <section id="homeView" class="flex-1 flex flex-col items-center justify-center max-w-3xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8 no-print">
+        
+        <!-- شريط بحث سريع يقفز مباشرة للأصناف -->
+        <div class="w-full max-w-md mx-auto">
+            <div class="relative group">
+                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-slate-400 group-focus-within:text-sky-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input type="text" id="homeQuickSearch" oninput="handleHomeSearch(this.value)" placeholder="ابحث عن أي صنف أو كود مباشرة..." 
+                    class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
+            </div>
         </div>
 
-        <!-- شبكة مربعات الكتالوجات التسعة -->
-        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+        <!-- شبكة مربعات الكتالوجات بنمط Odoo (76x76 بكسل على الموبايل، 80x80 على الشاشات الكبيرة) -->
+        <div id="catalogGrid" class="w-full grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-y-7 gap-x-4 sm:gap-y-8 sm:gap-x-6 justify-items-center">
             <!-- يتم توليد المربعات تلقائياً من JavaScript -->
         </div>
+
     </section>
 
-    <!-- ========================================================= -->
-    <!-- الشاشة الثانية: أصناف الكتالوج + التنقل الذكي السريع       -->
-    <!-- ========================================================= -->
+    <!-- ===================================================================== -->
+    <!-- الشاشة الثانية: أصناف الكتالوج + التنقل الذكي السريع                   -->
+    <!-- ===================================================================== -->
     <section id="catalogView" class="hidden max-w-6xl w-full mx-auto px-4 py-5 space-y-5 no-print">
         
         <!-- الشريط الذكي للتبديل السريع بين الكتالوجات -->
-        <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3 transition-colors">
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2.5 transition-colors">
             <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                    تنقّل سريع بين كتالوجات الأصناف (سلتك محفوظة):
+                    تنقّل سريع بين الكتالوجات (سلتك محفوظة):
                 </span>
-                <button onclick="goHome()" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
-                    العودة للمربعات ←
+                <button onclick="goHome()" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1">
+                    <span>شبكة الكتالوجات</span>
+                    <span>←</span>
                 </button>
             </div>
             
@@ -160,56 +203,74 @@
         </div>
 
         <!-- رأس الكتالوج الحالي + البحث + محول الضريبة البسيط -->
-        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs space-y-4 transition-colors">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4 transition-colors">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <span id="currentCatIcon" class="text-2xl">📦</span>
-                        <h2 id="currentCatTitle" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">اسم الكتالوج</h2>
+                <div class="flex items-center gap-3">
+                    <div id="currentCatIconBox" class="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">
+                        <!-- أيقونة الكتالوج -->
                     </div>
-                    <p id="currentCatDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">وصف الكتالوج</p>
+                    <div>
+                        <h2 id="currentCatTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">اسم الكتالوج</h2>
+                        <p id="currentCatDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">وصف الكتالوج</p>
+                    </div>
                 </div>
 
                 <!-- محول الضريبة البسيط -->
                 <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start">
                     <button onclick="setTaxDisplay('original')" id="btn-tax-original" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-2xs transition">
-                        كما بالفاتورة
+                        حسب الفاتورة
                     </button>
                     <button onclick="setTaxDisplay('excl')" id="btn-tax-excl" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-                        الكل غير شامل
+                        غير شامل 14%
                     </button>
                     <button onclick="setTaxDisplay('incl')" id="btn-tax-incl" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-                        الكل شامل 14%
+                        شامل 14%
                     </button>
                 </div>
             </div>
 
             <!-- مربع بحث بسيط وسريع -->
-            <div class="relative">
-                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
+                        <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <input type="text" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="ابحث بالكود أو الاسم أو المورد (مثال: P1, كوع 63, محبس, سيكا)..." 
+                        class="w-full pr-10 pl-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
                 </div>
-                <input type="text" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="ابحث بالكود أو الاسم أو المورد (مثال: P1, كوع 63, محبس, سيكا, نايسكو)..." 
-                    class="w-full pr-11 pl-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
+                <div class="flex items-center gap-2 shrink-0">
+                    <select id="supplierFilterSelect" onchange="renderCatalogItems()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="all">كل الموردين</option>
+                        <option value="الشوربجي">الشوربجي PVC</option>
+                        <option value="نايسكو">نايسكو للمواسير</option>
+                        <option value="خليل عطية">خليل عطية</option>
+                        <option value="ترفينا">ترفينا</option>
+                        <option value="الألمانية">الألمانية</option>
+                    </select>
+                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                        <span id="favFilterStar" class="text-amber-400 text-sm leading-none">☆</span>
+                        <span>المفضلة</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- شبكة بطاقات الأصناف النظيفة -->
-        <div id="itemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- شبكة بطاقات المنتجات بنمط Odoo Kanban -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             <!-- يتم توليد بطاقات الأصناف هنا -->
         </div>
 
         <!-- رسالة عند عدم وجود نتائج بحث -->
         <div id="noItemsMsg" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
-            <p class="text-slate-500 dark:text-slate-400 font-bold text-base">لا توجد أصناف مطابقة لكلمة البحث</p>
-            <button onclick="document.getElementById('catalogSearchInput').value=''; renderCatalogItems();" class="mt-3 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">عرض كل أصناف الكتالوج</button>
+            <p class="text-slate-500 dark:text-slate-400 font-bold text-base">لا توجد أصناف مطابقة لخيارات البحث أو الفلترة</p>
+            <button onclick="resetCatalogFilters()" class="mt-3 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">إظهار كل أصناف الكتالوج</button>
         </div>
     </section>
 
     <!-- ========================================================= -->
     <!-- الشريط العائم السفلي الذكي (سلة عرض السعر)               -->
     <!-- ========================================================= -->
-    <div id="floatingCartBar" onclick="openQuoteModal()" class="fixed bottom-4 inset-x-4 max-w-3xl mx-auto z-40 cursor-pointer transform transition-all duration-300 translate-y-28 opacity-0 no-print">
+    <div id="floatingCartBar" onclick="openQuoteModal()" class="fixed bottom-4 inset-x-4 max-w-3xl mx-auto z-40 cursor-pointer transform transition-all duration-300 translate-y-28 opacity-0 pointer-events-none no-print">
         <div class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700/95 text-white rounded-2xl p-3.5 sm:px-5 shadow-2xl border border-slate-700 dark:border-sky-500/40 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="relative w-11 h-11 rounded-xl bg-sky-500 flex items-center justify-center text-white font-black shadow-md">
@@ -390,218 +451,254 @@
             }
         }
 
-        // تعريف الكتالوجات التسعة مقسمة حسب نوع الأصناف
+        // تعريف الكتالوجات التسعة بأيقونات Odoo SVG ثنائية اللون وأسماء عربية واضحة ومباشرة
         const catalogs = [
             {
                 id: 'pipes',
                 title: 'مواسير UPVC',
                 shortName: 'مواسير UPVC',
                 desc: 'جميع المواسير أقطار 63، 75، 90، 110، 160، 200، 315 مم ضغط 10 بار',
-                icon: '🛢️',
-                color: 'sky'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <rect x="6" y="13" width="36" height="9" rx="3" fill="#38bdf8"/>
+                        <rect x="4" y="11" width="6" height="13" rx="2" fill="#0284c7"/>
+                        <rect x="6" y="26" width="36" height="9" rx="3" fill="#14b8a6"/>
+                        <rect x="38" y="24" width="6" height="13" rx="2" fill="#0f766e"/>
+                      </svg>`
             },
             {
                 id: 'fittings',
                 title: 'أكواع ومشتركات وبوشات',
                 shortName: 'أكواع ومشتركات',
                 desc: 'جميع الأكواع، المشتركات، البوشات، المساليب، والطبب بمختلف المقاسات',
-                icon: '🔀',
-                color: 'indigo'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <path d="M14 10H24V22C24 23.1 24.9 24 26 24H38V34H24C18.5 34 14 29.5 14 24V10Z" fill="#2dd4bf"/>
+                        <rect x="12" y="8" width="14" height="5" rx="2" fill="#f97316"/>
+                        <rect x="35" y="22" width="5" height="14" rx="2" fill="#ea580c"/>
+                      </svg>`
             },
             {
                 id: 'valves',
                 title: 'محابس وشيك بلف',
                 shortName: 'محابس وشيك بلف',
                 desc: 'محابس الفراشة، محابس 2 لاكور، لاكور تجميع، وشيك بلف سوستة',
-                icon: '🎛️',
-                color: 'teal'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <rect x="13" y="10" width="22" height="5" rx="2.5" fill="#f59e0b"/>
+                        <rect x="22" y="15" width="4" height="7" fill="#d97706"/>
+                        <circle cx="24" cy="29" r="9" fill="#8b5cf6"/>
+                        <rect x="8" y="25" width="32" height="8" rx="3" fill="#a78bfa" fill-opacity="0.75"/>
+                        <circle cx="24" cy="29" r="4" fill="#fbbf24"/>
+                      </svg>`
             },
             {
                 id: 'flanges',
                 title: 'فلانشات وبريدات وجوانات',
                 shortName: 'فلانشات وبريدات',
                 desc: 'الفلانشات الثابتة والمتحركة والعمياء، البريدات، الجوانات، والأدبتور',
-                icon: '⚙️',
-                color: 'blue'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <circle cx="24" cy="24" r="15" fill="#6366f1"/>
+                        <circle cx="24" cy="24" r="7" fill="#ffffff" class="dark:fill-slate-800"/>
+                        <circle cx="24" cy="13" r="1.8" fill="#fb7185"/>
+                        <circle cx="24" cy="35" r="1.8" fill="#fb7185"/>
+                        <circle cx="13" cy="24" r="1.8" fill="#fb7185"/>
+                        <circle cx="35" cy="24" r="1.8" fill="#fb7185"/>
+                      </svg>`
             },
             {
                 id: 'pumps',
                 title: 'طلمبات وفلاتر وسخانات',
-                shortName: 'طلمبات وفلاتر',
+                shortName: 'طلمبات وسخانات',
                 desc: 'طلمبات بيدروللو الغاطسة، فلاتر ومواتير فاما، وسخانات الغاز الإيطالي',
-                icon: '⚡',
-                color: 'purple'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <rect x="11" y="16" width="20" height="18" rx="5" fill="#10b981"/>
+                        <rect x="29" y="20" width="9" height="10" rx="2" fill="#0ea5e9"/>
+                        <rect x="17" y="10" width="8" height="6" rx="1.5" fill="#0284c7"/>
+                        <circle cx="21" cy="25" r="4" fill="#d1fae5"/>
+                      </svg>`
             },
             {
                 id: 'chemicals',
-                title: 'كيماويات عزل وويلدون',
-                shortName: 'كيماويات وويلدون',
+                title: 'عزل وكيماويات ولحام',
+                shortName: 'عزل ولحام',
                 desc: 'مجموعة سيكا 107، سيكا بوند 20 لتر، ولاصق ويلدون 717 أمريكي',
-                icon: '🧪',
-                color: 'amber'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <rect x="13" y="14" width="22" height="25" rx="4" fill="#f59e0b"/>
+                        <rect x="17" y="9" width="14" height="5" rx="2" fill="#f43f5e"/>
+                        <path d="M24 21C24 21 19 26.5 19 29.5C19 32.3 21.2 34.5 24 34.5C26.8 34.5 29 32.3 29 29.5C29 26.5 24 21 24 21Z" fill="#fffbeb"/>
+                      </svg>`
             },
             {
-                id: 'pool',
-                title: 'إكسسوارات حمامات السباحة',
-                shortName: 'إكسسوارات مسبح',
-                desc: 'شبكة، فرشاة، فلوك أسباني، الجا سيد، حامض، بلاعات، وأذرع تنظيف',
-                icon: '🏊‍♂️',
-                color: 'emerald'
+                id: 'cleaning',
+                title: 'أدوات نظافة وكيماويات مياه',
+                shortName: 'أدوات نظافة ومياه',
+                desc: 'شبكة، فرشاة، فلوك أسباني، الجا سيد، حامض، بلاعات 9×9، وأذرع تنظيف',
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <path d="M16 32V14C16 11.2 18.2 9 21 9C23.8 9 26 11.2 26 14V17" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M28 32V14C28 11.2 30.2 9 33 9C35.8 9 38 11.2 38 14V17" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M8 31C11 29 14 33 17 31C20 29 23 33 26 31C29 29 32 33 35 31C38 29 40 31 40 31V37C40 38.7 38.7 40 37 40H11C9.3 40 8 38.7 8 37V31Z" fill="#06b6d4"/>
+                      </svg>`
             },
             {
                 id: 'hardware',
                 title: 'مسامير وأقفزة وتيفلون',
                 shortName: 'مسامير وأقفزة',
                 desc: 'مسامير مجلفنة، صواميل، ورد، أقفزة بالجوان وحرف يو، وبكر تيفلون',
-                icon: '🔩',
-                color: 'rose'
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <polygon points="24,8 37,15.5 37,30.5 24,38 11,30.5 11,15.5" fill="#64748b"/>
+                        <circle cx="24" cy="23" r="6" fill="#f59e0b"/>
+                        <circle cx="24" cy="23" r="2.5" fill="#ffffff" class="dark:fill-slate-800"/>
+                      </svg>`
             },
             {
                 id: 'all',
-                title: 'جميع الأصناف',
-                shortName: 'جميع الأصناف',
-                desc: 'عرض وبحث شامل في كافة أصناف جميع الكتالوجات في مكان واحد',
-                icon: '🔍',
-                color: 'slate'
+                title: 'كل الأصناف',
+                shortName: 'كل الأصناف',
+                desc: 'عرض وبحث شامل في كافة أصناف جميع الكتالوجات (113 صنفاً)',
+                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                        <rect x="9" y="9" width="13" height="13" rx="3.5" fill="#ec4899"/>
+                        <rect x="26" y="9" width="13" height="13" rx="3.5" fill="#14b8a6"/>
+                        <rect x="9" y="26" width="13" height="13" rx="3.5" fill="#f59e0b"/>
+                        <rect x="26" y="26" width="13" height="13" rx="3.5" fill="#6366f1"/>
+                      </svg>`
             }
         ];
 
-        // قاعدة البيانات الكاملة لجميع الأصناف مصنفة حسب نوع الصنف مع توضيح المورد
+        // قاعدة البيانات الكاملة لجميع الأصناف (113 بنداً) مصنفة حسب نوع الصنف
         const itemsData = [
             // ================= 1. مواسير UPVC (pipes) =================
-            { id: 101, category: 'pipes', code: 'P1', name: 'ماسورة 63', supplier: 'نايسكو', price: 51.69, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 102, category: 'pipes', code: 'P1', name: 'ماسورة 63', supplier: 'نايسكو', price: 49.53, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 103, category: 'pipes', code: 'P1', name: 'مواسير 63 مم 10 بار رمادي', supplier: 'الشوربجي', price: 47.95, taxInclusive: false, note: '' },
-            { id: 104, category: 'pipes', code: 'P4', name: 'ماسورة 75 مللي', supplier: 'نايسكو', price: 73.84, taxInclusive: false, note: 'فاتورة 1' },
+            { id: 101, category: 'pipes', code: 'P1', name: 'ماسورة 63', supplier: 'نايسكو', price: 51.6895, taxInclusive: false, note: 'فاتورة 1' },
+            { id: 102, category: 'pipes', code: 'P1', name: 'ماسورة 63', supplier: 'نايسكو', price: 49.5320, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 103, category: 'pipes', code: 'P1', name: 'مواسير 63 مم 10 بار رمادي', supplier: 'الشوربجي', price: 47.947, taxInclusive: false, note: '00177' },
+            { id: 104, category: 'pipes', code: 'P4', name: 'ماسورة 75 مللي', supplier: 'نايسكو', price: 73.8421, taxInclusive: false, note: 'فاتورة 1' },
             { id: 105, category: 'pipes', code: 'P4', name: 'ماسورة 75 مللي', supplier: 'نايسكو', price: 70.76, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 106, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'نايسكو', price: 105.92, taxInclusive: false, note: 'فاتورة 1' },
+            { id: 106, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'نايسكو', price: 105.9211, taxInclusive: false, note: 'فاتورة 1' },
             { id: 107, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'نايسكو', price: 101.50, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 108, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'الشوربجي', price: 118.20, taxInclusive: false, note: '' },
-            { id: 109, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 157.97, taxInclusive: false, note: 'فاتورة 1' },
+            { id: 108, category: 'pipes', code: 'P3', name: 'ماسورة 90 مللي', supplier: 'الشوربجي', price: 118.2018, taxInclusive: false, note: '00114' },
+            { id: 109, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 157.9737, taxInclusive: false, note: 'فاتورة 1' },
             { id: 110, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'نايسكو', price: 151.38, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 111, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 146.52, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 112, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 183.16, taxInclusive: false, note: 'فاتورة 3' },
-            { id: 113, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 331.08, taxInclusive: false, note: 'فاتورة 1' },
+            { id: 111, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 146.52, taxInclusive: false, note: '00177' },
+            { id: 112, category: 'pipes', code: 'P5', name: 'ماسورة 110 مللي', supplier: 'الشوربجي', price: 183.16, taxInclusive: false, note: 'صورة 3' },
+            { id: 113, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 331.0790, taxInclusive: false, note: 'فاتورة 1' },
             { id: 114, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'نايسكو', price: 317.26, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 115, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 307.09, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 116, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 369.46, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 117, category: 'pipes', code: 'P9', name: 'مواسير يو بي في سي قطر 200 سمك 9.6 ضغط 10 بار', supplier: 'الشوربجي', price: 574.80, taxInclusive: false, note: '' },
-            { id: 118, category: 'pipes', code: 'P21', name: 'مواسير 315 مم 10 بار', supplier: 'الشوربجي', price: 1411.67, taxInclusive: false, note: '' },
+            { id: 115, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 307.0877, taxInclusive: false, note: '00177' },
+            { id: 116, category: 'pipes', code: 'P12', name: 'ماسورة يو بي في سي قطر 160 سمك 7.7 ضغط 10 بار', supplier: 'الشوربجي', price: 369.4649, taxInclusive: false, note: '00114' },
+            { id: 117, category: 'pipes', code: 'P9', name: 'مواسير يو بي في سي قطر 200 سمك 9.6 ضغط 10 بار', supplier: 'الشوربجي', price: 574.7983, taxInclusive: false, note: '00114' },
+            { id: 118, category: 'pipes', code: 'P21', name: 'مواسير 315 مم 10 بار', supplier: 'الشوربجي', price: 1411.6667, taxInclusive: false, note: '00114' },
 
-            // ================= 2. أكواع ومشتركات وبوشات (fittings) =================
-            { id: 201, category: 'fittings', code: 'EL9', name: 'كوع 32 زاوية 90', supplier: 'الشوربجي', price: 11.09, taxInclusive: false, note: '' },
-            { id: 202, category: 'fittings', code: 'EL14', name: 'كوع 63 زاوية 45', supplier: 'نايسكو', price: 57.39, taxInclusive: false, note: '' },
-            { id: 203, category: 'fittings', code: 'EL20', name: 'كوع 63 زاوية 90', supplier: 'نايسكو', price: 51.54, taxInclusive: false, note: '' },
-            { id: 204, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 55.05, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 205, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 50.02, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 206, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'نايسكو', price: 91.62, taxInclusive: false, note: '' },
-            { id: 207, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'الشوربجي', price: 93.54, taxInclusive: false, note: '' },
-            { id: 208, category: 'fittings', code: 'EL 24', name: 'كوع 90 / 90 مم', supplier: 'الشوربجي', price: 135.63, taxInclusive: false, note: '' },
-            { id: 209, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.29, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 210, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.39, taxInclusive: false, note: 'فاتورة 3' },
-            { id: 211, category: 'fittings', code: 'EL 29', name: 'كوع 90 / 160 مم', supplier: 'نايسكو', price: 750.22, taxInclusive: false, note: '' },
-            { id: 212, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 766.25, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 213, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 728.23, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 214, category: 'fittings', code: 'EL1', name: 'كوع 200 زاوية قائمة 90 درجة', supplier: 'الشوربجي', price: 1485.33, taxInclusive: false, note: '' },
-            { id: 215, category: 'fittings', code: 'ES13', name: 'مشترك 90 / 32 مم', supplier: 'الشوربجي', price: 20.65, taxInclusive: false, note: '' },
-            { id: 216, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'نايسكو', price: 63.04, taxInclusive: false, note: '' },
-            { id: 217, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 67.41, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 218, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 61.19, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 219, category: 'fittings', code: 'ES 13', name: 'مشترك 90 / 75 مم', supplier: 'نايسكو', price: 117.80, taxInclusive: false, note: '' },
-            { id: 220, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'نايسكو', price: 215.91, taxInclusive: false, note: '' },
-            { id: 221, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'الشوربجي', price: 209.58, taxInclusive: false, note: '' },
-            { id: 222, category: 'fittings', code: 'ES17', name: 'مشترك 110 / 90 مم', supplier: 'الشوربجي', price: 339.66, taxInclusive: false, note: '' },
-            { id: 223, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 149.26, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 224, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 933.70, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 225, category: 'fittings', code: 'ES23', name: 'مشترك 160 مم', supplier: 'الشوربجي', price: 982.34, taxInclusive: false, note: '' },
-            { id: 226, category: 'fittings', code: 'ES 19', name: 'مشترك 200 / 90 - 200', supplier: 'الشوربجي', price: 1741.04, taxInclusive: false, note: '' },
-            { id: 227, category: 'fittings', code: 'BU3', name: 'بوش 75 / 63', supplier: 'نايسكو', price: 21.49, taxInclusive: false, note: '' },
-            { id: 228, category: 'fittings', code: 'BU10', name: 'بوش 90 / 63', supplier: 'نايسكو', price: 57.70, taxInclusive: false, note: '' },
-            { id: 229, category: 'fittings', code: 'BU28', name: 'بوش 75 / 90 مم دبي بلاست', supplier: 'الشوربجي', price: 219.40, taxInclusive: false, note: '' },
-            { id: 230, category: 'fittings', code: 'BU5', name: 'بوش 110 / 90', supplier: 'نايسكو', price: 92.19, taxInclusive: false, note: '' },
-            { id: 231, category: 'fittings', code: 'BU6', name: 'بوش 110 / 63', supplier: 'نايسكو', price: 92.19, taxInclusive: false, note: '' },
-            { id: 232, category: 'fittings', code: 'BU16', name: 'بوش 160 / 90', supplier: 'الشوربجي', price: 225.15, taxInclusive: false, note: '' },
-            { id: 233, category: 'fittings', code: 'BU18', name: 'بوش 160 × 110 مم', supplier: 'الشوربجي', price: 219.40, taxInclusive: false, note: '' },
-            { id: 234, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 273.81, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 235, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 280.98, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 236, category: 'fittings', code: 'BU19', name: 'بوش 200 / 110 مم', supplier: 'الشوربجي', price: 728.21, taxInclusive: false, note: '' },
-            { id: 237, category: 'fittings', code: 'BU31', name: 'بوش 200 × 90', supplier: 'الشوربجي', price: 503.06, taxInclusive: false, note: '' },
-            { id: 238, category: 'fittings', code: 'BU40', name: 'بوش 200 / 90 مم', supplier: 'الشوربجي', price: 728.21, taxInclusive: false, note: '' },
-            { id: 239, category: 'fittings', code: 'UP28', name: 'مسلوب 160 × 110 مم', supplier: 'الشوربجي', price: 387.22, taxInclusive: false, note: '' },
-            { id: 240, category: 'fittings', code: 'CAP 02', name: 'طبة 63 مم', supplier: 'نايسكو', price: 32.19, taxInclusive: false, note: '' },
+            // ================= 2. أكواع ولوازم (fittings) =================
+            { id: 201, category: 'fittings', code: 'EL9', name: 'كوع 32 زاوية 90', supplier: 'الشوربجي', price: 11.0877, taxInclusive: false, note: '00114' },
+            { id: 202, category: 'fittings', code: 'EL14', name: 'كوع 63 زاوية 45', supplier: 'نايسكو', price: 57.3942, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 203, category: 'fittings', code: 'EL20', name: 'كوع 63 زاوية 90', supplier: 'نايسكو', price: 51.5361, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 204, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 55.052, taxInclusive: false, note: '00177' },
+            { id: 205, category: 'fittings', code: 'EL20', name: 'كوع 63 مم 90 ض.ع', supplier: 'الشوربجي', price: 50.0175, taxInclusive: false, note: '00114' },
+            { id: 206, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'نايسكو', price: 91.6184, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 207, category: 'fittings', code: 'EL12', name: 'كوع 75 زاوية 90', supplier: 'الشوربجي', price: 93.535, taxInclusive: false, note: '00177' },
+            { id: 208, category: 'fittings', code: 'EL 24', name: 'كوع 90 / 90 مم', supplier: 'الشوربجي', price: 135.6316, taxInclusive: false, note: '00114' },
+            { id: 209, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.289, taxInclusive: false, note: '00177' },
+            { id: 210, category: 'fittings', code: 'EL17', name: 'كوع 110 زاوية 90', supplier: 'الشوربجي', price: 241.39, taxInclusive: false, note: 'صورة 3' },
+            { id: 211, category: 'fittings', code: 'EL 29', name: 'كوع 90 / 160 مم', supplier: 'نايسكو', price: 750.2230, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 212, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 766.254, taxInclusive: false, note: '00177' },
+            { id: 213, category: 'fittings', code: 'EL32', name: 'كوع 160 مم زاوية 90', supplier: 'الشوربجي', price: 728.2281, taxInclusive: false, note: '00114' },
+            { id: 214, category: 'fittings', code: 'EL1', name: 'كوع 200 زاوية قائمة 90 درجة', supplier: 'الشوربجي', price: 1485.3333, taxInclusive: false, note: '00114' },
+            { id: 215, category: 'fittings', code: 'ES13', name: 'مشترك 90 / 32 مم', supplier: 'الشوربجي', price: 20.6491, taxInclusive: false, note: '00114' },
+            { id: 216, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'نايسكو', price: 63.0384, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 217, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 67.4122, taxInclusive: false, note: '00177' },
+            { id: 218, category: 'fittings', code: 'ES15', name: 'مشترك 90 / 63 مم', supplier: 'الشوربجي', price: 61.193, taxInclusive: false, note: '00114' },
+            { id: 219, category: 'fittings', code: 'ES 13', name: 'مشترك 90 / 75 مم', supplier: 'نايسكو', price: 117.7968, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 220, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'نايسكو', price: 215.9146, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 221, category: 'fittings', code: 'ES18', name: 'مشترك 90 / 90', supplier: 'الشوربجي', price: 209.579, taxInclusive: false, note: '00114' },
+            { id: 222, category: 'fittings', code: 'ES17', name: 'مشترك 110 / 90 مم', supplier: 'الشوربجي', price: 339.657, taxInclusive: false, note: '00177' },
+            { id: 223, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 149.263, taxInclusive: false, note: '00177' },
+            { id: 224, category: 'fittings', code: 'ES16', name: 'مشترك 90 / 160 مم', supplier: 'الشوربجي', price: 933.7018, taxInclusive: false, note: '00114' },
+            { id: 225, category: 'fittings', code: 'ES23', name: 'مشترك 160 مم', supplier: 'الشوربجي', price: 982.342, taxInclusive: false, note: '00177' },
+            { id: 226, category: 'fittings', code: 'ES 19', name: 'مشترك 200 / 90 - 200', supplier: 'الشوربجي', price: 1741.0351, taxInclusive: false, note: '00114' },
+            { id: 227, category: 'fittings', code: 'BU3', name: 'بوش 75 / 63', supplier: 'نايسكو', price: 21.4866, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 228, category: 'fittings', code: 'BU10', name: 'بوش 90 / 63', supplier: 'نايسكو', price: 57.6978, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 229, category: 'fittings', code: 'BU28', name: 'بوش 75 / 90 مم دبي بلاست', supplier: 'الشوربجي', price: 219.403, taxInclusive: false, note: '00177' },
+            { id: 230, category: 'fittings', code: 'BU5', name: 'بوش 110 / 90', supplier: 'نايسكو', price: 92.1910, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 231, category: 'fittings', code: 'BU6', name: 'بوش 110 / 63', supplier: 'نايسكو', price: 92.1910, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 232, category: 'fittings', code: 'BU16', name: 'بوش 160 / 90', supplier: 'الشوربجي', price: 225.1491, taxInclusive: false, note: '00114' },
+            { id: 233, category: 'fittings', code: 'BU18', name: 'بوش 160 × 110 مم', supplier: 'الشوربجي', price: 219.4035, taxInclusive: false, note: '00177' },
+            { id: 234, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 273.807, taxInclusive: false, note: '00177' },
+            { id: 235, category: 'fittings', code: 'BU29', name: 'بوش 160 / 63 مم دبي بلاست', supplier: 'الشوربجي', price: 280.9825, taxInclusive: false, note: '00114' },
+            { id: 236, category: 'fittings', code: 'BU19', name: 'بوش 200 / 110 مم', supplier: 'الشوربجي', price: 728.2105, taxInclusive: false, note: '00114' },
+            { id: 237, category: 'fittings', code: 'BU31', name: 'بوش 200 × 90', supplier: 'الشوربجي', price: 503.0614, taxInclusive: false, note: '00114' },
+            { id: 238, category: 'fittings', code: 'BU40', name: 'بوش 200 / 90 مم', supplier: 'الشوربجي', price: 728.2105, taxInclusive: false, note: '00114' },
+            { id: 239, category: 'fittings', code: 'UP28', name: 'مسلوب 160 × 110 مم', supplier: 'الشوربجي', price: 387.219, taxInclusive: false, note: '00177' },
+            { id: 240, category: 'fittings', code: 'CAP 02', name: 'طبة 63 مم', supplier: 'نايسكو', price: 32.1885, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 241, category: 'fittings', code: 'RN164', name: 'أدبتور سن ذكر 20 × 1/2', supplier: 'الشوربجي', price: 42.00, taxInclusive: false, note: '00177' },
 
             // ================= 3. محابس وشيك بلف (valves) =================
-            { id: 301, category: 'valves', code: 'S 18', name: 'لاكور تجميع 63 مم', supplier: 'الشوربجي', price: 131.07, taxInclusive: false, note: '' },
-            { id: 302, category: 'valves', code: 'S 21', name: 'محبس 2 لاكور 32 مم', supplier: 'الشوربجي', price: 304.56, taxInclusive: false, note: '' },
-            { id: 303, category: 'valves', code: 'S 22', name: 'محبس 2 لاكور 63 مم', supplier: 'الشوربجي', price: 642.81, taxInclusive: false, note: '' },
-            { id: 304, category: 'valves', code: 'S55', name: 'محبس 75 مم', supplier: 'الشوربجي', price: 1703.33, taxInclusive: false, note: '' },
-            { id: 305, category: 'valves', code: 'S9', name: 'محبس فراشة 90 مللي', supplier: 'الشوربجي', price: 2047.72, taxInclusive: false, note: '' },
-            { id: 306, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 1974.74, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 307, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 2054.74, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 308, category: 'valves', code: 'S 26', name: 'محبس فراشة 110 كومر 110', supplier: 'الشوربجي', price: 2383.16, taxInclusive: false, note: '' },
-            { id: 309, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3302.89, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 310, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3361.40, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 311, category: 'valves', code: 'S1', name: 'محبس فراشة 200 مللي', supplier: 'الشوربجي', price: 9089.82, taxInclusive: false, note: '' },
-            { id: 312, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 517.63, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 313, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 535.44, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 314, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1529.56, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 315, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1583.86, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 301, category: 'valves', code: 'S 18', name: 'لاكور تجميع 63 مم', supplier: 'الشوربجي', price: 131.07, taxInclusive: false, note: '00177' },
+            { id: 302, category: 'valves', code: 'S 21', name: 'محبس 2 لاكور 32 مم', supplier: 'الشوربجي', price: 304.5614, taxInclusive: false, note: '00114' },
+            { id: 303, category: 'valves', code: 'S 22', name: 'محبس 2 لاكور 63 مم', supplier: 'الشوربجي', price: 642.807, taxInclusive: false, note: '00114' },
+            { id: 304, category: 'valves', code: 'S55', name: 'محبس 75 مم', supplier: 'الشوربجي', price: 1703.333, taxInclusive: false, note: '00177' },
+            { id: 305, category: 'valves', code: 'S9', name: 'محبس فراشة 90 مللي', supplier: 'الشوربجي', price: 2047.7193, taxInclusive: false, note: '00114' },
+            { id: 306, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 1974.736, taxInclusive: false, note: '00177' },
+            { id: 307, category: 'valves', code: 'S10', name: 'محبس 2 لاكور 90 مللي', supplier: 'الشوربجي', price: 2054.7368, taxInclusive: false, note: '00114' },
+            { id: 308, category: 'valves', code: 'S 26', name: 'محبس فراشة 110 كومر 110', supplier: 'الشوربجي', price: 2383.1579, taxInclusive: false, note: '00114' },
+            { id: 309, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3302.894, taxInclusive: false, note: '00177' },
+            { id: 310, category: 'valves', code: 'S2', name: 'محبس فراشة 160 مللي', supplier: 'الشوربجي', price: 3361.4035, taxInclusive: false, note: '00114' },
+            { id: 311, category: 'valves', code: 'S1', name: 'محبس فراشة 200 مللي', supplier: 'الشوربجي', price: 9089.8246, taxInclusive: false, note: '00114' },
+            { id: 312, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 517.631, taxInclusive: false, note: '00177' },
+            { id: 313, category: 'valves', code: 'BC6', name: 'شيك بلف سوسته لاكورين 63 مم', supplier: 'الشوربجي', price: 535.4386, taxInclusive: false, note: '00114' },
+            { id: 314, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1529.561, taxInclusive: false, note: '00177' },
+            { id: 315, category: 'valves', code: 'BC7', name: 'شيك بلف سوسته لاكورين 90 مم', supplier: 'الشوربجي', price: 1583.8597, taxInclusive: false, note: '00114' },
 
-            // ================= 4. فلانشات وبريدات وجوانات (flanges) =================
-            { id: 401, category: 'flanges', code: 'RN 72', name: 'بريدة 90 مم بدون فلانشة', supplier: 'الشوربجي', price: 535.44, taxInclusive: false, note: '' },
-            { id: 402, category: 'flanges', code: 'RN 73', name: 'بريدة 110 مم بدون فلانشة', supplier: 'الشوربجي', price: 117.69, taxInclusive: false, note: '' },
-            { id: 403, category: 'flanges', code: 'RN475', name: 'بريدة بالفلانشة 110 مم', supplier: 'الشوربجي', price: 123.70, taxInclusive: false, note: '' },
-            { id: 404, category: 'flanges', code: 'RN 76', name: 'بريدة 160 مم بدون فلانشة', supplier: 'الشوربجي', price: 310.18, taxInclusive: false, note: '' },
-            { id: 405, category: 'flanges', code: 'RN316', name: 'بريدة بالفلانشة 160 مم', supplier: 'الشوربجي', price: 316.69, taxInclusive: false, note: '' },
-            { id: 406, category: 'flanges', code: 'RN 77', name: 'بريدة 200 مم بدون فلانشة', supplier: 'الشوربجي', price: 543.54, taxInclusive: false, note: '' },
-            { id: 407, category: 'flanges', code: 'RN260', name: 'بريدة 315 مم', supplier: 'الشوربجي', price: 3137.81, taxInclusive: false, note: '' },
-            { id: 408, category: 'flanges', code: 'RN 80', name: 'فلانشة 90 مم', supplier: 'الشوربجي', price: 117.93, taxInclusive: false, note: '' },
-            { id: 409, category: 'flanges', code: 'RN 81', name: 'فلانشة 110 مم', supplier: 'الشوربجي', price: 146.19, taxInclusive: false, note: '' },
-            { id: 410, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 248.92, taxInclusive: false, note: 'فاتورة 1' },
-            { id: 411, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 236.46, taxInclusive: false, note: 'فاتورة 2' },
-            { id: 412, category: 'flanges', code: 'RN 85', name: 'فلانشة 200 مم', supplier: 'الشوربجي', price: 355.25, taxInclusive: false, note: '' },
-            { id: 413, category: 'flanges', code: 'RN449', name: 'فلانشة متحركة 315 مم', supplier: 'الشوربجي', price: 2200.11, taxInclusive: false, note: '' },
-            { id: 414, category: 'flanges', code: 'RN443', name: 'فلانشة عمياء 315 مم', supplier: 'الشوربجي', price: 6745.48, taxInclusive: false, note: '' },
-            { id: 415, category: 'flanges', code: 'RN215', name: 'جوان 3 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 8.77, taxInclusive: false, note: '' },
-            { id: 416, category: 'flanges', code: 'RN444', name: 'جوان 12 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 30.70, taxInclusive: false, note: '' },
-            { id: 417, category: 'flanges', code: 'RN164', name: 'أدبتور سن ذكر 20 × 1/2', supplier: 'الشوربجي', price: 42.00, taxInclusive: false, note: '' },
+            // ================= 4. فلانشات وبريدات (flanges) =================
+            { id: 401, category: 'flanges', code: 'RN 72', name: 'بريدة 90 مم بدون فلانشة', supplier: 'الشوربجي', price: 535.4386, taxInclusive: false, note: '00114' },
+            { id: 402, category: 'flanges', code: 'RN 73', name: 'بريدة 110 مم بدون فلانشة', supplier: 'الشوربجي', price: 117.693, taxInclusive: false, note: '00114' },
+            { id: 403, category: 'flanges', code: 'RN475', name: 'بريدة بالفلانشة 110 مم', supplier: 'الشوربجي', price: 123.70, taxInclusive: false, note: '00177' },
+            { id: 404, category: 'flanges', code: 'RN 76', name: 'بريدة 160 مم بدون فلانشة', supplier: 'الشوربجي', price: 310.1754, taxInclusive: false, note: '00114' },
+            { id: 405, category: 'flanges', code: 'RN316', name: 'بريدة بالفلانشة 160 مم', supplier: 'الشوربجي', price: 316.692, taxInclusive: false, note: '00177' },
+            { id: 406, category: 'flanges', code: 'RN 77', name: 'بريدة 200 مم بدون فلانشة', supplier: 'الشوربجي', price: 543.5351, taxInclusive: false, note: '00114' },
+            { id: 407, category: 'flanges', code: 'RN260', name: 'بريدة 315 مم', supplier: 'الشوربجي', price: 3137.807, taxInclusive: false, note: '00114' },
+            { id: 408, category: 'flanges', code: 'RN 80', name: 'فلانشة 90 مم', supplier: 'الشوربجي', price: 117.9298, taxInclusive: false, note: '00114' },
+            { id: 409, category: 'flanges', code: 'RN 81', name: 'فلانشة 110 مم', supplier: 'الشوربجي', price: 146.193, taxInclusive: false, note: '00114' },
+            { id: 410, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 248.92, taxInclusive: false, note: '00177' },
+            { id: 411, category: 'flanges', code: 'RN 84', name: 'فلانشة 160 مم', supplier: 'الشوربجي', price: 236.4649, taxInclusive: false, note: '00114' },
+            { id: 412, category: 'flanges', code: 'RN 85', name: 'فلانشة 200 مم', supplier: 'الشوربجي', price: 355.2544, taxInclusive: false, note: '00114' },
+            { id: 413, category: 'flanges', code: 'RN449', name: 'فلانشة متحركة 315 مم', supplier: 'الشوربجي', price: 2200.114, taxInclusive: false, note: '00114' },
+            { id: 414, category: 'flanges', code: 'RN443', name: 'فلانشة عمياء 315 مم', supplier: 'الشوربجي', price: 6745.4825, taxInclusive: false, note: '00114' },
+            { id: 415, category: 'flanges', code: 'RN215', name: 'جوان 3 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 8.7719, taxInclusive: false, note: '00114' },
+            { id: 416, category: 'flanges', code: 'RN444', name: 'جوان 12 كاوتش مبطط 2 تيلة', supplier: 'الشوربجي', price: 30.7018, taxInclusive: false, note: '00114' },
 
-            // ================= 5. طلمبات وفلاتر وسخانات (pumps) =================
+            // ================= 5. طلمبات وسخانات (pumps) =================
             { id: 501, category: 'pumps', code: 'H2', name: 'سخان غاز 32 كيلو ايطالى', supplier: 'خليل عطية', price: 85000.00, taxInclusive: true, note: '' },
             { id: 502, category: 'pumps', code: 'PU14', name: 'طلمبة غاطس بيدرللـو 1 حصان', supplier: 'خليل عطية', price: 7850.00, taxInclusive: true, note: '' },
             { id: 503, category: 'pumps', code: 'FL23', name: 'فلتر فاما - NL1200', supplier: 'ترفينا', price: 71491.00, taxInclusive: false, note: '' },
-            { id: 504, category: 'pumps', code: 'EN21', name: 'موتور 5 حصان فاما', supplier: 'ترفينا', price: 48245.00, taxInclusive: false, note: '' },
-
-            // ================= 6. كيماويات عزل وويلدون (chemicals) =================
-            { id: 601, category: 'chemicals', code: 'SI005', name: 'مجموعة سيكا 107 جركن + شكارة', supplier: 'الألمانية', price: 956.14, taxInclusive: false, note: '' },
+            // ================= 6. عزل وكيماويات ولحام (chemicals) =================
+            { id: 601, category: 'chemicals', code: 'SI005', name: 'مجموعة سيكا 107 ( جركن + شكارة )', supplier: 'الألمانية', price: 956.14, taxInclusive: false, note: '' },
             { id: 602, category: 'chemicals', code: 'RN436', name: 'سيكا بوند 20 لتر', supplier: 'الألمانية', price: 2490.25, taxInclusive: false, note: '' },
-            { id: 603, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'نايسكو', price: 750.00, taxInclusive: false, note: '' },
-            { id: 604, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'الشوربجي', price: 508.77, taxInclusive: false, note: '' },
+            { id: 603, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'نايسكو', price: 750.00, taxInclusive: false, note: 'فاتورة 2' },
+            { id: 604, category: 'chemicals', code: 'RN135', name: 'ويلدون 717 أمريكي', supplier: 'الشوربجي', price: 508.7719, taxInclusive: false, note: '00114' },
 
-            // ================= 7. إكسسوارات حمامات السباحة (pool) =================
-            { id: 701, category: 'pool', code: 'SW1', name: 'بلاعة 9 × 9', supplier: 'خليل عطية', price: 350.00, taxInclusive: true, note: '' },
-            { id: 702, category: 'pool', code: 'RN8', name: 'شبكة حمام سباحة بيضاء مسطحة', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 703, category: 'pool', code: 'B7', name: 'فرشاة بلاستيك بيد معدن', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 704, category: 'pool', code: 'RN289', name: 'فلوك أسبانى', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
-            { id: 705, category: 'pool', code: 'RN496', name: 'الجا سيد اسبانى - تمارا', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
-            { id: 706, category: 'pool', code: 'RN287', name: 'حامض', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
-            { id: 707, category: 'pool', code: 'HA6', name: 'ذراع 5 متر محلى', supplier: 'خليل عطية', price: 750.00, taxInclusive: true, note: '' },
+            // ================= 7. أدوات نظافة وكيماويات مياه (cleaning) =================
+            { id: 701, category: 'cleaning', code: 'SW1', name: 'بلاعة 9 × 9', supplier: 'خليل عطية', price: 350.00, taxInclusive: true, note: '' },
+            { id: 702, category: 'cleaning', code: 'RN8', name: 'شبكة حمام سباحة بيضاء مسطحة', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
+            { id: 703, category: 'cleaning', code: 'B7', name: 'فرشاة بلاستيك بيد معدن', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
+            { id: 704, category: 'cleaning', code: 'RN289', name: 'فلوك أسبانى', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
+            { id: 705, category: 'cleaning', code: 'RN496', name: 'الجا سيد اسبانى - تمارا', supplier: 'خليل عطية', price: 550.00, taxInclusive: true, note: '' },
+            { id: 706, category: 'cleaning', code: 'RN287', name: 'حامض', supplier: 'خليل عطية', price: 250.00, taxInclusive: true, note: '' },
+            { id: 707, category: 'cleaning', code: 'HA6', name: 'ذراع 5 متر محلى', supplier: 'خليل عطية', price: 750.00, taxInclusive: true, note: '' },
 
             // ================= 8. مسامير وأقفزة وتيفلون (hardware) =================
-            { id: 801, category: 'hardware', code: 'RN110', name: 'بكرة تيفلون', supplier: 'الشوربجي', price: 17.54, taxInclusive: false, note: '' },
-            { id: 802, category: 'hardware', code: 'JU40', name: 'قفيز 1 بالجوان كروز', supplier: 'الشوربجي', price: 11.40, taxInclusive: false, note: '' },
-            { id: 803, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.67, taxInclusive: false, note: '' },
-            { id: 804, category: 'hardware', code: 'JU28', name: 'قفيز 3 - 10 مم حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 21.93, taxInclusive: false, note: '' },
-            { id: 805, category: 'hardware', code: 'JU38', name: 'قفيز 6 - 10 حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 39.47, taxInclusive: false, note: '' },
-            { id: 806, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات', supplier: 'الشوربجي', price: 21.93, taxInclusive: false, note: 'يتراوح من 15.79 إلى 26.32' },
-            { id: 807, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات كيلو', supplier: 'الشوربجي', price: 70.18, taxInclusive: false, note: '' },
-            { id: 808, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات كيلو', supplier: 'الشوربجي', price: 57.02, taxInclusive: false, note: '' }
+            { id: 801, category: 'hardware', code: 'RN110', name: 'بكرة تيفلون', supplier: 'الشوربجي', price: 17.5439, taxInclusive: false, note: '00114' },
+            { id: 802, category: 'hardware', code: 'JU40', name: 'قفيز 1 بالجوان كروز', supplier: 'الشوربجي', price: 11.4035, taxInclusive: false, note: '00114' },
+            { id: 803, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.666, taxInclusive: false, note: '00177' },
+            { id: 804, category: 'hardware', code: 'JU39', name: 'قفيز 2 مم بالجوان', supplier: 'الشوربجي', price: 16.6667, taxInclusive: false, note: '00114' },
+            { id: 805, category: 'hardware', code: 'JU28', name: 'قفيز 3 - 10 مم حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 21.9298, taxInclusive: false, note: '00114' },
+            { id: 806, category: 'hardware', code: 'JU38', name: 'قفيز 6 - 10 حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 39.4737, taxInclusive: false, note: '00114' },
+            { id: 807, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات', supplier: 'الشوربجي', price: 21.929, taxInclusive: false, note: '00177' },
+            { id: 808, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 70.1754, taxInclusive: false, note: '00114' },
+            { id: 809, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 57.0175, taxInclusive: false, note: '00114' }
         ];
 
         // حالة التطبيق
         let appState = {
-            currentCatalogId: null, // null = شاشة مربعات الكتالوجات
+            currentCatalogId: null, // null = شاشة أيقونات Odoo الرئيسية
             taxDisplay: 'original', // 'original' | 'excl' | 'incl'
+            onlyFavorites: false,
+            favorites: JSON.parse(localStorage.getItem('arex_favorites') || '[]'),
             cart: {} // { itemId: quantity }
         };
 
@@ -633,66 +730,49 @@
             }, 0);
         }
 
-        // بناء مربعات الكتالوجات التسعة في الشاشة الرئيسية
+        // بناء شبكة تطبيقات Odoo المربعة والمدمجة (76x76 بكسل / 80x80 بكسل)
         function renderHomeCatalogs() {
             const grid = document.getElementById('catalogGrid');
-            const colorStyles = {
-                sky: { border: 'hover:border-sky-400 dark:hover:border-sky-500', bgIcon: 'bg-sky-50 text-sky-600 dark:bg-sky-950/80 dark:text-sky-400' },
-                indigo: { border: 'hover:border-indigo-400 dark:hover:border-indigo-500', bgIcon: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/80 dark:text-indigo-400' },
-                teal: { border: 'hover:border-teal-400 dark:hover:border-teal-500', bgIcon: 'bg-teal-50 text-teal-600 dark:bg-teal-950/80 dark:text-teal-400' },
-                blue: { border: 'hover:border-blue-400 dark:hover:border-blue-500', bgIcon: 'bg-blue-50 text-blue-600 dark:bg-blue-950/80 dark:text-blue-400' },
-                purple: { border: 'hover:border-purple-400 dark:hover:border-purple-500', bgIcon: 'bg-purple-50 text-purple-600 dark:bg-purple-950/80 dark:text-purple-400' },
-                amber: { border: 'hover:border-amber-400 dark:hover:border-amber-500', bgIcon: 'bg-amber-50 text-amber-600 dark:bg-amber-950/80 dark:text-amber-400' },
-                emerald: { border: 'hover:border-emerald-400 dark:hover:border-emerald-500', bgIcon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-400' },
-                rose: { border: 'hover:border-rose-400 dark:hover:border-rose-500', bgIcon: 'bg-rose-50 text-rose-600 dark:bg-rose-950/80 dark:text-rose-400' },
-                slate: { border: 'hover:border-slate-400 dark:hover:border-slate-500', bgIcon: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' }
-            };
 
             grid.innerHTML = catalogs.map(cat => {
-                const count = cat.id === 'all' ? itemsData.length : itemsData.filter(i => i.category === cat.id).length;
                 const selectedQty = getSelectedCountForCatalog(cat.id);
-                const style = colorStyles[cat.color] || colorStyles.sky;
 
                 return `
-                    <div onclick="openCatalog('${cat.id}')" class="group bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 ${selectedQty > 0 ? 'border-sky-500/80 dark:border-sky-500' : 'border-slate-200/80 dark:border-slate-800'} ${style.border} shadow-2xs hover:shadow-xl dark:hover:shadow-sky-950/40 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-5">
-                        <div class="space-y-4">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="w-14 h-14 rounded-2xl ${style.bgIcon} flex items-center justify-center group-hover:scale-110 transition">
-                                    <span class="text-3xl">${cat.icon}</span>
-                                </div>
-                                <div class="flex flex-col items-end gap-1.5">
-                                    <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                        ${count} صنف
-                                    </span>
-                                    ${selectedQty > 0 ? `
-                                        <span class="text-xs font-black px-3 py-1 rounded-full bg-sky-600 dark:bg-sky-500 text-white shadow-2xs">
-                                            مختار بالسلة: ${selectedQty}
-                                        </span>
-                                    ` : ''}
-                                </div>
+                    <button onclick="openCatalog('${cat.id}')" type="button" class="odoo-app-item group flex flex-col items-center focus:outline-none">
+                        <div class="relative">
+                            <!-- المربع الأبيض الصغير بنمط Odoo -->
+                            <div class="odoo-app-tile w-[76px] h-[76px] sm:w-[80px] sm:h-[80px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center">
+                                ${cat.svg}
                             </div>
-                            <div>
-                                <h3 class="text-xl font-black text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">${cat.title}</h3>
-                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${cat.desc}</p>
-                            </div>
+                            ${selectedQty > 0 ? `
+                                <span class="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-black flex items-center justify-center shadow-sm border-2 border-white dark:border-slate-900">
+                                    ${selectedQty}
+                                </span>
+                            ` : ''}
                         </div>
-
-                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-400 dark:text-slate-500">اضغط لعرض الأسعار</span>
-                            <span class="text-sm font-black text-sky-600 dark:text-sky-400 flex items-center gap-1 group-hover:-translate-x-1 transition">
-                                فتح الكتالوج
-                                <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                            </span>
-                        </div>
-                    </div>
+                        <!-- اسم الكتالوج تحت المربع بخط واضح وأنيق -->
+                        <span class="mt-2.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 text-center leading-tight transition-colors">
+                            ${cat.title}
+                        </span>
+                    </button>
                 `;
             }).join('');
         }
 
+        // البحث السريع من الشاشة الرئيسية والانتقال المباشر للنتائج
+        function handleHomeSearch(val) {
+            const q = val.trim();
+            if (!q) return;
+            openCatalog('all', q);
+        }
+
         // فتح كتالوج معين
-        function openCatalog(catId) {
+        function openCatalog(catId, initialSearch = '') {
             appState.currentCatalogId = catId;
-            document.getElementById('catalogSearchInput').value = '';
+            document.getElementById('catalogSearchInput').value = initialSearch;
+            document.getElementById('homeQuickSearch').value = '';
+            const supplierSelect = document.getElementById('supplierFilterSelect');
+            if (supplierSelect) supplierSelect.value = 'all';
 
             // إخفاء الرئيسية وإظهار شاشة الكتالوج
             document.getElementById('homeView').classList.add('hidden');
@@ -703,7 +783,7 @@
 
             // تحديث بيانات رأس الكتالوج
             const cat = catalogs.find(c => c.id === catId);
-            document.getElementById('currentCatIcon').textContent = cat.icon;
+            document.getElementById('currentCatIconBox').innerHTML = cat.svg;
             document.getElementById('currentCatTitle').textContent = cat.title;
             document.getElementById('currentCatDesc').textContent = cat.desc;
 
@@ -712,7 +792,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // العودة لشاشة مربعات الكتالوجات
+        // العودة لشاشة مربعات Odoo الرئيسية
         function goHome() {
             appState.currentCatalogId = null;
             document.getElementById('catalogView').classList.add('hidden');
@@ -731,14 +811,14 @@
                 const selectedInCat = getSelectedCountForCatalog(cat.id);
 
                 return `
-                    <button onclick="openCatalog('${cat.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition ${
+                    <button onclick="openCatalog('${cat.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                         isActive 
-                        ? 'bg-sky-600 dark:bg-sky-500 text-white shadow-sm' 
+                        ? 'bg-sky-600 dark:bg-sky-500 text-white shadow-xs' 
                         : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
                     }">
-                        <span>${cat.icon}</span>
+                        <span class="w-4 h-4 inline-flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4">${cat.svg}</span>
                         <span>${cat.shortName}</span>
-                        ${selectedInCat > 0 ? `<span class="px-1.5 py-0.5 text-[10px] font-black rounded-full ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-sky-600 dark:bg-sky-500 text-white'}">${selectedInCat}</span>` : ''}
+                        ${selectedInCat > 0 ? `<span class="px-1.5 py-0.2 text-[10px] font-black rounded-full ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-rose-500 text-white'}">${selectedInCat}</span>` : ''}
                     </button>
                 `;
             }).join('');
@@ -766,14 +846,183 @@
             return map[supplier] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
         }
 
-        // عرض أصناف الكتالوج الحالي
+        // رسم مصغر (64x64) مخصص لكل منتج في بطاقة Odoo Kanban
+        function getProductThumbnailSvg(item) {
+            const n = item.name;
+            if (item.category === 'pipes') {
+                const is160 = n.includes('160') || n.includes('200') || n.includes('315');
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <ellipse cx="14" cy="32" rx="6" ry="${is160 ? 14 : 10}" fill="#475569"/>
+                    <ellipse cx="14" cy="32" rx="3" ry="${is160 ? 9 : 6}" fill="#94a3b8"/>
+                    <path d="M14 ${is160 ? 18 : 22} H50 C53.3 ${is160 ? 18 : 22} 56 ${is160 ? 24.3 : 26.5} 56 32 C56 ${is160 ? 39.7 : 37.5} 53.3 ${is160 ? 46 : 42} 50 ${is160 ? 46 : 42} H14 Z" fill="#64748b"/>
+                    <path d="M14 ${is160 ? 21 : 24} H50" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+                </svg>`;
+            }
+            if (item.category === 'fittings') {
+                if (n.includes('مشترك')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <rect x="10" y="24" width="44" height="14" rx="3" fill="#475569"/>
+                        <rect x="25" y="12" width="14" height="20" rx="3" fill="#64748b"/>
+                        <rect x="8" y="22" width="5" height="18" rx="1.5" fill="#0284c7"/>
+                        <rect x="51" y="22" width="5" height="18" rx="1.5" fill="#0284c7"/>
+                        <rect x="23" y="10" width="18" height="5" rx="1.5" fill="#0284c7"/>
+                    </svg>`;
+                }
+                if (n.includes('بوش') || n.includes('مسلوب') || n.includes('طبة') || n.includes('أدبتور')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <rect x="14" y="18" width="22" height="28" rx="4" fill="#475569"/>
+                        <rect x="34" y="23" width="16" height="18" rx="3" fill="#64748b"/>
+                        <rect x="12" y="16" width="5" height="32" rx="1.5" fill="#14b8a6"/>
+                    </svg>`;
+                }
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <path d="M18 14H32V28C32 30.2 33.8 32 36 32H50V46H32C24.3 46 18 39.7 18 32V14Z" fill="#475569"/>
+                    <rect x="16" y="12" width="18" height="6" rx="2" fill="#0ea5e9"/>
+                    <rect x="46" y="30" width="6" height="18" rx="2" fill="#0ea5e9"/>
+                </svg>`;
+            }
+            if (item.category === 'valves') {
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <rect x="16" y="12" width="32" height="6" rx="3" fill="#ef4444"/>
+                    <rect x="30" y="18" width="4" height="9" fill="#94a3b8"/>
+                    <circle cx="32" cy="38" r="12" fill="#475569"/>
+                    <rect x="10" y="33" width="44" height="10" rx="3" fill="#64748b"/>
+                    <circle cx="32" cy="38" r="5" fill="#f59e0b"/>
+                </svg>`;
+            }
+            if (item.category === 'flanges') {
+                if (n.includes('جوان')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <circle cx="32" cy="32" r="18" stroke="#1e293b" stroke-width="8"/>
+                        <circle cx="32" cy="32" r="18" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+                    </svg>`;
+                }
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <circle cx="32" cy="32" r="20" fill="#475569"/>
+                    <circle cx="32" cy="32" r="9" fill="#f8fafc"/>
+                    <circle cx="32" cy="17" r="2.2" fill="#cbd5e1"/>
+                    <circle cx="32" cy="47" r="2.2" fill="#cbd5e1"/>
+                    <circle cx="17" cy="32" r="2.2" fill="#cbd5e1"/>
+                    <circle cx="47" cy="32" r="2.2" fill="#cbd5e1"/>
+                </svg>`;
+            }
+            if (item.category === 'pumps') {
+                if (n.includes('سخان')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <rect x="18" y="10" width="28" height="42" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                        <rect x="25" y="18" width="14" height="10" rx="2" fill="#0f172a"/>
+                        <path d="M32 21C32 21 29.5 23.5 29.5 25C29.5 26.4 30.6 27.5 32 27.5C33.4 27.5 34.5 26.4 34.5 25C34.5 23.5 32 21 32 21Z" fill="#f97316"/>
+                        <circle cx="28" cy="42" r="2.5" fill="#0284c7"/>
+                        <circle cx="36" cy="42" r="2.5" fill="#ef4444"/>
+                    </svg>`;
+                }
+                if (n.includes('فلتر')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <circle cx="32" cy="34" r="18" fill="#0284c7"/>
+                        <path d="M14 34H50" stroke="#0369a1" stroke-width="2.5"/>
+                        <rect x="26" y="10" width="12" height="7" rx="2" fill="#334155"/>
+                        <rect x="22" y="50" width="20" height="4" rx="2" fill="#1e293b"/>
+                    </svg>`;
+                }
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <rect x="14" y="22" width="26" height="22" rx="5" fill="#059669"/>
+                    <rect x="38" y="27" width="12" height="12" rx="2" fill="#0284c7"/>
+                    <rect x="21" y="14" width="10" height="8" rx="2" fill="#334155"/>
+                    <circle cx="27" cy="33" r="5" fill="#a7f3d0"/>
+                </svg>`;
+            }
+            if (item.category === 'chemicals') {
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <rect x="16" y="18" width="32" height="34" rx="5" fill="#f59e0b"/>
+                    <rect x="22" y="11" width="20" height="7" rx="2" fill="#dc2626"/>
+                    <rect x="21" y="26" width="22" height="14" rx="2" fill="#fffbeb"/>
+                    <path d="M25 33H39" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+            if (item.category === 'cleaning') {
+                if (n.includes('بلاعة')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <rect x="14" y="14" width="36" height="36" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                        <rect x="20" y="20" width="24" height="24" rx="3" fill="#64748b"/>
+                        <path d="M24 20V44M32 20V44M40 20V44M20 28H44M20 36H44" stroke="#e2e8f0" stroke-width="2"/>
+                    </svg>`;
+                }
+                if (n.includes('فلوك') || n.includes('الجا') || n.includes('حامض')) {
+                    return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <rect x="20" y="18" width="24" height="34" rx="4" fill="#0ea5e9"/>
+                        <rect x="26" y="11" width="12" height="7" rx="2" fill="#0369a1"/>
+                        <path d="M32 27C32 27 27 32.5 27 35.5C27 38.3 29.2 40.5 32 40.5C34.8 40.5 37 38.3 37 35.5C37 32.5 32 27 32 27Z" fill="#e0f2fe"/>
+                    </svg>`;
+                }
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <path d="M14 48L42 20" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="34" y="12" width="18" height="12" rx="4" transform="rotate(45 34 12)" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                </svg>`;
+            }
+            // hardware
+            if (n.includes('تيفلون')) {
+                return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                    <circle cx="32" cy="32" r="18" fill="#0284c7"/>
+                    <circle cx="32" cy="32" r="13" fill="#f8fafc"/>
+                    <circle cx="32" cy="32" r="6" fill="#94a3b8"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                <polygon points="32,12 48,21 48,39 32,48 16,39 16,21" fill="#64748b"/>
+                <circle cx="32" cy="30" r="7" fill="#f8fafc"/>
+            </svg>`;
+        }
+
+        // تبديل حالة المفضلة لصنف معين
+        function toggleFavorite(itemId) {
+            const idx = appState.favorites.indexOf(itemId);
+            if (idx === -1) {
+                appState.favorites.push(itemId);
+                showToast('تمت الإضافة إلى المفضلة ★');
+            } else {
+                appState.favorites.splice(idx, 1);
+            }
+            localStorage.setItem('arex_favorites', JSON.stringify(appState.favorites));
+            renderCatalogItems();
+        }
+
+        // تبديل فلتر المفضلة فقط
+        function toggleFavFilter() {
+            appState.onlyFavorites = !appState.onlyFavorites;
+            const btn = document.getElementById('favFilterBtn');
+            const star = document.getElementById('favFilterStar');
+            if (appState.onlyFavorites) {
+                btn.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-800', 'dark:bg-amber-950/70', 'dark:border-amber-700', 'dark:text-amber-300');
+                star.textContent = '★';
+            } else {
+                btn.classList.remove('bg-amber-50', 'border-amber-300', 'text-amber-800', 'dark:bg-amber-950/70', 'dark:border-amber-700', 'dark:text-amber-300');
+                star.textContent = '☆';
+            }
+            renderCatalogItems();
+        }
+
+        function resetCatalogFilters() {
+            document.getElementById('catalogSearchInput').value = '';
+            document.getElementById('supplierFilterSelect').value = 'all';
+            if (appState.onlyFavorites) toggleFavFilter();
+            else renderCatalogItems();
+        }
+
+        // عرض أصناف الكتالوج الحالي بتصميم بطاقات Odoo Kanban
         function renderCatalogItems() {
             const query = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+            const supplierFilter = document.getElementById('supplierFilterSelect').value;
             const grid = document.getElementById('itemsGrid');
             const noMsg = document.getElementById('noItemsMsg');
 
             let filtered = itemsData.filter(item => {
                 if (appState.currentCatalogId !== 'all' && item.category !== appState.currentCatalogId) {
+                    return false;
+                }
+                if (supplierFilter !== 'all' && item.supplier !== supplierFilter) {
+                    return false;
+                }
+                if (appState.onlyFavorites && !appState.favorites.includes(item.id)) {
                     return false;
                 }
                 if (query) {
@@ -795,58 +1044,61 @@
             grid.innerHTML = filtered.map(item => {
                 const priceObj = getDisplayPrice(item);
                 const qtyInCart = appState.cart[item.id] || 0;
+                const isFav = appState.favorites.includes(item.id);
                 const supplierStyle = getSupplierBadgeStyle(item.supplier);
+                const thumbSvg = getProductThumbnailSvg(item);
 
-                // زر الإضافة أو عداد الكمية الذكي
+                // زر الإضافة المدمج في أسفل بطاقة Odoo Kanban
                 const actionHtml = qtyInCart === 0 
-                    ? `<button onclick="changeQty(${item.id}, 1)" class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-600 dark:bg-sky-950/70 dark:hover:bg-sky-500 text-sky-700 hover:text-white dark:text-sky-300 dark:hover:text-white border border-sky-200 hover:border-sky-600 dark:border-sky-800/80 dark:hover:border-sky-500 font-extrabold text-sm flex items-center justify-center gap-2 transition">
-                            <span class="text-lg leading-none">+</span>
+                    ? `<button onclick="changeQty(${item.id}, 1)" class="mt-2 w-full py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500 text-sky-700 hover:text-white dark:text-sky-300 dark:hover:text-white border border-slate-200 hover:border-sky-600 dark:border-slate-700 dark:hover:border-sky-500 font-bold text-[11px] flex items-center justify-center gap-1 transition">
+                            <span class="text-sm leading-none">+</span>
                             <span>أضف لعرض السعر</span>
                        </button>`
-                    : `<div class="w-full flex items-center justify-between bg-sky-600 dark:bg-sky-500 text-white rounded-xl p-1 shadow-xs">
-                            <button onclick="changeQty(${item.id}, -1)" class="w-10 h-9 rounded-lg bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-700 font-black text-lg flex items-center justify-center transition">-</button>
-                            <div class="text-center">
-                                <span class="font-black text-base">${qtyInCart}</span>
-                                <span class="text-[11px] text-sky-100 mr-1">في العرض</span>
-                            </div>
-                            <button onclick="changeQty(${item.id}, 1)" class="w-10 h-9 rounded-lg bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-700 font-black text-lg flex items-center justify-center transition">+</button>
+                    : `<div class="mt-2 w-full flex items-center justify-between bg-sky-600 dark:bg-sky-500 text-white rounded-lg p-0.5 shadow-2xs">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-7 h-6 rounded-md bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-xs flex items-center justify-center transition">-</button>
+                            <span class="font-extrabold text-[11px]">${qtyInCart} في العرض</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-7 h-6 rounded-md bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-xs flex items-center justify-center transition">+</button>
                        </div>`;
 
                 return `
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${qtyInCart > 0 ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-slate-200 dark:border-slate-800'} shadow-2xs flex flex-col justify-between gap-4 transition">
-                        <div class="space-y-2.5">
-                            <!-- الصف العلوي: الكود + شارة المورد + حالة الضريبة -->
-                            <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono font-black text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                                        ${item.code}
-                                    </span>
-                                    <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${supplierStyle}">
+                    <!-- بطاقة منتج بنمط Odoo Kanban (البيانات والنجمة يميناً + الصورة المصغرة يساراً) -->
+                    <div class="bg-white dark:bg-slate-900 rounded-lg p-3 border ${qtyInCart > 0 ? 'border-sky-500 ring-1 ring-sky-500/40' : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} shadow-2xs flex flex-col justify-between transition">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <!-- الجانب الأيمن: اسم الصنف + نجمة المفضلة + السعر + الكود + المورد -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-1">
+                                    <h3 class="text-[13px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2" title="${item.name}">
+                                        ${item.name}
+                                    </h3>
+                                    <button onclick="toggleFavorite(${item.id})" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="shrink-0 text-base leading-none transition hover:scale-110 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">
+                                        ${isFav ? '★' : '☆'}
+                                    </button>
+                                </div>
+
+                                <!-- السعر بصيغة Odoo بحجم أكبر وأكثر وضوحاً متبوعاً بالكود الرمادي -->
+                                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+                                    <span class="text-base sm:text-lg font-black text-sky-700 dark:text-sky-400 tracking-tight" dir="ltr">${formatNum(priceObj.val)} <span class="text-xs font-extrabold">LE</span></span>
+                                    <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500">${item.code}</span>
+                                </div>
+
+                                <!-- سطر المورد وحالة الضريبة -->
+                                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${supplierStyle}">
                                         ${item.supplier}${item.note ? ` (${item.note})` : ''}
                                     </span>
-                                </div>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${priceObj.isIncl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'}">
-                                    ${priceObj.isIncl ? 'شامل 14%' : 'غير شامل'}
-                                </span>
-                            </div>
-
-                            <!-- اسم الصنف -->
-                            <h3 class="text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
-                                ${item.name}
-                            </h3>
-                        </div>
-
-                        <!-- السعر وزر الإضافة -->
-                        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-                            <div class="flex items-baseline justify-between">
-                                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">سعر الوحدة:</span>
-                                <div>
-                                    <span class="text-xl font-black text-slate-900 dark:text-white">${formatNum(priceObj.val)}</span>
-                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">ج.م</span>
+                                    <span class="text-[10px] font-semibold ${priceObj.isIncl ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                                        ${priceObj.isIncl ? 'شامل 14%' : 'غير شامل'}
+                                    </span>
                                 </div>
                             </div>
-                            ${actionHtml}
+
+                            <!-- الجانب الأيسر: صورة توضيحية مصغرة للمنتج (64x64) -->
+                            <div class="w-16 h-16 shrink-0 rounded-md bg-slate-50 dark:bg-slate-800/90 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center overflow-hidden">
+                                ${thumbSvg}
+                            </div>
                         </div>
+
+                        ${actionHtml}
                     </div>
                 `;
             }).join('');
@@ -1078,7 +1330,6 @@
             }
             text += `*الإجمالي النهائي: ${formatNum(grandTotal)} ج.م*\n`;
 
-            // نسخ للحافظة بطريقة متوافقة مع جميع المتصفحات
             const textarea = document.createElement('textarea');
             textarea.value = text;
             document.body.appendChild(textarea);
@@ -1133,6 +1384,8 @@
             if (appState.currentCatalogId) {
                 renderSmartSwitcher();
                 renderCatalogItems();
+            } else {
+                renderHomeCatalogs();
             }
             closeQuoteModal();
             showToast('تم تفريغ سلة عرض السعر');
