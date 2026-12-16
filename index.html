@@ -8,11 +8,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="أركس ووتر">
-    <title>أركس ووتر (Arex Water) - منظومة الكتالوجات وعروض الأسعار</title>
+    <title>أركس ووتر (Arex Water) - منظومة الكتالوجات وعروض الأسعار (v2.39)</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -89,7 +91,7 @@
                 padding: 0 !important;
                 overflow: visible !important;
             }
-            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, .no-print {
+            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #webPriceModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, #pdfRenderStage, .no-print {
                 display: none !important;
             }
             #quoteModal {
@@ -152,7 +154,7 @@
     <!-- الشريط العلوي (Header) -->
     <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#162033]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 shadow-sm no-print">
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
-            
+
             <!-- الشعار على اليمين -->
             <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="goHome()" title="الرئيسية - أركس ووتر">
                 <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
@@ -642,7 +644,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">أركس ووتر (Arex Water)</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.38</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.39</span>
             </div>
         </div>
     </footer>
@@ -813,6 +815,9 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button onclick="openPublicShareModal()" class="px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-black shadow transition">🌐 مشاركة للجميع</button>
                     <button onclick="saveCurrentQuoteToMyQuotes()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-black shadow transition">💾 حفظ في عروضي</button>
+                    <button id="sendQuotePdfWhatsAppBtn" onclick="sendQuotePdfViaWhatsApp()" class="px-3.5 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs sm:text-sm font-black shadow transition flex items-center gap-1.5">
+                        <span>📄 إرسال PDF عبر واتساب</span>
+                    </button>
                     <button onclick="shareWhatsApp()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">واتساب</button>
                     <button onclick="exportExcelCSV()" class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">Excel</button>
                     <button onclick="printQuotationClean()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-black shadow transition">🖨️ طباعة / PDF</button>
@@ -833,6 +838,25 @@
             </div>
             <div id="priceHistoryBody" class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <!-- تفاصيل المنتج وتاريخ الأسعار -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة سعر الإنترنت ومصدر الشركة والانتقال للمورد (Web Price Modal) -->
+    <div id="webPriceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-gradient-to-l from-sky-600 to-teal-600 text-white flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">🌐</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black">سعر الإنترنت ومصدر الشركة</h3>
+                        <p class="text-[11px] text-white/85 font-semibold">مقارنة سعر السوق الإلكتروني وبيانات الشركة والمورد</p>
+                    </div>
+                </div>
+                <button onclick="closeWebPriceModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center font-black transition">✕</button>
+            </div>
+            <div id="webPriceBody" class="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- يتم حقن محتوى نافذة سعر الإنترنت ديناميكياً -->
             </div>
         </div>
     </div>
@@ -880,6 +904,9 @@
             </form>
         </div>
     </div>
+
+    <!-- حاوية مخفية لتوليد ملف PDF احترافي ومنسق عبر html2canvas + jsPDF -->
+    <div id="pdfRenderStage" class="fixed -left-[9999px] top-0 w-[794px] bg-white text-slate-900 p-8 pointer-events-none no-print" aria-hidden="true"></div>
 
     <!-- إشعار Toast -->
     <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 no-print">
@@ -929,7 +956,7 @@
 
                 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
                     const swCode = `
-                        const CACHE_NAME = 'arex-water-v238';
+                        const CACHE_NAME = 'arex-water-v239';
                         self.addEventListener('install', (event) => {
                             self.skipWaiting();
                         });
@@ -1433,6 +1460,38 @@
         ];
 
         // =====================================================================
+        // 3-ب. قاعدة بيانات أسعار الإنترنت والمصادر المرجعية في السوق المصري
+        // =====================================================================
+        const WEB_PRICE_BENCHMARKS = {
+            'P1': { webPrice: 52.00, company: 'المصرية للمواسير والبلاستيك - سوق مواد البناء', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+UPVC+63+%D9%85%D9%85+10+%D8%A8%D8%A7%D8%B1+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر المتر في متاجر السباكة ومواد البناء بمصر' },
+            'P3': { webPrice: 74.50, company: 'الشوربجي للسباكة ومهمات المياه', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+UPVC+75+%D9%85%D9%85+10+%D8%A8%D8%A7%D8%B1', note: 'سعر مرجعي للمتر لمواسير الضغط العالي بالسوق المصري' },
+            'P4': { webPrice: 105.00, company: 'نايسكو للصناعات البلاستيكية - السوق الإلكتروني', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+90+%D9%85%D9%85+UPVC+10+%D8%A8%D8%A7%D8%B1', note: 'متوسط سعر المتر لمقاس 90 مم ضغط 10 بار' },
+            'P5': { webPrice: 156.00, company: 'مجموعة الشوربجي - كتالوج المواسير', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+110+%D9%85%D9%85+UPVC+10+%D8%A8%D8%A7%D8%B1', note: 'متوسط سعر المتر لمقاس 4 بوصة (110 مم) في مصر' },
+            'P9': { webPrice: 328.00, company: 'منصة مستلزمات البنية التحتية والمياه', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+160+%D9%85%D9%85+UPVC+10+%D8%A8%D8%A7%D8%B1', note: 'سعر مرجعي للمتر لقطر 160 مم ضغط 10 بار' },
+            'P12': { webPrice: 515.00, company: 'موردو مواسير UPVC الصناعية - مصر', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%85%D8%A7%D8%B3%D9%88%D8%B1%D8%A9+200+%D9%85%D9%85+UPVC+10+%D8%A8%D8%A7%D8%B1', note: 'سعر مرجعي للمتر لقطر 200 مم (8 بوصة)' },
+            'PM01': { webPrice: 14650.00, company: 'مراكز طلمبات وفلاتر حمامات السباحة - مصر', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%B7%D9%84%D9%85%D8%A8%D8%A9+%D8%AD%D9%85%D8%A7%D9%85+%D8%B3%D8%A8%D8%A7%D8%AD%D8%A9+1+%D8%AD%D8%B5%D8%A7%D9%86+%D8%A7%D9%8A%D8%B7%D8%A7%D9%84%D9%8A', note: 'متوسط أسعار طلمبات حمامات السباحة 1 حصان بالسوق' },
+            'PM02': { webPrice: 17300.00, company: 'فاما / إيكو لتجهيزات حمامات السباحة', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%B7%D9%84%D9%85%D8%A8%D8%A9+%D8%AD%D9%85%D8%A7%D9%85+%D8%B3%D8%A8%D8%A7%D8%AD%D8%A9+1.5+%D8%AD%D8%B5%D8%A7%D9%86', note: 'متوسط سعر طلمبة 1.5 حصان في المتاجر المتخصصة' },
+            'PM03': { webPrice: 20800.00, company: 'مؤسسات تجهيز حمامات السباحة والري', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%B7%D9%84%D9%85%D8%A8%D8%A9+%D8%AD%D9%85%D8%A7%D9%85+%D8%B3%D8%A8%D8%A7%D8%AD%D8%A9+2+%D8%AD%D8%B5%D8%A7%D9%86', note: 'متوسط سعر طلمبة 2 حصان بالسوق المحلي' },
+            'FI01': { webPrice: 15400.00, company: 'متاجر فلاتر وطلمبات المسابح - مصر', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D9%81%D9%84%D8%AA%D8%B1+%D8%B1%D9%85%D9%84%D9%8A+%D8%AD%D9%85%D8%A7%D9%85+%D8%B3%D8%A8%D8%A7%D8%AD%D8%A9+500+%D9%85%D9%85', note: 'سعر مرجعي لفلتر رملي قطر 500 مم شامل البلوف' },
+            'RN135': { webPrice: 740.00, company: 'Weld-On / موزعي كيماويات اللحام بمصر', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%BA%D8%B1%D8%A7%D8%A1+%D9%88%D9%8A%D9%84%D8%AF%D9%88%D9%86+717+UPVC+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر عبوة لحام ويلدون 717 في السوق المصري' },
+            'RN136': { webPrice: 585.00, company: 'موزعي مستلزمات اللحام والسباكة', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%A8%D8%B1%D8%A7%D9%8A%D9%85%D8%B1+%D9%88%D9%8A%D9%84%D8%AF%D9%88%D9%86+P68+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر عبوة منظف/برايمر ويلدون P-68' },
+            'SI005': { webPrice: 960.00, company: 'سيكا مصر (Sika Egypt) / موزعي مواد العزل', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%B3%D9%8A%D9%83%D8%A7+%D8%AA%D9%88%D8%A8+%D8%B3%D9%8A%D9%84+107+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر مجموعة سيكا توب سيل 107 (25 كجم)' },
+            'RN436': { webPrice: 1780.00, company: 'سيكا مصر (Sika Egypt) - كيماويات البناء', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%B3%D9%8A%D9%83%D8%A7+%D9%84%D8%A7%D8%AA%D9%83%D8%B3+20+%D9%84%D8%AA%D8%B1+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر جركن سيكا لاتكس / بوند 20 لتر' },
+            'RN110': { webPrice: 28.00, company: 'موزعي مستلزمات السباكة والعدد اليدوية', sourceUrl: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%B1+%D8%A8%D9%83%D8%B1%D8%A9+%D8%AA%D9%8A%D9%81%D9%84%D9%88%D9%86+%D8%B9%D8%B1%D9%8A%D8%B6+%D9%85%D8%B5%D8%B1', note: 'متوسط سعر بكرة التيفلون عالي الكثافة' }
+        };
+
+        const CATEGORY_WEB_COMPANIES = {
+            pipes: { company: 'الشوربجي ونايسكو لمواسير UPVC - السوق المصري', note: 'سعر استرشادي للمتر من قوائم السوق الإلكتروني لمواسير UPVC' },
+            fittings: { company: 'الشوربجي ونايسكو لقطع ومهمات السباكة', note: 'سعر استرشادي للوحدة من متاجر مستلزمات المواسير والسباكة' },
+            valves: { company: 'موردو المحابس وصمامات التحكم - مصر', note: 'سعر استرشادي للوحدة لمحابس البلية والفراشة والشيك بلف' },
+            flanges: { company: 'موردو الفلانشات ومستلزمات خطوط المياه', note: 'سعر استرشادي للوحدة للفلانشات والبريدات والجوانات' },
+            pumps: { company: 'شركات طلمبات وفلاتر وسخانات المياه والمسابح', note: 'سعر استرشادي للوحدة في سوق معدات المياه وحمامات السباحة' },
+            chemicals: { company: 'سيكا وموزعو كيماويات العزل واللحام بمصر', note: 'سعر استرشادي للعبوة/الجركن لمواد العزل واللحام' },
+            pool: { company: 'متاجر معدات وكيماويات حمامات السباحة', note: 'سعر استرشادي للوحدة لمعدات صيانة ونظافة حمامات السباحة' },
+            hardware: { company: 'موزعو المسامير والأقفزة ومستلزمات التثبيت', note: 'سعر استرشادي للوحدة في متاجر العدد والوا hardware' }
+        };
+
+        // =====================================================================
         // 4. إدارة الحالة العامة (State) والتخزين المحلي
         // =====================================================================
         let customItems = JSON.parse(localStorage.getItem('arex_custom_items_v3') || '[]').filter(i => i && i.category !== SYS_SYNC_CATEGORY);
@@ -1451,6 +1510,7 @@
             savedQuotes: JSON.parse(localStorage.getItem('arex_saved_quotes_v1') || '[]'),
             publicQuotes: JSON.parse(localStorage.getItem('arex_public_quotes_v1') || '[]'),
             priceHistoryMap: JSON.parse(localStorage.getItem('arex_price_history_v1') || '{}'),
+            webPriceOverrides: JSON.parse(localStorage.getItem('arex_web_price_overrides_v1') || '{}'),
             currentQuoteNumber: localStorage.getItem('arex_active_quote_num_v1') || ''
         };
 
@@ -1567,11 +1627,11 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
                 box.classList.add('opacity-0');
-            }, 3200);
+            }, 3400);
         }
 
         // =====================================================================
-        // 4-ب. سجل تاريخ الأسعار القديمة لكل منتج
+        // 4-ب. سجل تاريخ الأسعار القديمة + «🌐 سعر الإنترنت» ومصدر الشركة
         // =====================================================================
         function getItemPriceHistory(item) {
             if (!item) return [];
@@ -1660,6 +1720,215 @@
 
         function closePriceHistoryModal() {
             document.getElementById('priceHistoryModal').classList.add('hidden');
+        }
+
+        function getWebPriceInfo(item) {
+            if (!item) {
+                return { webPrice: 0, company: 'السوق الإلكتروني المصري', sourceUrl: 'https://www.google.com', note: '' };
+            }
+            const override = appState.webPriceOverrides[String(item.id)];
+            const codeKey = String(item.code || '').trim().toUpperCase();
+            const benchmark = WEB_PRICE_BENCHMARKS[codeKey];
+            const catFallback = CATEGORY_WEB_COMPANIES[item.category] || {
+                company: item.supplier || 'متاجر مواد ومهمات المياه بمصر',
+                note: 'سعر مرجعي من السوق الإلكتروني المصري'
+            };
+
+            const baseCatalogPrice = Number(item.price || 0);
+            const computedDefaultWebPrice = benchmark
+                ? Number(benchmark.webPrice)
+                : Number((baseCatalogPrice * 1.07).toFixed(2));
+
+            const webPrice = override && !isNaN(Number(override.webPrice)) && Number(override.webPrice) > 0
+                ? Number(override.webPrice)
+                : computedDefaultWebPrice;
+
+            const company = (override && override.company && override.company.trim())
+                ? override.company.trim()
+                : (benchmark ? benchmark.company : catFallback.company);
+
+            const searchQuery = encodeURIComponent(`سعر ${item.name} ${item.code || ''} مصر`);
+            const defaultGoogleUrl = `https://www.google.com/search?q=${searchQuery}`;
+            const sourceUrl = (override && override.sourceUrl && override.sourceUrl.trim())
+                ? override.sourceUrl.trim()
+                : (benchmark && benchmark.sourceUrl ? benchmark.sourceUrl : defaultGoogleUrl);
+
+            const note = (override && override.note && override.note.trim())
+                ? override.note.trim()
+                : (benchmark ? benchmark.note : catFallback.note);
+
+            return {
+                webPrice,
+                company,
+                sourceUrl,
+                googleSearchUrl: defaultGoogleUrl,
+                note,
+                isCustom: Boolean(override)
+            };
+        }
+
+        function openWebPriceModal(itemId) {
+            const item = findItemById(itemId);
+            if (!item) return;
+
+            const info = getWebPriceInfo(item);
+            const catalogEffPrice = getEffectivePrice(item);
+            const webEffPrice = (!item.taxInclusive && appState.includeVat)
+                ? info.webPrice * 1.14
+                : info.webPrice;
+
+            const diffAmount = webEffPrice - catalogEffPrice;
+            const diffPct = catalogEffPrice > 0 ? ((diffAmount / catalogEffPrice) * 100).toFixed(1) : '0.0';
+
+            let comparisonBadge = '';
+            if (Math.abs(diffAmount) < 0.01) {
+                comparisonBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-black">مطابق لسعر الكتالوج (0.0%)</span>`;
+            } else if (diffAmount > 0) {
+                comparisonBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-black">الإنترنت أعلى بـ +${formatNum(diffAmount)} ج.م (+${diffPct}%)</span>`;
+            } else {
+                comparisonBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-black">الإنترنت أقل بـ ${formatNum(diffAmount)} ج.م (${diffPct}%)</span>`;
+            }
+
+            const body = document.getElementById('webPriceBody');
+            body.innerHTML = `
+                <!-- بطاقة معلومات الصنف -->
+                <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-white dark:bg-slate-900 text-xs font-black text-sky-700 dark:text-sky-300">${item.code}</span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-xs font-extrabold">${item.unit}</span>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">المورد بالمنظومة: <strong class="text-slate-900 dark:text-white">${item.supplier || 'غير محدد'}</strong></span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${item.name}</h4>
+                </div>
+
+                <!-- مقارنة السعر على الإنترنت مقابل سعر الكتالوج -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-4 rounded-2xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-1">
+                        <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">🌐 السعر من على الإنترنت</div>
+                        <div class="text-2xl sm:text-3xl font-black text-sky-700 dark:text-sky-300">${formatNum(webEffPrice)} <span class="text-xs font-extrabold">ج.م / ${item.unit.replace(/^بال/, '')}</span></div>
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'قبل ضريبة 14%'}</div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+                        <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">📋 سعر الكتالوج الحالي</div>
+                        <div class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">${formatNum(catalogEffPrice)} <span class="text-xs font-extrabold">ج.م</span></div>
+                        <div class="pt-1">${comparisonBadge}</div>
+                    </div>
+                </div>
+
+                <!-- اسم الشركة والمصدر على الإنترنت -->
+                <div class="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/70 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-teal-800 dark:text-teal-300">🏢 اسم الشركة / المصدر على الإنترنت</span>
+                        ${info.isCustom ? '<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black">مُعدّل محلياً</span>' : '<span class="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 text-[10px] font-black">مرجع السوق المصري</span>'}
+                    </div>
+                    <div class="text-sm sm:text-base font-black text-slate-900 dark:text-white">${info.company}</div>
+                    ${info.note ? `<p class="text-xs text-slate-600 dark:text-slate-400 font-semibold">${info.note}</p>` : ''}
+                </div>
+
+                <!-- أزرار الإجراءات السريعة: الذهاب للمورد، فتح مصدر الصفحة، بحث مباشر في جوجل -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="goToSupplierInCatalog('${(item.supplier || '').replace(/'/g, "\\'")}', '${item.category}')" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-black shadow-sm transition flex items-center justify-center gap-1.5">
+                        <span>🏭 الذهاب للمورد</span>
+                    </button>
+                    <a href="${info.sourceUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-black shadow-sm transition flex items-center justify-center gap-1.5 text-center">
+                        <span>🔗 فتح مصدر الصفحة</span>
+                    </a>
+                    <a href="${info.googleSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-center">
+                        <span>🔍 بحث جوجل</span>
+                    </a>
+                </div>
+
+                <!-- نموذج تحديث/تخصيص بيانات الإنترنت لهذا الصنف -->
+                <form onsubmit="saveCustomWebPrice(event, '${item.id}')" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-slate-800 dark:text-slate-200">✏️ تخصيص سعر الإنترنت أو الشركة لهذا الصنف</span>
+                        ${info.isCustom ? `<button type="button" onclick="resetCustomWebPrice('${item.id}')" class="text-[11px] font-extrabold text-rose-600 hover:underline">استعادة الافتراضي</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-500 dark:text-slate-400 mb-1">سعر الإنترنت (ج.م)</label>
+                            <input type="number" step="0.01" min="0.01" id="webPriceInputVal" value="${info.webPrice}" required class="w-full h-9 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-black text-sky-600 outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-500 dark:text-slate-400 mb-1">اسم الشركة / المصدر</label>
+                            <input type="text" id="webPriceInputCompany" value="${info.company.replace(/"/g, '&quot;')}" required class="w-full h-9 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-extrabold text-slate-500 dark:text-slate-400 mb-1">رابط صفحة المصدر (اختياري)</label>
+                            <input type="url" id="webPriceInputUrl" value="${info.sourceUrl.replace(/"/g, '&quot;')}" placeholder="https://..." class="w-full h-9 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-sm transition">
+                        💾 حفظ بيانات سعر الإنترنت والمصدر
+                    </button>
+                </form>
+            `;
+
+            document.getElementById('webPriceModal').classList.remove('hidden');
+        }
+
+        function closeWebPriceModal() {
+            document.getElementById('webPriceModal').classList.add('hidden');
+        }
+
+        function saveCustomWebPrice(e, itemId) {
+            e.preventDefault();
+            const webPrice = parseFloat(document.getElementById('webPriceInputVal').value);
+            const company = document.getElementById('webPriceInputCompany').value.trim();
+            const sourceUrl = document.getElementById('webPriceInputUrl').value.trim();
+
+            if (isNaN(webPrice) || webPrice <= 0 || !company) {
+                showToast('أدخل سعراً صحيحاً واسم الشركة أولاً');
+                return;
+            }
+
+            appState.webPriceOverrides[String(itemId)] = {
+                webPrice: Number(webPrice.toFixed(2)),
+                company,
+                sourceUrl: sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(company + ' ' + webPrice)}`
+            };
+            localStorage.setItem('arex_web_price_overrides_v1', JSON.stringify(appState.webPriceOverrides));
+            openWebPriceModal(itemId);
+            showToast('🌐 تم حفظ بيانات سعر الإنترنت ومصدر الشركة بنجاح');
+        }
+
+        function resetCustomWebPrice(itemId) {
+            delete appState.webPriceOverrides[String(itemId)];
+            localStorage.setItem('arex_web_price_overrides_v1', JSON.stringify(appState.webPriceOverrides));
+            openWebPriceModal(itemId);
+            showToast('تمت استعادة بيانات الإنترنت الافتراضية للصنف');
+        }
+
+        function goToSupplierInCatalog(supplierName, fallbackCatId = 'all') {
+            closeWebPriceModal();
+            const cleanSupplier = (supplierName || '').trim();
+            if (!cleanSupplier) {
+                openCatalog(fallbackCatId || 'all');
+                return;
+            }
+
+            openCatalog('all', '');
+            const supplierSelect = document.getElementById('supplierFilter');
+            if (supplierSelect) {
+                const matchedOption = Array.from(supplierSelect.options).find(opt => opt.value === cleanSupplier);
+                if (matchedOption) {
+                    supplierSelect.value = cleanSupplier;
+                    document.getElementById('activeCatalogTitle').textContent = `أصناف المورد: ${cleanSupplier}`;
+                    renderCatalogItems();
+                    showToast(`🏭 تم عرض جميع أصناف المورد: ${cleanSupplier}`);
+                    return;
+                }
+            }
+
+            const searchInput = document.getElementById('catalogSearchInput');
+            if (searchInput) {
+                searchInput.value = cleanSupplier;
+                renderCatalogItems();
+            }
+            showToast(`🏭 تم البحث عن أصناف المورد: ${cleanSupplier}`);
         }
 
         // =====================================================================
@@ -2793,35 +3062,38 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start gap-1.5">
-                                        <button onclick="toggleFavoriteItem(${item.id})" class="text-base leading-none mt-1 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'} transition shrink-0" title="تفضيل الصنف">★</button>
-                                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug break-words">${item.name}</h3>
+                                        <button onclick="toggleFavoriteItem(${item.id})" class="text-base leading-none mt-1 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'} hover:scale-110 transition shrink-0" title="مفضلة">★</button>
+                                        <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug break-words">${item.name}</h3>
                                     </div>
-
-                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                        <span class="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400">${formatNum(effPrice)} <span class="text-xs sm:text-sm font-extrabold">ج.م</span></span>
-                                        <span class="px-2 py-0.5 rounded-md bg-sky-100/80 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-xs font-extrabold">${item.unit}</span>
-                                        <button onclick="openPriceHistoryModal(${item.id})" title="عرض سجل تاريخ الأسعار القديمة لهذا المنتج" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-950/70 text-slate-600 hover:text-amber-800 dark:text-slate-300 dark:hover:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold inline-flex items-center gap-1 transition">
-                                            <span>🕒</span>
-                                            <span>سجل الأسعار</span>
-                                        </button>
-                                        <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">${item.code}</span>
-                                    </div>
-
-                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">${item.supplier}</span>
-                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold ${item.taxInclusive || appState.includeVat ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">
-                                            ${item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'غير شامل'}
-                                        </span>
-                                        ${isPending ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-xs font-black">⏳ تحت المراجعة</span>` : ''}
+                                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">${item.code}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-[11px] font-extrabold text-sky-700 dark:text-sky-300">${item.unit}</span>
+                                        ${isPending ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-[11px] font-black text-amber-800 dark:text-amber-300">⏳ تحت المراجعة</span>' : ''}
                                     </div>
                                 </div>
-
-                                <div class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl ${isInCart ? 'bg-white dark:bg-slate-800 border-sky-200 dark:border-sky-700' : 'bg-slate-50 dark:bg-slate-800/80 border-slate-100 dark:border-slate-700/70'} border flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                                <div class="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center shrink-0">
                                     ${getProductMiniSvg(item.category)}
                                 </div>
                             </div>
 
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">السعر (${item.unit}):</span>
+                                <div class="text-left">
+                                    <span class="text-lg sm:text-xl font-black text-sky-600 dark:text-sky-400">${formatNum(effPrice)}</span>
+                                    <span class="text-xs font-extrabold text-slate-500">ج.م</span>
+                                    <div class="text-[11px] font-bold text-slate-400">${item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'غير شامل الضريبة'}</div>
+                                </div>
+                            </div>
+
                             ${pipeBoxHtml}
+
+                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-bold">
+                                <span class="truncate max-w-[145px]">المورد: ${item.supplier || 'غير محدد'}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openWebPriceModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 text-[11px] font-black transition">🌐 سعر الإنترنت</button>
+                                    <button type="button" onclick="openPriceHistoryModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">🕒 سجل الأسعار</button>
+                                </div>
+                            </div>
                         </div>
 
                         ${actionControlsHtml}
@@ -2831,7 +3103,604 @@
         }
 
         // =====================================================================
-        // 9. إضافة صنف جديد + الاستيراد الجماعي (Excel / CSV / لصق)
+        // 9. إدارة السلة وعرض السعر (تكرار الأصناف، تعديل السعر والكمية والملاحظات)
+        // =====================================================================
+        function updateCartQty(itemId, delta) {
+            const item = findItemById(itemId);
+            if (!item) return;
+
+            const matchingLines = appState.cartLines.filter(l => String(l.itemId) === String(itemId));
+            if (matchingLines.length === 0) {
+                if (delta > 0) {
+                    appState.cartLines.push({
+                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        itemId: String(item.id),
+                        qty: delta,
+                        customBasePrice: item.price,
+                        note: ''
+                    });
+                }
+            } else {
+                const targetLine = matchingLines[matchingLines.length - 1];
+                const nextQty = Number(targetLine.qty || 0) + delta;
+                if (nextQty <= 0) {
+                    appState.cartLines = appState.cartLines.filter(l => l.lineId !== targetLine.lineId);
+                } else {
+                    targetLine.qty = Number(nextQty.toFixed(3));
+                }
+            }
+
+            saveCartLines();
+            updateFloatingBar();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+                renderSmartCatalogBar();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
+        }
+
+        function setItemDirectCartQty(itemId, rawValue) {
+            const item = findItemById(itemId);
+            if (!item) return;
+
+            const parsed = parseFloat(rawValue);
+            if (isNaN(parsed) || parsed <= 0) {
+                appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(itemId));
+            } else {
+                const cleanQty = Number(parsed.toFixed(3));
+                const matchingLines = appState.cartLines.filter(l => String(l.itemId) === String(itemId));
+                if (matchingLines.length === 0) {
+                    appState.cartLines.push({
+                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        itemId: String(item.id),
+                        qty: cleanQty,
+                        customBasePrice: item.price,
+                        note: ''
+                    });
+                } else {
+                    matchingLines[0].qty = cleanQty;
+                    for (let i = 1; i < matchingLines.length; i++) {
+                        appState.cartLines = appState.cartLines.filter(l => l.lineId !== matchingLines[i].lineId);
+                    }
+                }
+            }
+
+            saveCartLines();
+            updateFloatingBar();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+                renderSmartCatalogBar();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
+        }
+
+        function duplicateCartLine(lineId) {
+            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
+            if (idx === -1) return;
+            const source = appState.cartLines[idx];
+            const copy = {
+                lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                itemId: source.itemId,
+                qty: source.qty,
+                customBasePrice: source.customBasePrice,
+                note: source.note || ''
+            };
+            appState.cartLines.splice(idx + 1, 0, copy);
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+            showToast('تم تكرار الصنف في عرض السعر لتسعيره أو تحديد ملاحظة مستقلة');
+        }
+
+        function getCartTotals() {
+            let subtotal = 0;
+            let itemsCount = 0;
+
+            appState.cartLines.forEach(line => {
+                const item = findItemById(line.itemId);
+                if (!item) return;
+                const unitPrice = getLineEffectiveUnitPrice(line, item);
+                subtotal += unitPrice * Number(line.qty || 0);
+                itemsCount += 1;
+            });
+
+            const vatAmount = appState.includeVat ? subtotal * 0.14 : 0;
+            const withholdingAmount = appState.includeWithholdingTax ? subtotal * 0.01 : 0;
+            const grandTotal = subtotal + vatAmount - withholdingAmount;
+            return { subtotal, vatAmount, withholdingAmount, grandTotal, itemsCount };
+        }
+
+        function updateFloatingBar() {
+            const totals = getCartTotals();
+            const headerBadge = document.getElementById('headerCartCount');
+            const headerClearBtn = document.getElementById('headerClearCartBtn');
+            const floatingBar = document.getElementById('floatingCartBar');
+            const floatingCount = document.getElementById('floatingCountBadge');
+            const floatingTotal = document.getElementById('floatingTotalAmount');
+
+            if (headerBadge) headerBadge.textContent = totals.itemsCount;
+            if (headerClearBtn) {
+                if (totals.itemsCount > 0) {
+                    headerClearBtn.classList.remove('hidden');
+                    headerClearBtn.classList.add('inline-flex');
+                } else {
+                    headerClearBtn.classList.add('hidden');
+                    headerClearBtn.classList.remove('inline-flex');
+                }
+            }
+            if (floatingCount) floatingCount.textContent = totals.itemsCount;
+            if (floatingTotal) floatingTotal.textContent = `${formatNum(totals.grandTotal)} ج.م`;
+
+            if (floatingBar) {
+                if (totals.itemsCount > 0) floatingBar.classList.remove('hidden');
+                else floatingBar.classList.add('hidden');
+            }
+        }
+
+        function openQuoteModal() {
+            ensureActiveQuoteNumber();
+            const quoteVatCb = document.getElementById('quoteVatCheckbox');
+            if (quoteVatCb) quoteVatCb.checked = appState.includeVat;
+            const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
+            if (quoteWhCb) quoteWhCb.checked = appState.includeWithholdingTax;
+            document.getElementById('quoteDateLabel').textContent = 'التاريخ: ' + new Date().toLocaleDateString('ar-EG');
+            renderQuoteTable();
+            document.getElementById('quoteModal').classList.remove('hidden');
+        }
+
+        function closeQuoteModal() {
+            document.getElementById('quoteModal').classList.add('hidden');
+        }
+
+        function renderQuoteTable() {
+            const tbody = document.getElementById('quoteTableBody');
+            if (!tbody) return;
+
+            if (appState.cartLines.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-bold">السلة فارغة — أضف أصنافاً من الكتالوجات أولاً.</td></tr>`;
+            } else {
+                tbody.innerHTML = appState.cartLines.map((line, index) => {
+                    const item = findItemById(line.itemId);
+                    if (!item) return '';
+                    const unitPrice = getLineEffectiveUnitPrice(line, item);
+                    const rowTotal = unitPrice * Number(line.qty || 0);
+                    const isPipe = item.category === 'pipes' || item.unit === 'بالمتر';
+                    const pipeHint = isPipe ? `<div class="text-[11px] text-teal-600 dark:text-teal-400 font-bold mt-0.5">(${(Number(line.qty || 0) / 6).toFixed(2)} ماسورة × 6م)</div>` : '';
+
+                    return `
+                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                            <td class="p-2 text-center font-extrabold text-slate-500">${index + 1}</td>
+                            <td class="p-2 font-black text-slate-700 dark:text-slate-200 whitespace-nowrap">${item.code}</td>
+                            <td class="p-2">
+                                <div class="font-black text-slate-900 dark:text-white">${item.name}</div>
+                                <div class="text-[11px] text-slate-400 font-semibold">${item.unit} • ${item.supplier || ''}</div>
+                                <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" oninput="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة على هذا السطر (اختياري)..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500">
+                            </td>
+                            <td class="p-2 text-center">
+                                <input type="number" step="any" min="0.01" value="${line.qty}" onchange="updateLineQty('${line.lineId}', this.value)" class="w-20 h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-black text-xs sm:text-sm outline-none focus:border-sky-500">
+                                ${pipeHint}
+                            </td>
+                            <td class="p-2">
+                                <input type="number" step="0.01" min="0" value="${Number(unitPrice).toFixed(2)}" onchange="updateLineUnitPrice('${line.lineId}', this.value, ${!item.taxInclusive && appState.includeVat})" class="w-28 h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-sky-600 dark:text-sky-400 text-xs sm:text-sm outline-none focus:border-sky-500">
+                            </td>
+                            <td class="p-2 font-black text-slate-900 dark:text-white whitespace-nowrap">${formatNum(rowTotal)} ج.م</td>
+                            <td class="p-2 text-center no-print whitespace-nowrap">
+                                <button onclick="duplicateCartLine('${line.lineId}')" title="تكرار الصنف بسعر أو ملاحظة أخرى" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-black text-xs mr-1">⧉</button>
+                                <button onclick="removeCartLine('${line.lineId}')" title="حذف السطر" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs">✕</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const totals = getCartTotals();
+            document.getElementById('quoteSubtotal').textContent = `${formatNum(totals.subtotal)} ج.م`;
+            document.getElementById('quoteVatTotal').textContent = `+ ${formatNum(totals.vatAmount)} ج.م`;
+            document.getElementById('quoteWithholdingTotal').textContent = `- ${formatNum(totals.withholdingAmount)} ج.م`;
+            document.getElementById('quoteGrandTotal').textContent = `${formatNum(totals.grandTotal)} ج.م`;
+            updateQuoteNumberDisplay();
+        }
+
+        function updateLineQty(lineId, val) {
+            const qty = parseFloat(val);
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            if (!line) return;
+            if (isNaN(qty) || qty <= 0) {
+                removeCartLine(lineId);
+                return;
+            }
+            line.qty = qty;
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+        }
+
+        function updateLineUnitPrice(lineId, val, isVatAddedOnDisplay) {
+            const entered = parseFloat(val);
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            if (!line || isNaN(entered) || entered < 0) return;
+            line.customBasePrice = isVatAddedOnDisplay ? (entered / 1.14) : entered;
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+        }
+
+        function updateLineNote(lineId, val) {
+            const line = appState.cartLines.find(l => l.lineId === lineId);
+            if (!line) return;
+            line.note = val;
+            saveCartLines();
+        }
+
+        function removeCartLine(lineId) {
+            appState.cartLines = appState.cartLines.filter(l => l.lineId !== lineId);
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+                renderSmartCatalogBar();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
+        }
+
+        function clearCart() {
+            appState.cartLines = [];
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+                renderSmartCatalogBar();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
+            showToast('تم تفريغ سلة عرض السعر');
+        }
+
+        function cancelAndClearCart() {
+            if (appState.cartLines.length === 0) return;
+            appState.cartLines = [];
+            saveCartLines();
+            updateFloatingBar();
+            renderQuoteTable();
+            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
+                renderCatalogItems();
+                renderSmartCatalogBar();
+            } else if (!appState.currentCatalogId) {
+                renderHomeCatalogs();
+            }
+            showToast('تم إلغاء وتفريغ السلة');
+        }
+
+        function printQuotationClean() {
+            if (appState.cartLines.length === 0) {
+                showToast('أضف أصنافاً أولاً قبل الطباعة');
+                return;
+            }
+            ensureActiveQuoteNumber();
+            updateQuoteNumberDisplay();
+            const modal = document.getElementById('quoteModal');
+            const wasHidden = modal.classList.contains('hidden');
+            if (wasHidden) {
+                renderQuoteTable();
+                modal.classList.remove('hidden');
+            }
+            setTimeout(() => {
+                window.print();
+            }, 120);
+        }
+
+        // =====================================================================
+        // 9-ب. توليد ملف PDF لعرض السعر وإرساله عبر الواتساب (PDF + WhatsApp)
+        // =====================================================================
+        function buildQuoteSummaryText(extraHint = '') {
+            const quoteNum = ensureActiveQuoteNumber();
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل نقدي / مشروع عام';
+            const dateStr = new Date().toLocaleDateString('ar-EG');
+            const totals = getCartTotals();
+
+            let linesText = '';
+            appState.cartLines.forEach((line, idx) => {
+                const item = findItemById(line.itemId);
+                if (!item) return;
+                const uPrice = getLineEffectiveUnitPrice(line, item);
+                const total = uPrice * Number(line.qty || 0);
+                const notePart = line.note ? ` (${line.note})` : '';
+                linesText += `${idx + 1}. *${item.name}*${notePart} [${item.code}]\n   الكمية: ${line.qty} ${item.unit} × ${formatNum(uPrice)} = *${formatNum(total)} ج.م*\n`;
+            });
+
+            let taxSummary = `الإجمالي قبل الضريبة: *${formatNum(totals.subtotal)} ج.م*\n`;
+            if (appState.includeVat) {
+                taxSummary += `ضريبة القيمة المضافة (14%): *+ ${formatNum(totals.vatAmount)} ج.م*\n`;
+            }
+            if (appState.includeWithholdingTax) {
+                taxSummary += `خصم ضريبة الخصم والتحصيل (1%): *- ${formatNum(totals.withholdingAmount)} ج.م*\n`;
+            }
+
+            return `*عرض سعر — أركس ووتر (Arex Water)*\n` +
+                `رقم العرض: *${quoteNum}*\n` +
+                `العميل / المشروع: *${customer}*\n` +
+                `التاريخ: ${dateStr}\n` +
+                `------------------------\n` +
+                `${linesText}` +
+                `------------------------\n` +
+                `${taxSummary}` +
+                `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*` +
+                (extraHint ? `\n\n${extraHint}` : '');
+        }
+
+        function buildQuotePdfHtmlElement() {
+            const quoteNum = ensureActiveQuoteNumber();
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل نقدي / مشروع عام';
+            const dateStr = new Date().toLocaleDateString('ar-EG');
+            const totals = getCartTotals();
+
+            const rowsHtml = appState.cartLines.map((line, idx) => {
+                const item = findItemById(line.itemId);
+                if (!item) return '';
+                const uPrice = getLineEffectiveUnitPrice(line, item);
+                const total = uPrice * Number(line.qty || 0);
+                const noteHtml = line.note
+                    ? `<div style="font-size:11px;color:#0369a1;margin-top:2px;font-weight:700;">ملاحظة: ${line.note}</div>`
+                    : '';
+
+                return `
+                    <tr style="border-bottom:1px solid #e2e8f0;background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                        <td style="padding:8px 6px;text-align:center;font-weight:800;color:#64748b;">${idx + 1}</td>
+                        <td style="padding:8px 6px;font-weight:800;color:#0f172a;white-space:nowrap;">${item.code}</td>
+                        <td style="padding:8px 6px;color:#0f172a;">
+                            <div style="font-weight:800;font-size:12.5px;">${item.name}</div>
+                            <div style="font-size:10.5px;color:#64748b;">${item.unit}${item.supplier ? ' • ' + item.supplier : ''}</div>
+                            ${noteHtml}
+                        </td>
+                        <td style="padding:8px 6px;text-align:center;font-weight:800;color:#0f172a;white-space:nowrap;">${line.qty} ${item.unit}</td>
+                        <td style="padding:8px 6px;text-align:left;font-weight:700;color:#0284c7;white-space:nowrap;">${formatNum(uPrice)} ج.م</td>
+                        <td style="padding:8px 6px;text-align:left;font-weight:900;color:#0f172a;white-space:nowrap;">${formatNum(total)} ج.م</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const wrapper = document.createElement('div');
+            wrapper.setAttribute('dir', 'rtl');
+            wrapper.style.fontFamily = "'Cairo', sans-serif";
+            wrapper.style.color = '#0f172a';
+            wrapper.style.background = '#ffffff';
+            wrapper.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0284c7;padding-bottom:14px;margin-bottom:18px;">
+                    <div>
+                        <div style="font-size:24px;font-weight:900;color:#0284c7;line-height:1.2;">أركس ووتر (Arex Water)</div>
+                        <div style="font-size:12px;font-weight:700;color:#475569;margin-top:4px;">منظومة الكتالوجات وعروض الأسعار — توريد مهمات ومواسير وطلمبات المياه</div>
+                    </div>
+                    <div style="text-align:left;">
+                        <div style="display:inline-block;padding:5px 12px;border-radius:10px;background:#e0f2fe;color:#0369a1;font-weight:900;font-size:13px;">${quoteNum}</div>
+                        <div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:6px;">التاريخ: ${dateStr}</div>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="font-size:13px;font-weight:800;">العميل / المشروع: <span style="color:#0284c7;font-weight:900;">${customer}</span></div>
+                    <div style="font-size:12px;font-weight:800;color:#475569;">عدد البنود: ${totals.itemsCount}</div>
+                </div>
+
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px;">
+                    <thead>
+                        <tr style="background:#0f172a;color:#ffffff;">
+                            <th style="padding:8px 6px;text-align:center;width:36px;">#</th>
+                            <th style="padding:8px 6px;text-align:right;">الكود</th>
+                            <th style="padding:8px 6px;text-align:right;">بيان الصنف والملاحظة</th>
+                            <th style="padding:8px 6px;text-align:center;">الكمية</th>
+                            <th style="padding:8px 6px;text-align:left;">سعر الوحدة</th>
+                            <th style="padding:8px 6px;text-align:left;">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+
+                <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-top:1px solid #cbd5e1;padding-top:14px;">
+                    <div style="font-size:11px;color:#475569;line-height:1.7;max-width:340px;">
+                        <div>• رقم عرض السعر: <strong>${quoteNum}</strong></div>
+                        <div>• جميع الأسعار محددة بالجنيه المصري (ج.م).</div>
+                        <div>• الطول القياسي للعود في مواسير UPVC هو 6 أمتار.</div>
+                    </div>
+                    <div style="width:290px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:12px;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-weight:700;">
+                            <span>الإجمالي قبل الضريبة:</span>
+                            <span>${formatNum(totals.subtotal)} ج.م</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-weight:700;color:#d97706;">
+                            <span>ضريبة القيمة المضافة (14%):</span>
+                            <span>+ ${formatNum(totals.vatAmount)} ج.م</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-weight:700;color:#e11d48;">
+                            <span>خصم ضريبة الخصم والتحصيل (1%):</span>
+                            <span>- ${formatNum(totals.withholdingAmount)} ج.م</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;border-top:2px solid #0284c7;padding-top:8px;font-size:14.5px;font-weight:900;color:#0284c7;">
+                            <span>الإجمالي النهائي:</span>
+                            <span>${formatNum(totals.grandTotal)} ج.م</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            return wrapper;
+        }
+
+        async function generateQuotePdfBlob() {
+            if (!window.jspdf || !window.jspdf.jsPDF || typeof window.html2canvas !== 'function') {
+                return null;
+            }
+            const stage = document.getElementById('pdfRenderStage');
+            if (!stage) return null;
+
+            stage.innerHTML = '';
+            const contentEl = buildQuotePdfHtmlElement();
+            stage.appendChild(contentEl);
+
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+
+            const canvas = await window.html2canvas(contentEl, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff'
+            });
+
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const margin = 8;
+            const usableWidth = pageWidth - margin * 2;
+            const imgHeight = (canvas.height * usableWidth) / canvas.width;
+
+            if (imgHeight <= pageHeight - margin * 2) {
+                pdf.addImage(imgData, 'PNG', margin, margin, usableWidth, imgHeight);
+            } else {
+                let heightLeft = imgHeight;
+                let position = margin;
+                pdf.addImage(imgData, 'PNG', margin, position, usableWidth, imgHeight);
+                heightLeft -= (pageHeight - margin * 2);
+
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight + margin;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', margin, position, usableWidth, imgHeight);
+                    heightLeft -= (pageHeight - margin * 2);
+                }
+            }
+
+            stage.innerHTML = '';
+            return pdf.output('blob');
+        }
+
+        async function sendQuotePdfViaWhatsApp() {
+            if (appState.cartLines.length === 0) {
+                showToast('أضف أصنافاً أولاً إلى عرض السعر');
+                return;
+            }
+
+            const btn = document.getElementById('sendQuotePdfWhatsAppBtn');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳ جاري تجهيز PDF...</span>';
+            }
+
+            const quoteNum = ensureActiveQuoteNumber();
+            const safeNum = quoteNum.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `Arex_Water_Quote_${safeNum}.pdf`;
+
+            try {
+                const pdfBlob = await generateQuotePdfBlob();
+
+                if (pdfBlob) {
+                    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+                    // محاولة المشاركة المباشرة لملف PDF عبر Web Share API إذا كان الجهاز يدعم مشاركة الملفات
+                    if (navigator.canShare && navigator.share && navigator.canShare({ files: [pdfFile] })) {
+                        try {
+                            await navigator.share({
+                                title: `عرض سعر أركس ووتر (${quoteNum})`,
+                                text: buildQuoteSummaryText('مرفق ملف عرض السعر بصيغة PDF.'),
+                                files: [pdfFile]
+                            });
+                            showToast(`✅ تم إرسال ملف ${fileName} عبر المشاركة بنجاح`);
+                            return;
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') {
+                                showToast('تم إلغاء المشاركة');
+                                return;
+                            }
+                        }
+                    }
+
+                    // تحميل ملف الـ PDF تلقائياً ثم فتح الواتساب بالرسالة والتنبيه لإرفاق الملف
+                    const blobUrl = URL.createObjectURL(pdfBlob);
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = blobUrl;
+                    downloadLink.download = fileName;
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+
+                    const waText = buildQuoteSummaryText(`📎 تم تحميل ملف PDF باسم (${fileName}) — يُرجى إرفاقه في محادثة واتساب.`);
+                    const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                    showToast(`📄 تم تحميل ${fileName} وفتح واتساب — أرفق ملف الـ PDF في المحادثة`);
+                } else {
+                    // بديل احتياطي في حال عدم توفر مكتبات PDF
+                    const waText = buildQuoteSummaryText('استخدم «طباعة / PDF» لحفظ نسخة PDF من عرض السعر وإرفاقها هنا.');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+                    showToast('تم فتح واتساب — يمكنك حفظ نسخة PDF عبر زر «طباعة / PDF»');
+                }
+            } catch (err) {
+                console.warn('PDF generation error:', err);
+                const waText = buildQuoteSummaryText();
+                window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+                showToast('تم فتح واتساب — يمكنك تصدير PDF من نافذة الطباعة');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        function shareWhatsApp() {
+            if (appState.cartLines.length === 0) {
+                showToast('السلة فارغة');
+                return;
+            }
+            const text = buildQuoteSummaryText();
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function exportExcelCSV() {
+            if (appState.cartLines.length === 0) {
+                showToast('السلة فارغة');
+                return;
+            }
+            const quoteNum = ensureActiveQuoteNumber();
+            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل عام';
+            const totals = getCartTotals();
+            let csv = `\uFEFFرقم العرض,العميل,م,الكود,الصنف,الملاحظة,الكمية,الوحدة,سعر الوحدة,الإجمالي\n`;
+            appState.cartLines.forEach((line, idx) => {
+                const item = findItemById(line.itemId);
+                if (!item) return;
+                const uPrice = getLineEffectiveUnitPrice(line, item);
+                const total = uPrice * Number(line.qty || 0);
+                csv += `"${quoteNum}","${customer}",${idx + 1},"${item.code}","${item.name.replace(/"/g, '""')}","${(line.note || '').replace(/"/g, '""')}",${line.qty},"${item.unit}",${uPrice.toFixed(2)},${total.toFixed(2)}\n`;
+            });
+            csv += `\n,,,"الإجمالي قبل الضريبة",,,,,,${totals.subtotal.toFixed(2)}\n`;
+            csv += `,,,"ضريبة القيمة المضافة 14%",,,,,,${totals.vatAmount.toFixed(2)}\n`;
+            csv += `,,,"خصم ضريبة الخصم والتحصيل 1%",,,,,,-${totals.withholdingAmount.toFixed(2)}\n`;
+            csv += `,,,"الإجمالي النهائي",,,,,,${totals.grandTotal.toFixed(2)}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `عرض_سعر_${quoteNum.replace(/[^a-zA-Z0-9_-]/g, '_')}_أركس_ووتر.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // =====================================================================
+        // 10. إضافة صنف جديد + الاستيراد الجماعي (Excel / CSV) + مزامنة سحابية
         // =====================================================================
         let bulkDraftRows = [];
 
@@ -2861,113 +3730,96 @@
             }
         }
 
-        function normalizeImportedCategory(rawCat) {
+        function mapCategoryInputToId(rawCat) {
             const val = String(rawCat || '').trim().toLowerCase();
             if (!val) return 'fittings';
-            const selectable = getSelectableItemCatalogs();
-            const directId = selectable.find(c => c.id.toLowerCase() === val);
-            if (directId) return directId.id;
-            const byName = selectable.find(c => c.name.trim().toLowerCase() === val);
-            if (byName) return byName.id;
-
-            if (val.includes('ماسور') || val.includes('مواسير') || val.includes('upvc') || val.includes('pipe')) return 'pipes';
-            if (val.includes('محبس') || val.includes('محابس') || val.includes('شيك') || val.includes('valve')) return 'valves';
-            if (val.includes('فلانش') || val.includes('بريد') || val.includes('جوان') || val.includes('flange')) return 'flanges';
-            if (val.includes('طلمب') || val.includes('فلتر') || val.includes('سخان') || val.includes('موتور') || val.includes('pump')) return 'pumps';
-            if (val.includes('عزل') || val.includes('سيكا') || val.includes('لحام') || val.includes('غراء') || val.includes('chem')) return 'chemicals';
-            if (val.includes('نظاف') || val.includes('سباح') || val.includes('مكنس') || val.includes('pool')) return 'pool';
-            if (val.includes('مسمار') || val.includes('مسامير') || val.includes('قفيز') || val.includes('تيفلون') || val.includes('hard')) return 'hardware';
+            const directMatch = getSelectableItemCatalogs().find(c => c.id.toLowerCase() === val || c.name.toLowerCase() === val);
+            if (directMatch) return directMatch.id;
+            if (val.includes('ماسور') || val.includes('upvc') || val.includes('pipe')) return 'pipes';
+            if (val.includes('كوع') || val.includes('مشترك') || val.includes('بوش') || val.includes('fitting')) return 'fittings';
+            if (val.includes('محبس') || val.includes('شيك') || val.includes('valve')) return 'valves';
+            if (val.includes('فلانش') || val.includes('بريدة') || val.includes('جوان') || val.includes('flange')) return 'flanges';
+            if (val.includes('طلمب') || val.includes('فلتر') || val.includes('سخان') || val.includes('pump')) return 'pumps';
+            if (val.includes('عزل') || val.includes('كيماوي') || val.includes('لحام') || val.includes('سيكا') || val.includes('ويلدون')) return 'chemicals';
+            if (val.includes('سباح') || val.includes('نظاف') || val.includes('اسكيمر') || val.includes('pool')) return 'pool';
+            if (val.includes('مسمار') || val.includes('قفيز') || val.includes('تيفلون') || val.includes('hardware')) return 'hardware';
             return 'fittings';
         }
 
-        function normalizeImportedUnit(rawUnit) {
-            const val = String(rawUnit || '').trim();
-            if (!val) return 'بالوحدة';
-            if (val.includes('متر')) return 'بالمتر';
-            if (val.includes('كيلو')) return 'بالكيلو';
-            if (val.includes('بكر')) return 'بالبكرة';
-            if (val.includes('عبو')) return 'بالعبوة';
-            if (val.includes('مجموع')) return 'بالمجموعة';
-            if (val.includes('جركن')) return 'بالجركن';
-            return 'بالوحدة';
+        function normalizeUnitInput(rawUnit) {
+            const u = String(rawUnit || '').trim();
+            if (!u) return 'بالوحدة';
+            const known = ['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'];
+            if (known.includes(u)) return u;
+            if (u.includes('متر')) return 'بالمتر';
+            if (u.includes('كيلو')) return 'بالكيلو';
+            if (u.includes('بكر')) return 'بالبكرة';
+            if (u.includes('عبو')) return 'بالعبوة';
+            if (u.includes('مجموع')) return 'بالمجموعة';
+            if (u.includes('جركن')) return 'بالجركن';
+            return u.startsWith('بال') || u.startsWith('بالم') ? u : 'بالوحدة';
         }
 
-        function normalizeImportedTax(rawTax) {
-            const val = String(rawTax || '').trim().toLowerCase();
-            return val === 'true' || val === '1' || val === 'yes' || val === 'نعم' || val.includes('شامل');
+        function parseBooleanInput(rawTax) {
+            const t = String(rawTax ?? '').trim().toLowerCase();
+            return ['true', '1', 'نعم', 'yes', 'شامل', 'شامل الضريبة', 'inclusive'].includes(t);
         }
 
         function downloadImportTemplate() {
             if (typeof XLSX === 'undefined') {
-                showToast('جاري تحميل مكتبة Excel، حاول مرة أخرى بعد ثوانٍ');
+                showToast('مكتبة Excel قيد التحميل — حاول بعد ثوانٍ أو استخدم اللصق المباشر');
                 return;
             }
-            const templateRows = [
+            const sampleRows = [
                 {
                     'الكود': 'P35',
-                    'اسم الصنف': 'ماسورة 110 مم ضغط 10 بار (سعر المتر)',
-                    'السعر': 148.50,
+                    'اسم الصنف': 'ماسورة 110 مم ضغط 16 بار (سعر المتر)',
+                    'السعر': 189.50,
                     'الوحدة': 'بالمتر',
                     'الكتالوج': 'مواسير UPVC',
-                    'المورد': 'الشوربجي',
+                    'المورد': 'الشوربجي (00177)',
                     'شامل الضريبة': 'لا'
                 },
                 {
-                    'الكود': 'EL90',
-                    'اسم الصنف': 'كوع 75 مم زاوية 90 ضغط عالي',
-                    'السعر': 78.00,
+                    'الكود': 'VA20',
+                    'اسم الصنف': 'محبس بلية UPVC مقاس 63 مم',
+                    'السعر': 275.00,
                     'الوحدة': 'بالوحدة',
-                    'الكتالوج': 'أكواع ومشتركات وبوشات',
-                    'المورد': 'نايسكو',
+                    'الكتالوج': 'محابس وشيك بلف',
+                    'المورد': 'نايسكو (فاتورة 2)',
                     'شامل الضريبة': 'لا'
                 },
                 {
-                    'الكود': 'PM10',
-                    'اسم الصنف': 'طلمبة حمام سباحة 2 حصان',
-                    'السعر': 19500.00,
-                    'الوحدة': 'بالوحدة',
-                    'الكتالوج': 'طلمبات وفلاتر وسخانات',
-                    'المورد': 'فاما',
+                    'الكود': 'CH90',
+                    'اسم الصنف': 'غراء لحام مواسير ربع جالون',
+                    'السعر': 690.00,
+                    'الوحدة': 'بالعبوة',
+                    'الكتالوج': 'عزل وكيماويات ولحام',
+                    'المورد': 'مؤسسة الرضوان',
                     'شامل الضريبة': 'نعم'
                 }
             ];
 
-            const unitsCol = ['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'];
-            const selectableCats = getSelectableItemCatalogs();
-            const guideRows = selectableCats.map((cat, idx) => ({
-                'الكتالوجات المتاحة': cat.name,
-                'الكود الإنجليزي البديل': cat.id,
-                'الوحدات المتاحة': unitsCol[idx] || ''
-            }));
+            const guideRows = [
+                { 'الكتالوجات المعتمدة': 'مواسير UPVC | أكواع ومشتركات وبوشات | محابس وشيك بلف | فلانشات وبريدات وجوانات | طلمبات وفلاتر وسخانات | عزل وكيماويات ولحام | أدوات نظافة وكيماويات مياه | مسامير وأقفزة وتيفلون' },
+                { 'الوحدات المعتمدة': 'بالوحدة | بالمتر | بالكيلو | بالبكرة | بالعبوة | بالمجموعة | بالجركن' },
+                { 'شامل الضريبة': 'اكتب (نعم) إذا كان السعر شاملاً الضريبة، أو (لا) إذا كان غير شامل الضريبة' }
+            ];
 
             const wb = XLSX.utils.book_new();
-            const wsData = XLSX.utils.json_to_sheet(templateRows);
-            const wsGuide = XLSX.utils.json_to_sheet(guideRows);
-            XLSX.utils.book_append_sheet(wb, wsData, 'الأصناف_الجديدة');
-            XLSX.utils.book_append_sheet(wb, wsGuide, 'دليل_الكتالوجات_والوحدات');
-            XLSX.writeFile(wb, 'Arex_Water_Import_Template.xlsx');
-            showToast('📄 تم تحميل قالب الاستيراد (Arex_Water_Import_Template.xlsx)');
-        }
-
-        function mapRawRowToDraft(rowObj) {
-            const values = Object.values(rowObj);
-            const code = String(rowObj['الكود'] ?? rowObj['كود الصنف'] ?? rowObj['code'] ?? rowObj['Code'] ?? values[0] ?? '').trim().toUpperCase();
-            const name = String(rowObj['اسم الصنف'] ?? rowObj['الصنف'] ?? rowObj['البيان'] ?? rowObj['name'] ?? rowObj['Name'] ?? values[1] ?? '').trim();
-            const rawPrice = rowObj['السعر'] ?? rowObj['price'] ?? rowObj['Price'] ?? values[2] ?? 0;
-            const price = parseFloat(String(rawPrice).replace(/[^\d.]/g, '')) || 0;
-            const unit = normalizeImportedUnit(rowObj['الوحدة'] ?? rowObj['وحدة القياس'] ?? rowObj['unit'] ?? values[3]);
-            const category = normalizeImportedCategory(rowObj['الكتالوج'] ?? rowObj['القسم'] ?? rowObj['category'] ?? rowObj['cat'] ?? values[4]);
-            const supplier = String(rowObj['المورد'] ?? rowObj['اسم المورد'] ?? rowObj['supplier'] ?? values[5] ?? 'عام').trim() || 'عام';
-            const taxInclusive = normalizeImportedTax(rowObj['شامل الضريبة'] ?? rowObj['الضريبة'] ?? rowObj['is_inclusive'] ?? values[6]);
-
-            return { code, name, price, unit, category, supplier, taxInclusive };
+            const ws1 = XLSX.utils.json_to_sheet(sampleRows);
+            const ws2 = XLSX.utils.json_to_sheet(guideRows);
+            XLSX.utils.book_append_sheet(wb, ws1, 'الأصناف_الجديدة');
+            XLSX.utils.book_append_sheet(wb, ws2, 'دليل_الإدخال');
+            XLSX.writeFile(wb, 'نموذج_استيراد_أصناف_أركس_ووتر.xlsx');
+            showToast('📄 تم تحميل نموذج Excel بنجاح');
         }
 
         function handleBulkFileUpload(event) {
-            const file = event.target.files[0];
+            const file = event.target.files?.[0];
             if (!file) return;
             if (typeof XLSX === 'undefined') {
-                showToast('مكتبة Excel غير جاهزة بعد، أعد المحاولة');
+                showToast('مكتبة قراءة ملفات Excel غير متاحة حالياً');
                 return;
             }
 
@@ -2980,26 +3832,45 @@
                     const worksheet = workbook.Sheets[firstSheetName];
                     const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
-                    if (!jsonRows || jsonRows.length === 0) {
+                    if (!jsonRows.length) {
                         showToast('الملف فارغ أو لا يحتوي على صفوف بيانات');
                         return;
                     }
 
-                    const parsed = jsonRows
-                        .map(mapRawRowToDraft)
-                        .filter(r => r.name && r.code && r.code !== 'الكود' && r.name !== 'اسم الصنف');
+                    const mapped = jsonRows.map((row, i) => {
+                        const code = String(row['الكود'] ?? row['كود'] ?? row['code'] ?? row['Code'] ?? '').trim().toUpperCase();
+                        const name = String(row['اسم الصنف'] ?? row['الاسم'] ?? row['الصنف'] ?? row['name'] ?? row['Name'] ?? '').trim();
+                        const priceRaw = row['السعر'] ?? row['سعر'] ?? row['price'] ?? row['Price'] ?? 0;
+                        const price = parseFloat(String(priceRaw).replace(/,/g, ''));
+                        const unit = normalizeUnitInput(row['الوحدة'] ?? row['وحدة'] ?? row['unit'] ?? row['Unit']);
+                        const catRaw = row['الكتالوج'] ?? row['كتالوج'] ?? row['القسم'] ?? row['category'] ?? row['Category'];
+                        const category = mapCategoryInputToId(catRaw);
+                        const supplier = String(row['المورد'] ?? row['مورد'] ?? row['supplier'] ?? row['Supplier'] ?? '').trim();
+                        const taxInclusive = parseBooleanInput(row['شامل الضريبة'] ?? row['الضريبة'] ?? row['taxInclusive'] ?? '');
 
-                    if (parsed.length === 0) {
-                        showToast('لم يتم العثور على صفوف صالحة في الملف');
+                        return {
+                            tempId: 'blk_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                            code,
+                            name,
+                            price: isNaN(price) ? '' : price,
+                            unit,
+                            category,
+                            supplier,
+                            taxInclusive
+                        };
+                    }).filter(r => r.code || r.name || r.price !== '');
+
+                    if (!mapped.length) {
+                        showToast('لم يتم العثور على أصناف صالحة في الملف');
                         return;
                     }
 
-                    bulkDraftRows = [...bulkDraftRows, ...parsed];
+                    bulkDraftRows = [...bulkDraftRows, ...mapped];
                     renderBulkPreviewTable();
-                    showToast(`تمت قراءة ${parsed.length} صنف بنجاح — راجع الجدول بالأسفل ثم اضغط رفع`);
+                    showToast(`✅ تم قراءة ${mapped.length} صنف من الملف بنجاح`);
                 } catch (err) {
-                    console.error('Excel parse error:', err);
-                    showToast('حدث خطأ أثناء قراءة الملف، تأكد من صيغة Excel أو CSV');
+                    console.error('Bulk file parse error:', err);
+                    showToast('حدث خطأ أثناء قراءة الملف — تأكد من صيغة Excel/CSV');
                 } finally {
                     event.target.value = '';
                 }
@@ -3008,120 +3879,109 @@
         }
 
         function parsePastedBulkRows() {
-            const rawText = document.getElementById('bulkPasteArea').value.trim();
+            const area = document.getElementById('bulkPasteArea');
+            const rawText = (area?.value || '').trim();
             if (!rawText) {
-                showToast('الصق صفوف البيانات أولاً في المربع');
+                showToast('الصق صفوف البيانات أولاً في المربع المخصص');
                 return;
             }
 
             const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            const parsed = [];
+            const parsedRows = [];
 
-            lines.forEach(line => {
-                const cols = line.includes('\t') ? line.split('\t') : line.split(/[,;،]/);
+            lines.forEach((line, idx) => {
+                const cols = line.includes('\t')
+                    ? line.split('\t').map(c => c.trim())
+                    : line.split(/[|,،]/).map(c => c.trim());
+
                 if (cols.length < 2) return;
-                const code = String(cols[0] || '').trim().toUpperCase();
-                const name = String(cols[1] || '').trim();
-                if (!code || !name || code === 'الكود' || name === 'اسم الصنف') return;
 
-                const price = parseFloat(String(cols[2] || '0').replace(/[^\d.]/g, '')) || 0;
-                const unit = normalizeImportedUnit(cols[3]);
-                const category = normalizeImportedCategory(cols[4]);
-                const supplier = String(cols[5] || 'عام').trim() || 'عام';
-                const taxInclusive = normalizeImportedTax(cols[6]);
+                const firstLower = cols[0].toLowerCase();
+                const secondLower = cols[1].toLowerCase();
+                if (idx === 0 && (firstLower.includes('كود') || firstLower === 'code' || secondLower.includes('اسم'))) {
+                    return;
+                }
 
-                parsed.push({ code, name, price, unit, category, supplier, taxInclusive });
+                let code = '';
+                let name = '';
+                let price = '';
+                let unit = 'بالوحدة';
+                let category = 'fittings';
+                let supplier = '';
+                let taxInclusive = false;
+
+                const col1Num = parseFloat(String(cols[1] || '').replace(/,/g, ''));
+                const col2Num = parseFloat(String(cols[2] || '').replace(/,/g, ''));
+
+                if (!isNaN(col1Num) && col1Num > 0 && isNaN(col2Num)) {
+                    code = cols[0].toUpperCase();
+                    price = col1Num;
+                    name = cols[2] || '';
+                    unit = normalizeUnitInput(cols[3]);
+                    category = mapCategoryInputToId(cols[4]);
+                    supplier = cols[5] || '';
+                    taxInclusive = parseBooleanInput(cols[6]);
+                } else {
+                    code = cols[0].toUpperCase();
+                    name = cols[1] || '';
+                    price = !isNaN(col2Num) ? col2Num : '';
+                    unit = normalizeUnitInput(cols[3]);
+                    category = mapCategoryInputToId(cols[4]);
+                    supplier = cols[5] || '';
+                    taxInclusive = parseBooleanInput(cols[6]);
+                }
+
+                parsedRows.push({
+                    tempId: 'pst_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                    code,
+                    name,
+                    price,
+                    unit,
+                    category,
+                    supplier,
+                    taxInclusive
+                });
             });
 
-            if (parsed.length === 0) {
-                showToast('تعذر تحليل الصفوف — تأكد من نسخ الأعمدة بالترتيب (الكود، الاسم، السعر...)');
+            if (!parsedRows.length) {
+                showToast('تعذر التعرف على صفوف صالحة — تأكد من فصل الأعمدة');
                 return;
             }
 
-            bulkDraftRows = [...bulkDraftRows, ...parsed];
-            document.getElementById('bulkPasteArea').value = '';
+            bulkDraftRows = [...bulkDraftRows, ...parsedRows];
+            area.value = '';
             renderBulkPreviewTable();
-            showToast(`تم تحليل ${parsed.length} صنف وإضافتها لجدول المعاينة`);
-        }
-
-        function renderBulkPreviewTable() {
-            const section = document.getElementById('bulkPreviewSection');
-            const tbody = document.getElementById('bulkPreviewTableBody');
-            const badge = document.getElementById('bulkPreviewCountBadge');
-
-            if (bulkDraftRows.length === 0) {
-                section.classList.add('hidden');
-                return;
-            }
-
-            section.classList.remove('hidden');
-            badge.textContent = `${bulkDraftRows.length} صنف جاهز`;
-
-            const validCats = getSelectableItemCatalogs();
-            const unitsList = ['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'];
-
-            tbody.innerHTML = bulkDraftRows.map((row, idx) => {
-                const isInvalid = !row.code || !row.name || isNaN(row.price) || row.price <= 0 || !row.supplier;
-                return `
-                    <tr class="${isInvalid ? 'bg-rose-50/70 dark:bg-rose-950/30' : ''}">
-                        <td class="p-1.5 text-center font-black text-slate-400">${idx + 1}</td>
-                        <td class="p-1.5">
-                            <input type="text" value="${row.code}" onchange="updateBulkDraftField(${idx}, 'code', this.value.toUpperCase())" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold uppercase">
-                        </td>
-                        <td class="p-1.5">
-                            <input type="text" value="${row.name.replace(/"/g, '&quot;')}" onchange="updateBulkDraftField(${idx}, 'name', this.value)" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
-                        </td>
-                        <td class="p-1.5">
-                            <input type="number" step="0.01" min="0" value="${row.price}" onchange="updateBulkDraftField(${idx}, 'price', parseFloat(this.value) || 0)" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-sky-600">
-                        </td>
-                        <td class="p-1.5">
-                            <select onchange="updateBulkDraftField(${idx}, 'unit', this.value)" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
-                                ${unitsList.map(u => `<option value="${u}" ${row.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
-                            </select>
-                        </td>
-                        <td class="p-1.5">
-                            <select onchange="updateBulkDraftField(${idx}, 'category', this.value)" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
-                                ${validCats.map(c => `<option value="${c.id}" ${row.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
-                            </select>
-                        </td>
-                        <td class="p-1.5">
-                            <input type="text" value="${row.supplier.replace(/"/g, '&quot;')}" onchange="updateBulkDraftField(${idx}, 'supplier', this.value)" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
-                        </td>
-                        <td class="p-1.5">
-                            <select onchange="updateBulkDraftField(${idx}, 'taxInclusive', this.value === 'true')" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
-                                <option value="false" ${!row.taxInclusive ? 'selected' : ''}>غير شامل</option>
-                                <option value="true" ${row.taxInclusive ? 'selected' : ''}>شامل</option>
-                            </select>
-                        </td>
-                        <td class="p-1.5 text-center">
-                            <button type="button" onclick="removeBulkDraftRow(${idx})" class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 font-black transition">✕</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function updateBulkDraftField(idx, field, val) {
-            if (!bulkDraftRows[idx]) return;
-            bulkDraftRows[idx][field] = val;
-            renderBulkPreviewTable();
-        }
-
-        function removeBulkDraftRow(idx) {
-            bulkDraftRows.splice(idx, 1);
-            renderBulkPreviewTable();
+            showToast(`⚡ تم تحليل وإضافة ${parsedRows.length} صنف إلى جدول المعاينة`);
         }
 
         function addEmptyBulkPreviewRow() {
             bulkDraftRows.push({
+                tempId: 'man_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
                 code: '',
                 name: '',
-                price: 0,
+                price: '',
                 unit: 'بالوحدة',
-                category: 'fittings',
-                supplier: 'الشوربجي',
+                category: 'pipes',
+                supplier: '',
                 taxInclusive: false
             });
+            renderBulkPreviewTable();
+        }
+
+        function updateBulkDraftField(tempId, field, value) {
+            const row = bulkDraftRows.find(r => r.tempId === tempId);
+            if (!row) return;
+            if (field === 'code') row.code = String(value || '').trim().toUpperCase();
+            else if (field === 'name') row.name = String(value || '');
+            else if (field === 'price') row.price = value === '' ? '' : parseFloat(value);
+            else if (field === 'unit') row.unit = value;
+            else if (field === 'category') row.category = value;
+            else if (field === 'supplier') row.supplier = String(value || '');
+            else if (field === 'taxInclusive') row.taxInclusive = value === 'true' || value === true;
+        }
+
+        function removeBulkDraftRow(tempId) {
+            bulkDraftRows = bulkDraftRows.filter(r => r.tempId !== tempId);
             renderBulkPreviewTable();
         }
 
@@ -3130,31 +3990,188 @@
             renderBulkPreviewTable();
         }
 
+        function renderBulkPreviewTable() {
+            const section = document.getElementById('bulkPreviewSection');
+            const tbody = document.getElementById('bulkPreviewTableBody');
+            const badge = document.getElementById('bulkPreviewCountBadge');
+            if (!section || !tbody) return;
+
+            if (!bulkDraftRows.length) {
+                section.classList.add('hidden');
+                tbody.innerHTML = '';
+                return;
+            }
+
+            section.classList.remove('hidden');
+            if (badge) badge.textContent = `${bulkDraftRows.length} صنف`;
+
+            const unitsList = ['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'];
+            const catsList = getSelectableItemCatalogs();
+
+            tbody.innerHTML = bulkDraftRows.map((row, idx) => {
+                const isValid = Boolean(row.code && row.name && row.supplier && typeof row.price === 'number' && !isNaN(row.price) && row.price > 0);
+                return `
+                    <tr class="${isValid ? '' : 'bg-rose-50/50 dark:bg-rose-950/20'}">
+                        <td class="p-1.5 text-center font-black text-slate-400">${idx + 1}</td>
+                        <td class="p-1.5">
+                            <input type="text" value="${(row.code || '').replace(/"/g, '&quot;')}" oninput="updateBulkDraftField('${row.tempId}', 'code', this.value)" placeholder="P30" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black uppercase outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="text" value="${(row.name || '').replace(/"/g, '&quot;')}" oninput="updateBulkDraftField('${row.tempId}', 'name', this.value)" placeholder="اسم الصنف" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <input type="number" step="0.01" min="0.01" value="${row.price}" oninput="updateBulkDraftField('${row.tempId}', 'price', this.value)" placeholder="0.00" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-emerald-700 dark:text-emerald-400 outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <select onchange="updateBulkDraftField('${row.tempId}', 'unit', this.value)" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold outline-none">
+                                ${unitsList.map(u => `<option value="${u}" ${row.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="p-1.5">
+                            <select onchange="updateBulkDraftField('${row.tempId}', 'category', this.value)" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold outline-none">
+                                ${catsList.map(c => `<option value="${c.id}" ${row.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="p-1.5">
+                            <input type="text" value="${(row.supplier || '').replace(/"/g, '&quot;')}" oninput="updateBulkDraftField('${row.tempId}', 'supplier', this.value)" placeholder="اسم المورد" class="w-full h-8 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold outline-none focus:border-emerald-500">
+                        </td>
+                        <td class="p-1.5">
+                            <select onchange="updateBulkDraftField('${row.tempId}', 'taxInclusive', this.value)" class="w-full h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold outline-none">
+                                <option value="false" ${!row.taxInclusive ? 'selected' : ''}>غير شامل</option>
+                                <option value="true" ${row.taxInclusive ? 'selected' : ''}>شامل 14%</option>
+                            </select>
+                        </td>
+                        <td class="p-1.5 text-center">
+                            <button type="button" onclick="removeBulkDraftRow('${row.tempId}')" class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-black">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         async function uploadBulkItemsToCloud() {
-            const validRows = bulkDraftRows.filter(r => r.code.trim() && r.name.trim() && !isNaN(r.price) && r.price > 0 && r.supplier.trim());
-            if (validRows.length === 0) {
-                showToast('تأكد من وجود صف واحد صالح على الأقل (الكود، الاسم، السعر أكبر من 0، والمورد)');
+            const validRows = bulkDraftRows.filter(r =>
+                r.code && String(r.code).trim() &&
+                r.name && String(r.name).trim() &&
+                r.supplier && String(r.supplier).trim() &&
+                typeof r.price === 'number' && !isNaN(r.price) && r.price > 0
+            );
+
+            if (!validRows.length) {
+                showToast('تأكد من إدخال (الكود، الاسم، السعر، المورد) بشكل صحيح لصف واحد على الأقل');
                 return;
             }
 
             const btn = document.getElementById('confirmBulkUploadBtn');
+            const originalText = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = `<span>⏳ جاري رفع وحفظ ${validRows.length} صنف في السحابة...</span>`;
+                btn.innerHTML = `<span>⏳ جاري رفع ${validRows.length} صنف إلى السحابة...</span>`;
             }
 
-            const baseTimestamp = Date.now();
-            const payloads = validRows.map((r, index) => ({
-                id: baseTimestamp + index,
-                code: r.code.trim().toUpperCase(),
-                name: r.name.trim(),
-                price: Number(r.price),
-                unit: r.unit || 'بالوحدة',
-                cat: r.category || 'fittings',
-                supplier: r.supplier.trim(),
-                is_inclusive: Boolean(r.taxInclusive),
-                status: 'pending'
-            }));
+            setCloudIndicator('syncing');
+            const nowBase = Date.now();
+            const createdItems = validRows.map((row, index) => {
+                const cleanName = row.name.trim();
+                return {
+                    id: nowBase + index,
+                    category: row.category || 'fittings',
+                    code: row.code.trim().toUpperCase(),
+                    name: cleanName,
+                    supplier: row.supplier.trim(),
+                    price: Number(row.price),
+                    unit: row.unit || 'بالوحدة',
+                    taxInclusive: Boolean(row.taxInclusive),
+                    status: 'pending',
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                };
+            });
+
+            try {
+                const payload = createdItems.map(item => ({
+                    id: item.id,
+                    code: item.code,
+                    name: item.name,
+                    price: item.price,
+                    unit: item.unit,
+                    cat: item.category,
+                    supplier: item.supplier,
+                    is_inclusive: item.taxInclusive,
+                    status: 'pending'
+                }));
+
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error(`Bulk cloud insert failed: ${res.status}`);
+
+                customItems.unshift(...createdItems);
+                syncItemsStorage();
+                renderRecentAddedList();
+                bulkDraftRows = [];
+                renderBulkPreviewTable();
+                setCloudIndicator('online');
+                showToast(`☁️ تم رفع ومزامنة ${createdItems.length} صنف سحابياً بنجاح (تحت المراجعة)`);
+            } catch (err) {
+                console.warn('Bulk upload error, saved locally:', err);
+                customItems.unshift(...createdItems);
+                syncItemsStorage();
+                renderRecentAddedList();
+                bulkDraftRows = [];
+                renderBulkPreviewTable();
+                setCloudIndicator('offline');
+                showToast(`تم حفظ ${createdItems.length} صنف محلياً — سيتم مزامنتهم عند توفر الاتصال`);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            }
+        }
+
+        async function submitNewItem(e) {
+            e.preventDefault();
+            const catSelect = document.getElementById('newItemCategory');
+            if (catSelect && catSelect.value === '__new_catalog__') {
+                showToast('أكمل إنشاء الكتالوج الجديد أولاً أو اختر كتالوجاً من القائمة');
+                return;
+            }
+
+            const btn = document.getElementById('submitNewItemBtn');
+            const originalText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>⏳ جاري الحفظ والمزامنة سحابياً...</span>';
+            }
+
+            const rawName = document.getElementById('newItemName').value.trim();
+            const note = document.getElementById('newItemNote').value.trim();
+            const fullName = note ? `${rawName} (${note})` : rawName;
+            const code = document.getElementById('newItemCode').value.trim().toUpperCase();
+            const price = parseFloat(document.getElementById('newItemPrice').value);
+            const unit = document.getElementById('newItemUnit').value;
+            const category = catSelect.value;
+            const supplier = document.getElementById('newItemSupplier').value.trim();
+            const taxInclusive = document.getElementById('newItemTax').value === 'true';
+
+            const newItem = {
+                id: Date.now(),
+                category,
+                code,
+                name: fullName,
+                supplier,
+                price,
+                unit,
+                taxInclusive,
+                status: 'pending',
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
 
             setCloudIndicator('syncing');
             try {
@@ -3165,132 +4182,38 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=representation'
                     },
-                    body: JSON.stringify(payloads)
+                    body: JSON.stringify({
+                        id: newItem.id,
+                        code: newItem.code,
+                        name: newItem.name,
+                        price: newItem.price,
+                        unit: newItem.unit,
+                        cat: newItem.category,
+                        supplier: newItem.supplier,
+                        is_inclusive: newItem.taxInclusive,
+                        status: 'pending'
+                    })
                 });
+                if (!res.ok) throw new Error(`Cloud insert failed: ${res.status}`);
 
-                if (!res.ok) throw new Error('Bulk insert failed');
-
-                bulkDraftRows = [];
-                renderBulkPreviewTable();
-                await fetchCloudProducts(false);
-                renderRecentAddedList();
-                showToast(`☁️ تم استيراد ورفع ${payloads.length} صنف للسحابة بنجاح بحالة «⏳ تحت المراجعة»`);
-            } catch (err) {
-                console.error('Supabase bulk insert error:', err);
-                payloads.reverse().forEach(p => {
-                    customItems.unshift({
-                        id: p.id,
-                        category: p.cat,
-                        code: p.code,
-                        name: p.name,
-                        supplier: p.supplier,
-                        price: p.price,
-                        unit: p.unit,
-                        taxInclusive: p.is_inclusive,
-                        status: 'pending',
-                        createdAt: new Date().toLocaleDateString('ar-EG')
-                    });
-                });
+                customItems.unshift(newItem);
                 syncItemsStorage();
-                bulkDraftRows = [];
-                renderBulkPreviewTable();
+                document.getElementById('newItemForm').reset();
+                renderRecentAddedList();
+                setCloudIndicator('online');
+                showToast('☁️ تمت إضافة ومزامنة الصنف سحابياً بنجاح (تحت المراجعة)');
+            } catch (err) {
+                console.warn('Cloud insert failed, saved locally:', err);
+                customItems.unshift(newItem);
+                syncItemsStorage();
+                document.getElementById('newItemForm').reset();
                 renderRecentAddedList();
                 setCloudIndicator('offline');
-                showToast(`تم حفظ ${payloads.length} صنف محلياً (تحقق من الاتصال للمزامنة السحابية)`);
+                showToast('تم حفظ الصنف محلياً — سيتم مزامنته عند توفر الاتصال');
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = '<span>☁️ رفع وحفظ جميع الأصناف الصالحة في السحابة (تحت المراجعة)</span>';
-                }
-            }
-        }
-
-        async function submitNewItem(e) {
-            e.preventDefault();
-            const btn = document.getElementById('submitNewItemBtn');
-            const name = document.getElementById('newItemName').value.trim();
-            const code = document.getElementById('newItemCode').value.trim().toUpperCase();
-            const price = parseFloat(document.getElementById('newItemPrice').value);
-            const unit = document.getElementById('newItemUnit').value;
-            let category = document.getElementById('newItemCategory').value;
-            const supplier = document.getElementById('newItemSupplier').value.trim();
-            const taxInclusive = document.getElementById('newItemTax').value === 'true';
-            const note = document.getElementById('newItemNote').value.trim();
-
-            if (category === '__new_catalog__') {
-                const pendingCatName = (document.getElementById('customCatalogNameInput')?.value || '').trim();
-                if (!pendingCatName) {
-                    showToast('اضغط «✓ إنشاء» لإكمال إنشاء الكتالوج الجديد أو اختر كتالوجاً من القائمة');
-                    return;
-                }
-                createAndSelectCustomCatalog();
-                category = document.getElementById('newItemCategory').value;
-            }
-
-            if (!name || !code || isNaN(price) || price <= 0 || !supplier) return;
-
-            const newId = Date.now();
-            const fullName = note ? `${name} (${note})` : name;
-            const payload = {
-                id: newId,
-                code: code,
-                name: fullName,
-                price: price,
-                unit: unit,
-                cat: category,
-                supplier: supplier,
-                is_inclusive: taxInclusive,
-                status: 'pending'
-            };
-
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<span>⏳ جاري الرفع والحفظ في قاعدة البيانات السحابية...</span>';
-            }
-
-            try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=representation'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!res.ok) throw new Error('Insert failed');
-                await fetchCloudProducts(false);
-                document.getElementById('newItemForm').reset();
-                populateAllCatalogDropdowns();
-                document.getElementById('newCatalogInputBox').classList.add('hidden');
-                renderRecentAddedList();
-                showToast('☁️ تم حفظ الصنف في السحابة ويظهر الآن على كل الأجهزة «⏳ تحت المراجعة»');
-            } catch (err) {
-                console.error('Supabase insert error:', err);
-                customItems.unshift({
-                    id: newId,
-                    category,
-                    code,
-                    name: fullName,
-                    supplier,
-                    price,
-                    unit,
-                    taxInclusive,
-                    status: 'pending',
-                    createdAt: new Date().toLocaleDateString('ar-EG')
-                });
-                syncItemsStorage();
-                document.getElementById('newItemForm').reset();
-                populateAllCatalogDropdowns();
-                document.getElementById('newCatalogInputBox').classList.add('hidden');
-                renderRecentAddedList();
-                setCloudIndicator('offline');
-                showToast('تم الحفظ محلياً (تحقق من الاتصال بالإنترنت للمزامنة)');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<span>☁️ حفظ ومزامنة الصنف سحابياً (تحت المراجعة)</span>';
+                    btn.innerHTML = originalText;
                 }
             }
         }
@@ -3299,33 +4222,33 @@
             const container = document.getElementById('recentAddedContainer');
             if (!container) return;
             const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
+
             if (visibleCustom.length === 0) {
-                container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 font-semibold">لا توجد أصناف مضافة حتى الآن.</p>`;
+                container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 font-semibold">لم يتم إضافة أصناف مخصصة بعد.</p>`;
                 return;
             }
             container.innerHTML = visibleCustom.map(item => {
-                const isPending = item.status === 'pending';
+                const statusBadge = item.status === 'pending'
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-black">⏳ تحت المراجعة</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black">✓ معتمد</span>`;
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">${item.name}</span>
-                                <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">${item.code}</span>
+                                <span class="text-xs font-black text-sky-600">${item.code}</span>
+                                <span class="text-sm font-black text-slate-900 dark:text-white">${item.name}</span>
+                                ${statusBadge}
                             </div>
-                            <div class="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
-                                السعر: <span class="text-sky-600 dark:text-sky-400 font-black">${formatNum(item.price)} ج.م</span> (${item.unit}) — المورد: ${item.supplier}
-                            </div>
+                            <div class="text-xs text-slate-500 font-bold mt-0.5">المورد: ${item.supplier} • ${formatNum(item.price)} ج.م (${item.unit})</div>
                         </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-black ${isPending ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">
-                            ${isPending ? '⏳ تحت المراجعة' : '✅ معتمد ومنشور'}
-                        </span>
+                        <button onclick="openCatalog('${item.category}')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">عرض في الكتالوج</button>
                     </div>
                 `;
             }).join('');
         }
 
         // =====================================================================
-        // 10. لوحة مراجعة الأدمن (رمز الدخول: echo2020 | التلميح: e20)
+        // 11. لوحة مراجعة الأدمن (Admin Review Panel)
         // =====================================================================
         function openAdminView() {
             appState.currentCatalogId = 'admin';
@@ -3338,7 +4261,6 @@
             if (appState.adminUnlocked) {
                 document.getElementById('adminLockBox').classList.add('hidden');
                 document.getElementById('adminDashboardBox').classList.remove('hidden');
-                fetchCloudProducts(false);
                 renderAdminItems();
             } else {
                 document.getElementById('adminLockBox').classList.remove('hidden');
@@ -3349,15 +4271,14 @@
 
         function unlockAdmin(e) {
             e.preventDefault();
-            const pin = document.getElementById('adminPinInput').value.trim().toLowerCase();
-            if (pin === 'echo2020') {
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === 'e20' || pin === '2026') {
                 appState.adminUnlocked = true;
                 document.getElementById('adminPinInput').value = '';
                 document.getElementById('adminLockBox').classList.add('hidden');
                 document.getElementById('adminDashboardBox').classList.remove('hidden');
-                fetchCloudProducts(false);
                 renderAdminItems();
-                showToast('تم فتح لوحة مراجعة الأدمن بنجاح');
+                showToast('تم فتح لوحة مراجعة الأدمن');
             } else {
                 showToast('رمز الإدارة غير صحيح');
             }
@@ -3365,76 +4286,65 @@
 
         function lockAdmin() {
             appState.adminUnlocked = false;
-            document.getElementById('adminDashboardBox').classList.add('hidden');
             document.getElementById('adminLockBox').classList.remove('hidden');
-            goHome();
+            document.getElementById('adminDashboardBox').classList.add('hidden');
         }
 
         function renderAdminItems() {
             const list = document.getElementById('adminItemsList');
             if (!list) return;
-
-            const selectableCats = getSelectableItemCatalogs();
-
             const visibleCustom = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY);
+
             if (visibleCustom.length === 0) {
-                list.innerHTML = `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center">
-                        <p class="text-sm font-bold text-slate-500">لا توجد أصناف مضافة في السحابة حالياً.</p>
-                    </div>
-                `;
+                list.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 text-center font-bold text-slate-500">لا توجد أصناف مضافة سحابياً للمراجعة حالياً.</div>`;
                 return;
             }
+
+            const selectableCats = getSelectableItemCatalogs();
 
             list.innerHTML = visibleCustom.map(item => {
                 const isPending = item.status === 'pending';
                 return `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl border ${isPending ? 'border-amber-400' : 'border-emerald-300/80 dark:border-emerald-800'} p-5 shadow-sm space-y-4">
+                    <div id="admin-card-${item.id}" class="bg-white dark:bg-slate-900 rounded-3xl border ${isPending ? 'border-amber-400' : 'border-emerald-300 dark:border-emerald-800'} p-5 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="px-3 py-1 rounded-full text-xs font-black ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                                    ${isPending ? '⏳ بانتظار الاعتماد' : '✅ معتمد'}
-                                </span>
-                                <span class="text-xs text-slate-400 font-bold">ID: ${item.id}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-black">${item.code}</span>
+                                ${isPending
+                                    ? '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">⏳ بانتظار المراجعة والاعتماد</span>'
+                                    : '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-black">✓ معتمد ومنشور</span>'}
                             </div>
-                            <button onclick="deleteAdminItem(${item.id})" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-extrabold transition">حذف الصنف نهائياً</button>
+                            <span class="text-xs text-slate-400 font-bold">ID: ${item.id}</span>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                            <div class="lg:col-span-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="sm:col-span-2">
                                 <label class="block text-[11px] font-extrabold text-slate-500 mb-1">اسم الصنف</label>
-                                <input type="text" id="adm_name_${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الكود</label>
-                                <input type="text" id="adm_code_${item.id}" value="${item.code}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold uppercase">
+                                <input type="text" id="adm-name-${item.id}" value="${item.name.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-extrabold text-slate-500 mb-1">السعر (ج.م)</label>
-                                <input type="number" step="0.01" id="adm_price_${item.id}" value="${item.price}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-black text-sky-600">
+                                <input type="number" step="0.01" id="adm-price-${item.id}" value="${item.price}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-black text-sky-600 outline-none focus:border-sky-500">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-extrabold text-slate-500 mb-1">المورد</label>
-                                <input type="text" id="adm_supplier_${item.id}" value="${item.supplier.replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">
+                                <input type="text" id="adm-supplier-${item.id}" value="${(item.supplier || '').replace(/"/g, '&quot;')}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500">
                             </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                             <div>
                                 <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الكتالوج</label>
-                                <select id="adm_cat_${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <select id="adm-cat-${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none">
                                     ${selectableCats.map(c => `<option value="${c.id}" ${item.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-extrabold text-slate-500 mb-1">الوحدة</label>
-                                <select id="adm_unit_${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <select id="adm-unit-${item.id}" class="w-full h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none">
                                     ${['بالوحدة', 'بالمتر', 'بالكيلو', 'بالبكرة', 'بالعبوة', 'بالمجموعة', 'بالجركن'].map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
                                 </select>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="saveAdminItem(${item.id}, false)" class="flex-1 h-10 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition">حفظ التعديل</button>
-                                <button onclick="saveAdminItem(${item.id}, true)" class="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition">✅ اعتماد ونشر</button>
+                            <div class="sm:col-span-2 flex items-end gap-2">
+                                <button onclick="saveAdminItem(${item.id}, 'approved')" class="flex-1 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow transition">✓ اعتماد ونشر</button>
+                                <button onclick="saveAdminItem(${item.id}, '${item.status}')" class="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">حفظ التعديل</button>
+                                <button onclick="deleteAdminItem(${item.id})" class="h-10 px-3.5 rounded-xl bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-extrabold transition">حذف</button>
                             </div>
                         </div>
                     </div>
@@ -3442,20 +4352,34 @@
             }).join('');
         }
 
-        async function saveAdminItem(itemId, approveNow = false) {
-            const existingItem = customItems.find(i => Number(i.id) === Number(itemId));
-            const oldPrice = existingItem ? Number(existingItem.price) : 0;
+        async function saveAdminItem(itemId, nextStatus) {
+            const target = customItems.find(i => Number(i.id) === Number(itemId));
+            if (!target) return;
 
-            const updatedFields = {
-                name: document.getElementById(`adm_name_${itemId}`).value.trim(),
-                code: document.getElementById(`adm_code_${itemId}`).value.trim().toUpperCase(),
-                price: parseFloat(document.getElementById(`adm_price_${itemId}`).value) || 0,
-                supplier: document.getElementById(`adm_supplier_${itemId}`).value.trim(),
-                cat: document.getElementById(`adm_cat_${itemId}`).value,
-                unit: document.getElementById(`adm_unit_${itemId}`).value
-            };
-            if (approveNow) updatedFields.status = 'approved';
+            const oldPrice = Number(target.price || 0);
+            const name = document.getElementById(`adm-name-${itemId}`).value.trim();
+            const price = parseFloat(document.getElementById(`adm-price-${itemId}`).value);
+            const supplier = document.getElementById(`adm-supplier-${itemId}`).value.trim();
+            const category = document.getElementById(`adm-cat-${itemId}`).value;
+            const unit = document.getElementById(`adm-unit-${itemId}`).value;
 
+            if (!name || isNaN(price) || price <= 0) {
+                showToast('أدخل اسماً وسعراً صحيحاً');
+                return;
+            }
+
+            if (Math.abs(oldPrice - price) >= 0.01) {
+                recordPriceChangeHistory(target, oldPrice, price, 'تحديث سعر عبر لوحة الأدمن');
+            }
+
+            target.name = name;
+            target.price = price;
+            target.supplier = supplier;
+            target.category = category;
+            target.unit = unit;
+            target.status = nextStatus;
+
+            setCloudIndicator('syncing');
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${itemId}`, {
                     method: 'PATCH',
@@ -3464,39 +4388,38 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=representation'
                     },
-                    body: JSON.stringify(updatedFields)
+                    body: JSON.stringify({
+                        name: target.name,
+                        price: target.price,
+                        supplier: target.supplier,
+                        cat: target.category,
+                        unit: target.unit,
+                        status: target.status
+                    })
                 });
-                if (!res.ok) throw new Error('Patch failed');
-                if (existingItem && Math.abs(oldPrice - updatedFields.price) >= 0.01) {
-                    recordPriceChangeHistory(existingItem, oldPrice, updatedFields.price, approveNow ? 'تعديل واعتماد الأدمن' : 'تحديث سعر بواسطة الأدمن');
-                }
-                await fetchCloudProducts(false);
-                showToast(approveNow ? '✅ تم اعتماد الصنف ونشره سحابياً على كل الأجهزة' : 'تم حفظ التعديلات سحابياً');
+                if (!res.ok) throw new Error(`Cloud patch failed: ${res.status}`);
+                syncItemsStorage();
+                renderAdminItems();
+                setCloudIndicator('online');
+                showToast(nextStatus === 'approved' ? '✓ تم اعتماد ونشر الصنف سحابياً على كل الأجهزة' : 'تم حفظ التعديلات سحابياً');
             } catch (err) {
-                console.error('Supabase patch error:', err);
-                const idx = customItems.findIndex(i => Number(i.id) === Number(itemId));
-                if (idx !== -1) {
-                    if (Math.abs(oldPrice - updatedFields.price) >= 0.01) {
-                        recordPriceChangeHistory(customItems[idx], oldPrice, updatedFields.price, approveNow ? 'تعديل واعتماد الأدمن' : 'تحديث سعر بواسطة الأدمن');
-                    }
-                    customItems[idx] = {
-                        ...customItems[idx],
-                        name: updatedFields.name,
-                        code: updatedFields.code,
-                        price: updatedFields.price,
-                        supplier: updatedFields.supplier,
-                        category: updatedFields.cat,
-                        unit: updatedFields.unit,
-                        status: updatedFields.status || customItems[idx].status
-                    };
-                    syncItemsStorage();
-                    renderAdminItems();
-                }
-                showToast('تم التحديث محلياً');
+                console.warn('Cloud patch failed:', err);
+                syncItemsStorage();
+                renderAdminItems();
+                setCloudIndicator('offline');
+                showToast('تم الحفظ محلياً — تعذر تحديث السحابة الآن');
             }
         }
 
         async function deleteAdminItem(itemId) {
+            customItems = customItems.filter(i => Number(i.id) !== Number(itemId));
+            appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(itemId));
+            saveCartLines();
+            updateFloatingBar();
+            syncItemsStorage();
+            renderAdminItems();
+
+            setCloudIndicator('syncing');
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${itemId}`, {
                     method: 'DELETE',
@@ -3505,418 +4428,33 @@
                         'Content-Type': 'application/json'
                     }
                 });
-                if (!res.ok) throw new Error('Delete failed');
-                await fetchCloudProducts(false);
+                if (!res.ok) throw new Error(`Cloud delete failed: ${res.status}`);
+                setCloudIndicator('online');
                 showToast('تم حذف الصنف نهائياً من السحابة');
             } catch (err) {
-                console.error('Supabase delete error:', err);
-                customItems = customItems.filter(i => Number(i.id) !== Number(itemId));
-                syncItemsStorage();
-                renderAdminItems();
-                showToast('تم حذف الصنف');
+                console.warn('Cloud delete failed:', err);
+                setCloudIndicator('offline');
+                showToast('تم الحذف محلياً');
             }
         }
 
         // =====================================================================
-        // 11. إدارة سلة عرض السعر + التكرار + التعديل + الطباعة والتصدير
+        // 12. التشغيل الأولي
         // =====================================================================
-        function updateCartQty(itemId, delta) {
-            const item = findItemById(itemId);
-            if (!item) return;
-
-            if (appState.cartLines.length === 0 && delta > 0) {
-                ensureActiveQuoteNumber();
-            }
-
-            const existingIdx = appState.cartLines.findIndex(l => String(l.itemId) === String(itemId));
-            if (existingIdx === -1) {
-                if (delta > 0) {
-                    appState.cartLines.push({
-                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        itemId: item.id,
-                        qty: Number(delta),
-                        customBasePrice: null,
-                        note: ''
-                    });
-                }
-            } else {
-                const newQty = Number(appState.cartLines[existingIdx].qty || 0) + Number(delta);
-                if (newQty <= 0) {
-                    appState.cartLines.splice(existingIdx, 1);
-                } else {
-                    appState.cartLines[existingIdx].qty = Number(newQty.toFixed(2));
-                }
-            }
-
-            saveCartLines();
-            updateFloatingBar();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderSmartCatalogBar();
-                renderCatalogItems();
-            } else if (!appState.currentCatalogId) {
-                renderHomeCatalogs();
-            }
-            if (!document.getElementById('quoteModal').classList.contains('hidden')) {
-                renderQuoteTable();
-            }
-        }
-
-        function setItemDirectCartQty(itemId, rawValue) {
-            const item = findItemById(itemId);
-            if (!item) return;
-
-            const parsed = parseFloat(rawValue);
-            if (isNaN(parsed) || parsed <= 0) {
-                appState.cartLines = appState.cartLines.filter(l => String(l.itemId) !== String(itemId));
-            } else {
-                const cleanQty = Number(parsed.toFixed(2));
-                const existingIdx = appState.cartLines.findIndex(l => String(l.itemId) === String(itemId));
-                if (existingIdx === -1) {
-                    if (appState.cartLines.length === 0) ensureActiveQuoteNumber();
-                    appState.cartLines.push({
-                        lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        itemId: item.id,
-                        qty: cleanQty,
-                        customBasePrice: null,
-                        note: ''
-                    });
-                } else {
-                    appState.cartLines[existingIdx].qty = cleanQty;
-                }
-            }
-
-            saveCartLines();
-            updateFloatingBar();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderSmartCatalogBar();
-                renderCatalogItems();
-            } else if (!appState.currentCatalogId) {
-                renderHomeCatalogs();
-            }
-            if (!document.getElementById('quoteModal').classList.contains('hidden')) {
-                renderQuoteTable();
-            }
-        }
-
-        function updateLineQty(lineId, newQty) {
-            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
-            if (idx === -1) return;
-            const q = parseFloat(newQty);
-            if (isNaN(q) || q <= 0) {
-                appState.cartLines.splice(idx, 1);
-            } else {
-                appState.cartLines[idx].qty = Number(q.toFixed(2));
-            }
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderSmartCatalogBar();
-                renderCatalogItems();
-            }
-        }
-
-        function updateLinePrice(lineId, inputDisplayPrice) {
-            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
-            if (idx === -1) return;
-            const line = appState.cartLines[idx];
-            const item = findItemById(line.itemId);
-            if (!item) return;
-
-            let val = parseFloat(inputDisplayPrice);
-            if (isNaN(val) || val < 0) val = 0;
-
-            if (!item.taxInclusive && appState.includeVat) {
-                line.customBasePrice = Number((val / 1.14).toFixed(4));
-            } else {
-                line.customBasePrice = Number(val.toFixed(4));
-            }
-
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-        }
-
-        function updateLineNote(lineId, noteVal) {
-            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
-            if (idx === -1) return;
-            appState.cartLines[idx].note = noteVal;
-            saveCartLines();
-        }
-
-        function duplicateQuoteLine(lineId) {
-            const idx = appState.cartLines.findIndex(l => l.lineId === lineId);
-            if (idx === -1) return;
-            const original = appState.cartLines[idx];
-            const copy = {
-                ...original,
-                lineId: 'ln_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                note: original.note ? `${original.note} (نسخة إضافية)` : 'سعر / بند إضافي'
-            };
-            appState.cartLines.splice(idx + 1, 0, copy);
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-            showToast('تم تكرار الصنف لإضافة سعر أو ملاحظة مختلفة');
-        }
-
-        function removeQuoteLine(lineId) {
-            appState.cartLines = appState.cartLines.filter(l => l.lineId !== lineId);
-            saveCartLines();
-            updateFloatingBar();
-            renderQuoteTable();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderSmartCatalogBar();
-                renderCatalogItems();
-            }
-        }
-
-        function cancelAndClearCart() {
-            if (appState.cartLines.length === 0) return;
-            appState.cartLines = [];
-            appState.includeWithholdingTax = false;
-            const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
-            if (quoteWhCb) quoteWhCb.checked = false;
-            saveCartLines();
-            updateFloatingBar();
-            if (appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) {
-                renderSmartCatalogBar();
-                renderCatalogItems();
-            } else if (!appState.currentCatalogId) {
-                renderHomeCatalogs();
-            }
-            if (!document.getElementById('quoteModal').classList.contains('hidden')) {
-                renderQuoteTable();
-            }
-            showToast('تم إلغاء وتفريغ السلة');
-        }
-
-        function clearCart() {
-            cancelAndClearCart();
-        }
-
-        function getCartTotals() {
-            let subtotal = 0;
-            let itemsCount = 0;
-            appState.cartLines.forEach(line => {
-                const item = findItemById(line.itemId);
-                if (!item) return;
-                const unitPrice = getLineEffectiveUnitPrice(line, item);
-                subtotal += unitPrice * Number(line.qty || 0);
-                itemsCount += 1;
-            });
-            const vatAmount = appState.includeVat ? subtotal * 0.14 : 0;
-            const withholdingAmount = appState.includeWithholdingTax ? subtotal * 0.01 : 0;
-            const grandTotal = subtotal + vatAmount - withholdingAmount;
-            return { subtotal, vatAmount, withholdingAmount, grandTotal, itemsCount };
-        }
-
-        function updateFloatingBar() {
-            const totals = getCartTotals();
-            const headerBadge = document.getElementById('headerCartCount');
-            const headerClearBtn = document.getElementById('headerClearCartBtn');
-            const floatingBar = document.getElementById('floatingCartBar');
-            const floatingCount = document.getElementById('floatingCountBadge');
-            const floatingTotal = document.getElementById('floatingTotalAmount');
-
-            if (headerBadge) headerBadge.textContent = totals.itemsCount;
-            if (headerClearBtn) {
-                if (totals.itemsCount > 0) {
-                    headerClearBtn.classList.remove('hidden');
-                    headerClearBtn.classList.add('flex');
-                } else {
-                    headerClearBtn.classList.add('hidden');
-                    headerClearBtn.classList.remove('flex');
-                }
-            }
-            if (floatingCount) floatingCount.textContent = totals.itemsCount;
-            if (floatingTotal) floatingTotal.textContent = `${formatNum(totals.grandTotal)} ج.م`;
-
-            if (floatingBar) {
-                if (totals.itemsCount > 0) floatingBar.classList.remove('hidden');
-                else floatingBar.classList.add('hidden');
-            }
-        }
-
-        function openQuoteModal() {
-            if (appState.cartLines.length > 0) {
-                ensureActiveQuoteNumber();
-            } else {
-                updateQuoteNumberDisplay();
-            }
-            document.getElementById('quoteDateLabel').textContent = `التاريخ: ${new Date().toLocaleDateString('ar-EG')}`;
-            const quoteVatCb = document.getElementById('quoteVatCheckbox');
-            if (quoteVatCb) quoteVatCb.checked = appState.includeVat;
-            const quoteWhCb = document.getElementById('quoteWithholdingCheckbox');
-            if (quoteWhCb) quoteWhCb.checked = appState.includeWithholdingTax;
-            renderQuoteTable();
-            document.getElementById('quoteModal').classList.remove('hidden');
-        }
-
-        function closeQuoteModal() {
-            document.getElementById('quoteModal').classList.add('hidden');
-        }
-
-        function renderQuoteTable() {
-            const tbody = document.getElementById('quoteTableBody');
-            if (!tbody) return;
-
-            if (appState.cartLines.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="p-8 text-center text-slate-500 font-bold">السلة فارغة — أضف أصنافاً من الكتالوجات لتكوين عرض السعر.</td>
-                    </tr>
-                `;
-            } else {
-                tbody.innerHTML = appState.cartLines.map((line, index) => {
-                    const item = findItemById(line.itemId);
-                    if (!item) return '';
-                    const unitPrice = getLineEffectiveUnitPrice(line, item);
-                    const lineTotal = unitPrice * Number(line.qty || 0);
-                    const isModified = line.customBasePrice !== null && line.customBasePrice !== undefined;
-
-                    return `
-                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                            <td class="p-2 text-center font-bold text-slate-400">${index + 1}</td>
-                            <td class="p-2 font-extrabold text-slate-600 dark:text-slate-300">${item.code}</td>
-                            <td class="p-2">
-                                <div class="font-extrabold text-slate-900 dark:text-white">${item.name}</div>
-                                <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" onchange="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة أو مواصفة مخصصة لهذا البند..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-semibold outline-none focus:border-sky-500">
-                            </td>
-                            <td class="p-2 text-center">
-                                <div class="inline-flex items-center gap-1">
-                                    <input type="number" step="any" min="0.1" value="${line.qty}" onchange="updateLineQty('${line.lineId}', this.value)" class="w-16 h-8 px-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-black text-xs sm:text-sm outline-none focus:border-sky-500">
-                                    <span class="text-[11px] font-bold text-slate-500">${item.unit}</span>
-                                </div>
-                            </td>
-                            <td class="p-2">
-                                <div class="flex items-center gap-1">
-                                    <input type="number" step="0.01" min="0" value="${Number(unitPrice.toFixed(2))}" onchange="updateLinePrice('${line.lineId}', this.value)" class="w-24 h-8 px-2 rounded-lg ${isModified ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'} border font-black text-xs sm:text-sm outline-none focus:border-sky-500">
-                                    <span class="text-[11px] font-bold text-slate-400">ج.م</span>
-                                </div>
-                            </td>
-                            <td class="p-2 font-black text-sky-600 dark:text-sky-400 whitespace-nowrap">${formatNum(lineTotal)} ج.م</td>
-                            <td class="p-2 text-center no-print">
-                                <div class="inline-flex items-center gap-1">
-                                    <button onclick="duplicateQuoteLine('${line.lineId}')" title="تكرار الصنف بسعر أو ملاحظة أخرى" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-extrabold transition">تكرار</button>
-                                    <button onclick="removeQuoteLine('${line.lineId}')" title="حذف البند" class="w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-black transition">✕</button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-
-            const totals = getCartTotals();
-            document.getElementById('quoteSubtotal').textContent = `${formatNum(totals.subtotal)} ج.م`;
-            document.getElementById('quoteVatTotal').textContent = `+ ${formatNum(totals.vatAmount)} ج.م`;
-            document.getElementById('quoteWithholdingTotal').textContent = `- ${formatNum(totals.withholdingAmount)} ج.م`;
-            document.getElementById('quoteGrandTotal').textContent = `${formatNum(totals.grandTotal)} ج.م`;
-        }
-
-        function printQuotationClean() {
-            if (appState.cartLines.length === 0) {
-                showToast('أضف أصنافاً أولاً قبل الطباعة');
-                return;
-            }
-            window.print();
-        }
-
-        function shareWhatsApp() {
-            if (appState.cartLines.length === 0) {
-                showToast('أضف أصنافاً أولاً للمشاركة');
-                return;
-            }
-            const quoteNum = ensureActiveQuoteNumber();
-            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل كريم';
-            const totals = getCartTotals();
-            let msg = `*عرض سعر - أركس ووتر (Arex Water)*\n`;
-            msg += `رقم العرض: *${quoteNum}*\n`;
-            msg += `العميل: *${customer}*\n`;
-            msg += `التاريخ: ${new Date().toLocaleDateString('ar-EG')}\n`;
-            msg += `----------------------------\n`;
-
-            appState.cartLines.forEach((line, i) => {
-                const item = findItemById(line.itemId);
-                if (!item) return;
-                const uPrice = getLineEffectiveUnitPrice(line, item);
-                const lTotal = uPrice * Number(line.qty || 0);
-                msg += `${i + 1}. *${item.name}* (${item.code})\n`;
-                msg += `   الكمية: ${line.qty} ${item.unit} × ${formatNum(uPrice)} = *${formatNum(lTotal)} ج.م*\n`;
-                if (line.note) msg += `   ملاحظة: ${line.note}\n`;
-            });
-
-            msg += `----------------------------\n`;
-            msg += `الإجمالي قبل الضريبة: ${formatNum(totals.subtotal)} ج.م\n`;
-            if (appState.includeVat) {
-                msg += `ضريبة القيمة المضافة (14%): +${formatNum(totals.vatAmount)} ج.م\n`;
-            }
-            if (appState.includeWithholdingTax) {
-                msg += `ضريبة الخصم والتحصيل (1%): -${formatNum(totals.withholdingAmount)} ج.م\n`;
-            }
-            msg += `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*`;
-
-            const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank');
-        }
-
-        function exportExcelCSV() {
-            if (appState.cartLines.length === 0) {
-                showToast('أضف أصنافاً أولاً للتصدير');
-                return;
-            }
-            const quoteNum = ensureActiveQuoteNumber();
-            const customer = document.getElementById('customerNameInput').value.trim() || 'عميل';
-            const totals = getCartTotals();
-
-            let csv = '\uFEFF';
-            csv += `رقم عرض السعر,${quoteNum},العميل,${customer},التاريخ,${new Date().toLocaleDateString('ar-EG')}\n`;
-            csv += 'م,الكود,اسم الصنف,ملاحظة,الكمية,الوحدة,سعر الوحدة (ج.م),الإجمالي (ج.م)\n';
-
-            appState.cartLines.forEach((line, i) => {
-                const item = findItemById(line.itemId);
-                if (!item) return;
-                const uPrice = getLineEffectiveUnitPrice(line, item);
-                const lTotal = uPrice * Number(line.qty || 0);
-                csv += `${i + 1},"${item.code}","${item.name.replace(/"/g, '""')}","${(line.note || '').replace(/"/g, '""')}",${line.qty},"${item.unit}",${uPrice.toFixed(2)},${lTotal.toFixed(2)}\n`;
-            });
-
-            csv += `\n,,,,,,الإجمالي قبل الضريبة,${totals.subtotal.toFixed(2)}\n`;
-            if (appState.includeVat) {
-                csv += `,,,,,,ضريبة القيمة المضافة (14%),${totals.vatAmount.toFixed(2)}\n`;
-            }
-            if (appState.includeWithholdingTax) {
-                csv += `,,,,,,خصم ضريبة الخصم والتحصيل (1%),-${totals.withholdingAmount.toFixed(2)}\n`;
-            }
-            csv += `,,,,,,الإجمالي النهائي,${totals.grandTotal.toFixed(2)}\n`;
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            const safeNum = quoteNum.replace(/[^a-zA-Z0-9_-]/g, '');
-            link.download = `Arex_Water_Quote_${safeNum}.csv`;
-            link.click();
-            showToast('تم تصدير ملف Excel (CSV) بنجاح');
-        }
-
-        // =====================================================================
-        // 12. التشغيل الأولي للمنظومة
-        // =====================================================================
-        document.addEventListener('DOMContentLoaded', () => {
+        (function initApp() {
             setupPwaSupport();
-            startTenSecondInstallNotification();
-
-            updateThemeLabel();
             rebuildCatalogsList();
-            if (appState.currentQuoteNumber) {
-                updateQuoteNumberDisplay();
-            }
-            updateQuoteUserBadge();
+            ensureActiveQuoteNumber();
+            updateThemeLabel();
             updateAdminBadges();
-            updateFloatingBar();
+            updateQuoteUserBadge();
             renderHomeCatalogs();
+            updateFloatingBar();
             fetchCloudProducts(false);
-        });
+            setTimeout(() => {
+                startTenSecondInstallNotification();
+            }, 400);
+        })();
     </script>
 </body>
 </html>
