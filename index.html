@@ -23,18 +23,15 @@
         }
     </script>
     <script>
-        // تفعيل الوضع الليلي أو النهاري فوراً قبل تحميل الصفحة لمنع أي وميض بصري
+        // جعل الوضع النهاري هو الوضع الرئيسي دائماً عند فتح الصفحة
         (function() {
-            const savedTheme = localStorage.getItem('arex_theme');
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            document.documentElement.classList.remove('dark');
         })();
     </script>
     <style>
+        html {
+            font-size: 17px;
+        }
         body {
             transition: background-color 0.25s ease, color 0.25s ease;
         }
@@ -107,72 +104,72 @@
 <body class="odoo-canvas-bg min-h-screen flex flex-col pb-24 text-slate-900 dark:text-slate-100">
 
     <!-- الشريط العلوي البسيط -->
-    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 no-print transition-colors">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-3">
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 no-print transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <!-- الشعار -->
-            <div onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer group">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div onclick="goHome()" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-teal-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition shrink-0">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm sm:text-lg font-black text-slate-900 dark:text-white leading-tight">أركس ووتر <span class="text-sky-600 dark:text-sky-400 font-bold text-xs">Arex Water</span></h1>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">منظومة الكتالوجات وعروض الأسعار</p>
+                    <h1 class="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">أركس ووتر <span class="text-sky-600 dark:text-sky-400 font-bold text-xs sm:text-sm">Arex Water</span></h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium hidden sm:block">منظومة الكتالوجات وعروض الأسعار</p>
                 </div>
             </div>
 
             <!-- أزرار الشريط العلوي -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-2 sm:gap-3">
                 <!-- زر تبديل الوضع الليلي / النهاري -->
-                <button id="themeToggleBtn" onclick="toggleDarkMode()" title="تبديل المظهر" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-xs font-bold transition">
-                    <svg id="moonIcon" class="w-4 h-4 text-slate-700 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" title="تبديل المظهر" class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-bold transition">
+                    <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-700 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                     </svg>
-                    <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                     </svg>
                     <span id="themeToggleLabel" class="hidden md:inline text-slate-800 dark:text-slate-100">الوضع الليلي</span>
                 </button>
 
                 <!-- زر الرئيسية (شبكة التطبيقات) -->
-                <button id="homeNavBtn" onclick="goHome()" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 text-xs font-bold transition">
-                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" fill="currentColor" viewBox="0 0 20 20">
+                <button id="homeNavBtn" onclick="goHome()" class="hidden items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-bold transition">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 dark:text-sky-400" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                     </svg>
                     <span>الرئيسية</span>
                 </button>
 
                 <!-- زر سلة عرض السعر -->
-                <button onclick="openQuoteModal()" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs font-extrabold shadow-xs transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <button onclick="openQuoteModal()" class="flex items-center gap-2.5 px-4 sm:px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     <span>عرض السعر</span>
-                    <span id="headerCartBadge" class="bg-amber-400 text-slate-950 text-[11px] font-black px-1.5 py-0.2 rounded-full">0</span>
+                    <span id="headerCartBadge" class="bg-amber-400 text-slate-950 text-xs font-black px-2 py-0.5 rounded-full">0</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- الشاشة الأولى: شبكة تطبيقات Odoo المدمجة (Odoo App Drawer Style)       -->
+    <!-- الشاشة الأولى: شبكة تطبيقات Odoo الكبيرة والواضحة                      -->
     <!-- ===================================================================== -->
-    <section id="homeView" class="flex-1 flex flex-col items-center justify-center max-w-3xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8 no-print">
+    <section id="homeView" class="flex-1 flex flex-col items-center justify-center max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 space-y-10 sm:space-y-12 no-print">
         
-        <!-- شريط بحث سريع يقفز مباشرة للأصناف -->
-        <div class="w-full max-w-md mx-auto">
+        <!-- شريط بحث سريع كبير يقفز مباشرة للأصناف -->
+        <div class="w-full max-w-2xl mx-auto">
             <div class="relative group">
-                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                    <svg class="w-4 h-4 text-slate-400 group-focus-within:text-sky-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="absolute inset-y-0 right-0 pr-5 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-slate-400 group-focus-within:text-sky-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
                 <input type="text" id="homeQuickSearch" oninput="handleHomeSearch(this.value)" placeholder="ابحث عن أي صنف أو كود مباشرة..." 
-                    class="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
+                    class="w-full pr-12 pl-5 py-3.5 sm:py-4 rounded-full bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm sm:text-base font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
             </div>
         </div>
 
-        <!-- شبكة مربعات الكتالوجات بنمط Odoo (76x76 بكسل على الموبايل، 80x80 على الشاشات الكبيرة) -->
-        <div id="catalogGrid" class="w-full grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-y-7 gap-x-4 sm:gap-y-8 sm:gap-x-6 justify-items-center">
+        <!-- شبكة مربعات الكتالوجات بحجم كبير وواضح -->
+        <div id="catalogGrid" class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-y-8 gap-x-5 sm:gap-y-10 sm:gap-x-8 justify-items-center">
             <!-- يتم توليد المربعات تلقائياً من JavaScript -->
         </div>
 
@@ -181,7 +178,7 @@
     <!-- ===================================================================== -->
     <!-- الشاشة الثانية: أصناف الكتالوج + التنقل الذكي السريع                   -->
     <!-- ===================================================================== -->
-    <section id="catalogView" class="hidden max-w-6xl w-full mx-auto px-4 py-5 space-y-5 no-print">
+    <section id="catalogView" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
         
         <!-- الشريط الذكي للتبديل السريع بين الكتالوجات -->
         <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2.5 transition-colors">
@@ -197,49 +194,49 @@
             </div>
             
             <!-- أزرار التنقل الذكي الأفقية -->
-            <div id="smartSwitcherBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div id="smartSwitcherBar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
                 <!-- يتم توليد الأزرار تلقائياً -->
             </div>
         </div>
 
         <!-- رأس الكتالوج الحالي + البحث + محول الضريبة البسيط -->
-        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4 transition-colors">
+        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4 transition-colors">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div id="currentCatIconBox" class="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">
+                <div class="flex items-center gap-3.5">
+                    <div id="currentCatIconBox" class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">
                         <!-- أيقونة الكتالوج -->
                     </div>
                     <div>
-                        <h2 id="currentCatTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">اسم الكتالوج</h2>
-                        <p id="currentCatDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">وصف الكتالوج</p>
+                        <h2 id="currentCatTitle" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">اسم الكتالوج</h2>
+                        <p id="currentCatDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">وصف الكتالوج</p>
                     </div>
                 </div>
 
                 <!-- محول الضريبة البسيط -->
                 <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start">
-                    <button onclick="setTaxDisplay('original')" id="btn-tax-original" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-2xs transition">
+                    <button onclick="setTaxDisplay('original')" id="btn-tax-original" class="tax-toggle px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-2xs transition">
                         حسب الفاتورة
                     </button>
-                    <button onclick="setTaxDisplay('excl')" id="btn-tax-excl" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                    <button onclick="setTaxDisplay('excl')" id="btn-tax-excl" class="tax-toggle px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
                         غير شامل 14%
                     </button>
-                    <button onclick="setTaxDisplay('incl')" id="btn-tax-incl" class="tax-toggle px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                    <button onclick="setTaxDisplay('incl')" id="btn-tax-incl" class="tax-toggle px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
                         شامل 14%
                     </button>
                 </div>
             </div>
 
             <!-- مربع بحث بسيط وسريع -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
-                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
                     <input type="text" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="ابحث بالكود أو الاسم أو المورد (مثال: P1, كوع 63, محبس, سيكا)..." 
-                        class="w-full pr-10 pl-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
+                        class="w-full pr-11 pl-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white dark:focus:bg-slate-800 transition">
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <select id="supplierFilterSelect" onchange="renderCatalogItems()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <select id="supplierFilterSelect" onchange="renderCatalogItems()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">
                         <option value="all">كل الموردين</option>
                         <option value="الشوربجي">الشوربجي PVC</option>
                         <option value="نايسكو">نايسكو للمواسير</option>
@@ -247,16 +244,16 @@
                         <option value="ترفينا">ترفينا</option>
                         <option value="الألمانية">الألمانية</option>
                     </select>
-                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
-                        <span id="favFilterStar" class="text-amber-400 text-sm leading-none">☆</span>
+                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/50 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                        <span id="favFilterStar" class="text-amber-400 text-base leading-none">☆</span>
                         <span>المفضلة</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- شبكة بطاقات المنتجات بنمط Odoo Kanban -->
-        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        <!-- شبكة بطاقات المنتجات بنمط Odoo Kanban بحجم أكبر وأكثر وضوحاً -->
+        <div id="itemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- يتم توليد بطاقات الأصناف هنا -->
         </div>
 
@@ -434,13 +431,12 @@
     </div>
 
     <script>
-        // إدارة الوضع الليلي (Dark Mode) وحفظ التفضيل
+        // إدارة الوضع الليلي (Dark Mode) عند الطلب فقط مع بقاء الوضع النهاري رئيسياً
         function toggleDarkMode() {
             const htmlEl = document.documentElement;
             const isDark = htmlEl.classList.toggle('dark');
-            localStorage.setItem('arex_theme', isDark ? 'dark' : 'light');
             updateThemeLabel();
-            showToast(isDark ? 'تم تفعيل الوضع الليلي 🌙' : 'تم تفعيل الوضع النهاري ☀️');
+            showToast(isDark ? 'تم تفعيل الوضع الليلي 🌙' : 'تم العودة للوضع النهاري ☀️');
         }
 
         function updateThemeLabel() {
@@ -451,14 +447,14 @@
             }
         }
 
-        // تعريف الكتالوجات التسعة بأيقونات Odoo SVG ثنائية اللون وأسماء عربية واضحة ومباشرة
+        // تعريف الكتالوجات التسعة بأيقونات Odoo SVG كبيرة وواضحة
         const catalogs = [
             {
                 id: 'pipes',
                 title: 'مواسير UPVC',
                 shortName: 'مواسير UPVC',
                 desc: 'جميع المواسير أقطار 63، 75، 90، 110، 160، 200، 315 مم ضغط 10 بار',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <rect x="6" y="13" width="36" height="9" rx="3" fill="#38bdf8"/>
                         <rect x="4" y="11" width="6" height="13" rx="2" fill="#0284c7"/>
                         <rect x="6" y="26" width="36" height="9" rx="3" fill="#14b8a6"/>
@@ -470,7 +466,7 @@
                 title: 'أكواع ومشتركات وبوشات',
                 shortName: 'أكواع ومشتركات',
                 desc: 'جميع الأكواع، المشتركات، البوشات، المساليب، والطبب بمختلف المقاسات',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <path d="M14 10H24V22C24 23.1 24.9 24 26 24H38V34H24C18.5 34 14 29.5 14 24V10Z" fill="#2dd4bf"/>
                         <rect x="12" y="8" width="14" height="5" rx="2" fill="#f97316"/>
                         <rect x="35" y="22" width="5" height="14" rx="2" fill="#ea580c"/>
@@ -481,7 +477,7 @@
                 title: 'محابس وشيك بلف',
                 shortName: 'محابس وشيك بلف',
                 desc: 'محابس الفراشة، محابس 2 لاكور، لاكور تجميع، وشيك بلف سوستة',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <rect x="13" y="10" width="22" height="5" rx="2.5" fill="#f59e0b"/>
                         <rect x="22" y="15" width="4" height="7" fill="#d97706"/>
                         <circle cx="24" cy="29" r="9" fill="#8b5cf6"/>
@@ -494,7 +490,7 @@
                 title: 'فلانشات وبريدات وجوانات',
                 shortName: 'فلانشات وبريدات',
                 desc: 'الفلانشات الثابتة والمتحركة والعمياء، البريدات، الجوانات، والأدبتور',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <circle cx="24" cy="24" r="15" fill="#6366f1"/>
                         <circle cx="24" cy="24" r="7" fill="#ffffff" class="dark:fill-slate-800"/>
                         <circle cx="24" cy="13" r="1.8" fill="#fb7185"/>
@@ -508,7 +504,7 @@
                 title: 'طلمبات وفلاتر وسخانات',
                 shortName: 'طلمبات وسخانات',
                 desc: 'طلمبات بيدروللو الغاطسة، فلاتر ومواتير فاما، وسخانات الغاز الإيطالي',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <rect x="11" y="16" width="20" height="18" rx="5" fill="#10b981"/>
                         <rect x="29" y="20" width="9" height="10" rx="2" fill="#0ea5e9"/>
                         <rect x="17" y="10" width="8" height="6" rx="1.5" fill="#0284c7"/>
@@ -520,7 +516,7 @@
                 title: 'عزل وكيماويات ولحام',
                 shortName: 'عزل ولحام',
                 desc: 'مجموعة سيكا 107، سيكا بوند 20 لتر، ولاصق ويلدون 717 أمريكي',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <rect x="13" y="14" width="22" height="25" rx="4" fill="#f59e0b"/>
                         <rect x="17" y="9" width="14" height="5" rx="2" fill="#f43f5e"/>
                         <path d="M24 21C24 21 19 26.5 19 29.5C19 32.3 21.2 34.5 24 34.5C26.8 34.5 29 32.3 29 29.5C29 26.5 24 21 24 21Z" fill="#fffbeb"/>
@@ -531,7 +527,7 @@
                 title: 'أدوات نظافة وكيماويات مياه',
                 shortName: 'أدوات نظافة ومياه',
                 desc: 'شبكة، فرشاة، فلوك أسباني، الجا سيد، حامض، بلاعات 9×9، وأذرع تنظيف',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <path d="M16 32V14C16 11.2 18.2 9 21 9C23.8 9 26 11.2 26 14V17" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/>
                         <path d="M28 32V14C28 11.2 30.2 9 33 9C35.8 9 38 11.2 38 14V17" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/>
                         <path d="M8 31C11 29 14 33 17 31C20 29 23 33 26 31C29 29 32 33 35 31C38 29 40 31 40 31V37C40 38.7 38.7 40 37 40H11C9.3 40 8 38.7 8 37V31Z" fill="#06b6d4"/>
@@ -542,7 +538,7 @@
                 title: 'مسامير وأقفزة وتيفلون',
                 shortName: 'مسامير وأقفزة',
                 desc: 'مسامير مجلفنة، صواميل، ورد، أقفزة بالجوان وحرف يو، وبكر تيفلون',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <polygon points="24,8 37,15.5 37,30.5 24,38 11,30.5 11,15.5" fill="#64748b"/>
                         <circle cx="24" cy="23" r="6" fill="#f59e0b"/>
                         <circle cx="24" cy="23" r="2.5" fill="#ffffff" class="dark:fill-slate-800"/>
@@ -553,7 +549,7 @@
                 title: 'كل الأصناف',
                 shortName: 'كل الأصناف',
                 desc: 'عرض وبحث شامل في كافة أصناف جميع الكتالوجات (113 صنفاً)',
-                svg: `<svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11" fill="none">
+                svg: `<svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
                         <rect x="9" y="9" width="13" height="13" rx="3.5" fill="#ec4899"/>
                         <rect x="26" y="9" width="13" height="13" rx="3.5" fill="#14b8a6"/>
                         <rect x="9" y="26" width="13" height="13" rx="3.5" fill="#f59e0b"/>
@@ -666,6 +662,8 @@
             { id: 501, category: 'pumps', code: 'H2', name: 'سخان غاز 32 كيلو ايطالى', supplier: 'خليل عطية', price: 85000.00, taxInclusive: true, note: '' },
             { id: 502, category: 'pumps', code: 'PU14', name: 'طلمبة غاطس بيدرللـو 1 حصان', supplier: 'خليل عطية', price: 7850.00, taxInclusive: true, note: '' },
             { id: 503, category: 'pumps', code: 'FL23', name: 'فلتر فاما - NL1200', supplier: 'ترفينا', price: 71491.00, taxInclusive: false, note: '' },
+            { id: 504, category: 'pumps', code: 'EN21', name: 'موتور 5 حصان فاما', supplier: 'ترفينا', price: 48245.00, taxInclusive: false, note: '' },
+
             // ================= 6. عزل وكيماويات ولحام (chemicals) =================
             { id: 601, category: 'chemicals', code: 'SI005', name: 'مجموعة سيكا 107 ( جركن + شكارة )', supplier: 'الألمانية', price: 956.14, taxInclusive: false, note: '' },
             { id: 602, category: 'chemicals', code: 'RN436', name: 'سيكا بوند 20 لتر', supplier: 'الألمانية', price: 2490.25, taxInclusive: false, note: '' },
@@ -689,8 +687,11 @@
             { id: 805, category: 'hardware', code: 'JU28', name: 'قفيز 3 - 10 مم حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 21.9298, taxInclusive: false, note: '00114' },
             { id: 806, category: 'hardware', code: 'JU38', name: 'قفيز 6 - 10 حرف يو بالوردة والصامولة', supplier: 'الشوربجي', price: 39.4737, taxInclusive: false, note: '00114' },
             { id: 807, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات', supplier: 'الشوربجي', price: 21.929, taxInclusive: false, note: '00177' },
-            { id: 808, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 70.1754, taxInclusive: false, note: '00114' },
-            { id: 809, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 57.0175, taxInclusive: false, note: '00114' }
+            { id: 808, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 2)', supplier: 'الشوربجي', price: 20.1754, taxInclusive: false, note: '00114' },
+            { id: 809, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 3)', supplier: 'الشوربجي', price: 26.3158, taxInclusive: false, note: '00114' },
+            { id: 810, category: 'hardware', code: 'NA39', name: 'مسمار مجلفن مقاسات (سعر 4)', supplier: 'الشوربجي', price: 15.7895, taxInclusive: false, note: '00114' },
+            { id: 811, category: 'hardware', code: 'RN464', name: 'صامولة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 70.1754, taxInclusive: false, note: '00114' },
+            { id: 812, category: 'hardware', code: 'RN465', name: 'وردة مجلفن مقاسات (كيلو)', supplier: 'الشوربجي', price: 57.0175, taxInclusive: false, note: '00114' }
         ];
 
         // حالة التطبيق
@@ -730,7 +731,7 @@
             }, 0);
         }
 
-        // بناء شبكة تطبيقات Odoo المربعة والمدمجة (76x76 بكسل / 80x80 بكسل)
+        // بناء شبكة تطبيقات Odoo الكبيرة والواضحة
         function renderHomeCatalogs() {
             const grid = document.getElementById('catalogGrid');
 
@@ -740,18 +741,18 @@
                 return `
                     <button onclick="openCatalog('${cat.id}')" type="button" class="odoo-app-item group flex flex-col items-center focus:outline-none">
                         <div class="relative">
-                            <!-- المربع الأبيض الصغير بنمط Odoo -->
-                            <div class="odoo-app-tile w-[76px] h-[76px] sm:w-[80px] sm:h-[80px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center">
+                            <!-- المربع الأبيض الكبير بنمط Odoo -->
+                            <div class="odoo-app-tile w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center">
                                 ${cat.svg}
                             </div>
                             ${selectedQty > 0 ? `
-                                <span class="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-black flex items-center justify-center shadow-sm border-2 border-white dark:border-slate-900">
+                                <span class="absolute -top-2 -right-2 min-w-[26px] h-[26px] px-2 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center shadow-sm border-2 border-white dark:border-slate-900">
                                     ${selectedQty}
                                 </span>
                             ` : ''}
                         </div>
-                        <!-- اسم الكتالوج تحت المربع بخط واضح وأنيق -->
-                        <span class="mt-2.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200 group-hover:text-sky-600 dark:group-hover:text-sky-400 text-center leading-tight transition-colors">
+                        <!-- اسم الكتالوج تحت المربع بخط أكبر وأوضح -->
+                        <span class="mt-3.5 text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 text-center leading-snug max-w-[145px] transition-colors">
                             ${cat.title}
                         </span>
                     </button>
@@ -1048,52 +1049,52 @@
                 const supplierStyle = getSupplierBadgeStyle(item.supplier);
                 const thumbSvg = getProductThumbnailSvg(item);
 
-                // زر الإضافة المدمج في أسفل بطاقة Odoo Kanban
+                // زر الإضافة الكبير المدمج في أسفل بطاقة Odoo Kanban
                 const actionHtml = qtyInCart === 0 
-                    ? `<button onclick="changeQty(${item.id}, 1)" class="mt-2 w-full py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500 text-sky-700 hover:text-white dark:text-sky-300 dark:hover:text-white border border-slate-200 hover:border-sky-600 dark:border-slate-700 dark:hover:border-sky-500 font-bold text-[11px] flex items-center justify-center gap-1 transition">
-                            <span class="text-sm leading-none">+</span>
+                    ? `<button onclick="changeQty(${item.id}, 1)" class="mt-3 w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-sky-600 dark:bg-slate-800 dark:hover:bg-sky-500 text-sky-700 hover:text-white dark:text-sky-300 dark:hover:text-white border border-slate-200 hover:border-sky-600 dark:border-slate-700 dark:hover:border-sky-500 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                            <span class="text-base leading-none">+</span>
                             <span>أضف لعرض السعر</span>
                        </button>`
-                    : `<div class="mt-2 w-full flex items-center justify-between bg-sky-600 dark:bg-sky-500 text-white rounded-lg p-0.5 shadow-2xs">
-                            <button onclick="changeQty(${item.id}, -1)" class="w-7 h-6 rounded-md bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-xs flex items-center justify-center transition">-</button>
-                            <span class="font-extrabold text-[11px]">${qtyInCart} في العرض</span>
-                            <button onclick="changeQty(${item.id}, 1)" class="w-7 h-6 rounded-md bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-xs flex items-center justify-center transition">+</button>
+                    : `<div class="mt-3 w-full flex items-center justify-between bg-sky-600 dark:bg-sky-500 text-white rounded-xl p-1 shadow-2xs">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-8 h-7 rounded-lg bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-sm flex items-center justify-center transition">-</button>
+                            <span class="font-extrabold text-xs sm:text-sm">${qtyInCart} في العرض</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-8 h-7 rounded-lg bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 font-black text-sm flex items-center justify-center transition">+</button>
                        </div>`;
 
                 return `
-                    <!-- بطاقة منتج بنمط Odoo Kanban (البيانات والنجمة يميناً + الصورة المصغرة يساراً) -->
-                    <div class="bg-white dark:bg-slate-900 rounded-lg p-3 border ${qtyInCart > 0 ? 'border-sky-500 ring-1 ring-sky-500/40' : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} shadow-2xs flex flex-col justify-between transition">
-                        <div class="flex items-start justify-between gap-2.5">
+                    <!-- بطاقة منتج بنمط Odoo Kanban بحجم أكبر وأوضح -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${qtyInCart > 0 ? 'border-sky-500 ring-2 ring-sky-500/30' : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} shadow-2xs flex flex-col justify-between transition">
+                        <div class="flex items-start justify-between gap-3">
                             <!-- الجانب الأيمن: اسم الصنف + نجمة المفضلة + السعر + الكود + المورد -->
                             <div class="flex-1 min-w-0">
-                                <div class="flex items-start justify-between gap-1">
-                                    <h3 class="text-[13px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2" title="${item.name}">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2" title="${item.name}">
                                         ${item.name}
                                     </h3>
-                                    <button onclick="toggleFavorite(${item.id})" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="shrink-0 text-base leading-none transition hover:scale-110 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">
+                                    <button onclick="toggleFavorite(${item.id})" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="shrink-0 text-lg leading-none transition hover:scale-110 ${isFav ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">
                                         ${isFav ? '★' : '☆'}
                                     </button>
                                 </div>
 
-                                <!-- السعر بصيغة Odoo بحجم أكبر وأكثر وضوحاً متبوعاً بالكود الرمادي -->
-                                <div class="mt-2 flex items-baseline gap-2 flex-wrap">
-                                    <span class="text-base sm:text-lg font-black text-sky-700 dark:text-sky-400 tracking-tight" dir="ltr">${formatNum(priceObj.val)} <span class="text-xs font-extrabold">LE</span></span>
-                                    <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500">${item.code}</span>
+                                <!-- السعر بصيغة Odoo بحجم كبير وبارز متبوعاً بالكود الرمادي -->
+                                <div class="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+                                    <span class="text-lg sm:text-xl font-black text-sky-700 dark:text-sky-400 tracking-tight" dir="ltr">${formatNum(priceObj.val)} <span class="text-xs sm:text-sm font-extrabold">LE</span></span>
+                                    <span class="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">${item.code}</span>
                                 </div>
 
                                 <!-- سطر المورد وحالة الضريبة -->
-                                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${supplierStyle}">
+                                <div class="mt-2 flex items-center gap-2 flex-wrap">
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${supplierStyle}">
                                         ${item.supplier}${item.note ? ` (${item.note})` : ''}
                                     </span>
-                                    <span class="text-[10px] font-semibold ${priceObj.isIncl ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                                    <span class="text-[11px] font-bold ${priceObj.isIncl ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
                                         ${priceObj.isIncl ? 'شامل 14%' : 'غير شامل'}
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- الجانب الأيسر: صورة توضيحية مصغرة للمنتج (64x64) -->
-                            <div class="w-16 h-16 shrink-0 rounded-md bg-slate-50 dark:bg-slate-800/90 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center overflow-hidden">
+                            <!-- الجانب الأيسر: صورة توضيحية مصغرة للمنتج (76x76) -->
+                            <div class="w-[72px] h-[72px] sm:w-[76px] sm:h-[76px] shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-100 dark:border-slate-700/80 flex items-center justify-center overflow-hidden">
                                 ${thumbSvg}
                             </div>
                         </div>
