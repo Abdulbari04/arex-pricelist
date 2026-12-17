@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="أركس ووتر">
-    <title>أركس ووتر (Arex Water) - منظومة الكتالوجات وعروض الأسعار (v2.42)</title>
+    <meta name="apple-mobile-web-app-title" content="PriceList">
+    <title>PriceList - منظومة الكتالوجات وعروض الأسعار (v2.42)</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -124,6 +124,169 @@
         html.dark #smartCatalogBar button { border-color:#64748b !important; box-shadow:2px 2px 0 #020617; }
         #catalogView input, #catalogView select, #catalogView label.rounded-xl, #favFilterBtn { border-width:2px !important; border-color:#111827 !important; }
         html.dark #catalogView input, html.dark #catalogView select, html.dark #catalogView label.rounded-xl, html.dark #favFilterBtn { border-color:#64748b !important; }
+
+        /* ===== تصميم الهاتف الجديد للكتالوج (مطابق للصورة المرجعية) ===== */
+        #bxToolbar { display:flex; flex-direction:column; gap:10px; width:100%; }
+        .bx-tb-row { display:flex; gap:10px; align-items:stretch; }
+        .bx-sort-wrap { position:relative; flex:1; min-width:0; }
+        .bx-sort-wrap select { width:100%; height:48px; padding:0 12px 0 30px; border:3px solid #111827 !important; border-radius:16px; background:#fff7e6; font-weight:900; font-size:14px; text-overflow:ellipsis; color:#111827; box-shadow:3px 3px 0 #111827; appearance:none; -webkit-appearance:none; outline:none; }
+        .bx-sort-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none; }
+        .bx-tb-btn { position:relative; height:48px; min-width:48px; padding:0 12px; border:3px solid #111827; border-radius:16px; background:#fff7e6; box-shadow:3px 3px 0 #111827; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:900; font-size:15px; color:#111827; cursor:pointer; flex-shrink:0; }
+        .bx-tb-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #111827; }
+        .bx-tb-btn.bx-on { background:#facc15; }
+        .bx-fav-count { min-width:26px; height:26px; padding:0 6px; border-radius:999px; background:#f59e0b; border:2px solid #111827; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:#111827; }
+        #bxFilterPanel { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px; border:3px solid #111827; border-radius:16px; background:#fff; box-shadow:3px 3px 0 #111827; }
+        #bxFilterPanel.hidden { display:none; }
+        #bxFilterPanel .full { grid-column:1 / -1; }
+
+        .bx-back-btn { display:none; align-self:flex-start; align-items:center; gap:6px; height:42px; padding:0 16px 0 12px; border:3px solid #111827; border-radius:14px; background:#fff7e6; box-shadow:3px 3px 0 #111827; font-weight:900; font-size:15px; color:#111827; cursor:pointer; }
+        .bx-back-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #111827; }
+        html.dark .bx-back-btn { background:#162033; color:#f1f5f9; border-color:#64748b; box-shadow:3px 3px 0 #020617; }
+        .bx-sort-wrap input { width:100%; height:48px; padding:0 14px 0 40px; border:3px solid #111827; border-radius:16px; background:#fff7e6; font-weight:800; font-size:15px; color:#111827; box-shadow:3px 3px 0 #111827; outline:none; -webkit-appearance:none; appearance:none; }
+        .bx-sort-wrap input:focus { background:#fff; }
+        html.dark .bx-sort-wrap input { background:#162033; color:#f1f5f9; border-color:#64748b; box-shadow:3px 3px 0 #020617; }
+        @media (max-width: 639px) { .bx-back-btn { display:inline-flex; } }
+
+        .bx-tb-row { flex-wrap:wrap; }
+        .bx-tb-row .bx-sort-wrap { order:2; flex:1 1 100%; }
+        .bx-tb-row .bx-tb-btn { order:1; height:42px; }
+        .bx-tb-row .bx-back-btn { order:0; margin-inline-end:auto; align-self:center; }
+        @media (min-width: 640px) { .bx-tb-row .bx-sort-wrap { order:0; flex:1 1 0; } .bx-tb-row .bx-tb-btn { height:48px; } }
+
+        /* ===== القائمة الجانبية للهاتف ===== */
+        .bx-menu-btn, .bx-menu-overlay, .bx-drawer-head, .bx-menu-label { display:none; }
+        @media (max-width: 639px) {
+            #headerRow { justify-content:flex-start !important; gap:10px !important; }
+            .bx-menu-btn { display:flex; position:relative; align-items:center; justify-content:center; width:42px; height:42px; border:3px solid #111827; border-radius:12px; background:#fff7e6; box-shadow:2px 2px 0 #111827; color:#111827; flex-shrink:0; }
+            .bx-menu-badge { position:absolute; top:-8px; left:-8px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#f59e0b; border:2px solid #111827; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+            html.dark .bx-menu-btn { background:#162033; color:#f1f5f9; border-color:#64748b; box-shadow:2px 2px 0 #020617; }
+            .bx-menu-overlay { display:block; position:fixed; inset:0; background:rgba(2,6,23,.55); opacity:0; pointer-events:none; transition:opacity .25s; z-index:58; }
+            body.bx-menu-open .bx-menu-overlay { opacity:1; pointer-events:auto; }
+            #headerActions { position:fixed !important; top:0; bottom:0; right:0; left:auto; width:82%; max-width:330px; flex:none !important; flex-direction:column; align-items:stretch !important; justify-content:flex-start !important; gap:10px !important; padding:14px !important; overflow-y:auto !important; overflow-x:hidden !important; background:#fff7e6; border-left:3px solid #111827; box-shadow:-6px 0 0 rgba(17,24,39,.25); transform:translateX(105%); transition:transform .28s cubic-bezier(.22,1,.36,1); z-index:59; }
+            html.dark #headerActions { background:#0f172a; border-left-color:#64748b; }
+            body.bx-menu-open #headerActions { transform:translateX(0); }
+            .bx-drawer-head { display:flex; align-items:center; justify-content:space-between; padding:4px 2px 10px; border-bottom:3px solid #111827; font-weight:900; font-size:18px; color:#111827; }
+            html.dark .bx-drawer-head { color:#f1f5f9; border-color:#64748b; }
+            .bx-drawer-head button { width:36px; height:36px; border:3px solid #111827; border-radius:10px; background:#fff; font-weight:900; color:#111827; }
+            #headerActions > button, #headerActions > div:not(.bx-drawer-head) { width:100% !important; }
+            #headerActions > button { height:50px !important; justify-content:flex-start !important; padding:0 14px !important; border-radius:14px !important; font-size:15px !important; font-weight:900 !important; gap:12px !important; border:3px solid #111827 !important; box-shadow:3px 3px 0 #111827; }
+            #headerActions .sm\:inline, #headerActions .md\:inline, #headerActions .lg\:inline, #headerActions .bx-menu-label { display:inline !important; }
+            #headerActions > button svg { width:20px !important; height:20px !important; }
+            #headerActions > div:not(.bx-drawer-head) { order:-1; }
+            #headerActions > div:not(.bx-drawer-head) > button:first-child { flex:1; height:52px !important; justify-content:center; font-size:16px !important; border-radius:14px !important; border:3px solid #111827 !important; box-shadow:3px 3px 0 #111827; }
+            #headerActions .bx-drawer-head { order:-2; }
+        }
+
+        /* ===== زر الشات + هوية الشركة ===== */
+        .bx-chat-btn { position:relative; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border:3px solid #111827; border-radius:12px; background:#facc15; color:#111827; box-shadow:2px 2px 0 #111827; flex-shrink:0; cursor:pointer; }
+        .bx-chat-btn:active { transform:translate(1px,1px); box-shadow:1px 1px 0 #111827; }
+        .bx-chat-badge { position:absolute; top:-8px; left:-8px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#e11d48; color:#fff; border:2px solid #111827; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+        .bx-chat-badge.hidden { display:none; }
+        html.dark .bx-chat-btn { border-color:#64748b; box-shadow:2px 2px 0 #020617; }
+        .bx-msg { max-width:84%; padding:8px 12px; border:2.5px solid #111827; border-radius:16px; font-size:14px; font-weight:700; line-height:1.6; word-break:break-word; overflow-wrap:anywhere; unicode-bidi:plaintext; }
+        .bx-msg-me { background:#facc15; color:#111827; margin-inline-end:auto; border-end-start-radius:4px; }
+        .bx-msg-other { background:#fff; color:#111827; margin-inline-start:auto; border-end-end-radius:4px; }
+        html.dark .bx-msg-other { background:#1e293b; color:#f1f5f9; border-color:#64748b; }
+        .bx-msg-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10.5px; font-weight:800; color:#64748b; margin-bottom:2px; }
+
+        /* ===== نوافذ الهوية والشات ===== */
+        .bx-overlay { position:fixed; inset:0; z-index:60; background:rgba(2,6,23,.7); display:flex; align-items:center; justify-content:center; padding:12px; overflow-y:auto; }
+        .bx-overlay.hidden { display:none; }
+        .bx-overlay-bottom { align-items:flex-end; padding:0; }
+        .bx-panel { background:#fff7e6; border:3px solid #111827; border-radius:24px; width:100%; max-width:448px; overflow:hidden; margin:auto; box-shadow:5px 5px 0 #111827; color:#111827; }
+        .bx-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; background:#fff; border-bottom:3px solid #111827; flex-shrink:0; }
+        .bx-panel-title { display:flex; align-items:center; gap:10px; font-size:20px; }
+        .bx-panel-title h3 { font-size:17px; font-weight:900; line-height:1.2; margin:0; }
+        .bx-sub { font-size:11px; font-weight:700; color:#64748b; margin:0; }
+        .bx-x { width:36px; height:36px; border:3px solid #111827; border-radius:10px; background:#fff7e6; font-weight:900; color:#111827; flex-shrink:0; }
+        .bx-panel-body { padding:16px; display:flex; flex-direction:column; gap:12px; }
+        .bx-note { font-size:12px; font-weight:700; color:#64748b; margin:0; }
+        .bx-label { font-size:12px; font-weight:900; }
+        .bx-input { width:100%; height:48px; padding:0 14px; border:3px solid #111827; border-radius:14px; background:#fff; font-size:15px; font-weight:800; color:#111827; outline:none; }
+        .bx-brand-row { display:flex; align-items:center; gap:14px; }
+        .bx-brand-preview { width:84px; height:84px; border:3px solid #111827; border-radius:18px; background:linear-gradient(135deg,#0ea5e9,#14b8a6); color:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+        .bx-brand-preview svg { width:44px; height:44px; }
+        .bx-brand-actions { flex:1; display:flex; flex-direction:column; gap:8px; }
+        .bx-yellow-btn { display:flex; align-items:center; justify-content:center; height:46px; width:100%; border:3px solid #111827; border-radius:14px; background:#facc15; font-weight:900; font-size:14px; color:#111827; box-shadow:3px 3px 0 #111827; cursor:pointer; }
+        .bx-blue-btn { flex:1; height:48px; border:3px solid #111827; border-radius:14px; background:#0284c7; color:#fff; font-weight:900; font-size:15px; box-shadow:3px 3px 0 #111827; }
+        .bx-plain-btn { height:42px; padding:0 16px; border:3px solid #111827; border-radius:14px; background:#fff; font-weight:900; font-size:13px; color:#111827; }
+        .bx-row-btns { display:flex; gap:10px; }
+        .bx-chat-panel { max-width:520px; height:92vh; display:flex; flex-direction:column; border-radius:24px 24px 0 0; margin:0 auto; }
+        .bx-chat-list { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; background:#fff7e6; }
+        .bx-chat-form { display:flex; gap:8px; padding:10px; background:#fff; border-top:3px solid #111827; flex-shrink:0; }
+        .bx-chat-form .bx-yellow-btn { height:48px; }
+        @media (min-width:640px) { .bx-overlay-bottom { align-items:center; padding:16px; } .bx-chat-panel { height:80vh; border-radius:24px; } }
+        html.dark .bx-panel, html.dark .bx-chat-list { background:#0f172a; color:#f1f5f9; border-color:#64748b; }
+        html.dark .bx-panel-head, html.dark .bx-chat-form { background:#162033; border-color:#64748b; }
+        html.dark .bx-input, html.dark .bx-plain-btn, html.dark .bx-x { background:#1e293b; color:#f1f5f9; border-color:#64748b; }
+
+        @media (max-width: 639px) {
+            #brandTextBox { display:block !important; min-width:0; }
+            #brandTextBox p, #brandSubEn { display:none !important; }
+            #brandNameH1 { font-size:16px !important; max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        }
+
+        /* ===== ملاحظات عرض السعر ===== */
+        .bx-notes-box { flex:1; width:100%; display:flex; flex-direction:column; gap:6px; }
+        .bx-notes-label { font-size:12px; font-weight:900; color:#475569; }
+        .bx-notes-input { width:100%; min-height:76px; padding:10px 12px; border:2px solid #cbd5e1; border-radius:12px; background:#f8fafc; font-size:13px; font-weight:700; color:#0f172a; resize:vertical; outline:none; font-family:inherit; }
+        html.dark .bx-notes-input { background:#1e293b; color:#f1f5f9; border-color:#475569; }
+        .bx-notes-print { display:none; }
+        .bx-print-note { display:none; }
+        @media print {
+            .bx-notes-input { display:none !important; }
+            .bx-notes-print.has { display:block !important; white-space:pre-wrap; font-size:12px; font-weight:800; color:#000; border:1px solid #94a3b8; border-radius:8px; padding:8px 10px; line-height:1.8; }
+            .bx-print-note { display:block !important; font-size:11px; font-weight:800; color:#0369a1; margin-top:2px; }
+            .bx-screen-only { display:none !important; }
+            #printArea td input[type="text"] { display:none !important; }
+            #printArea #customerNameInput:placeholder-shown { display:none !important; }
+            #quoteDateLabel:empty { display:none !important; }
+        }
+        .bx-chips { display:flex; align-items:center; gap:10px; overflow-x:auto; padding:2px 2px 6px; max-width:100%; }
+        .bx-chips::-webkit-scrollbar { display:none; }
+        .bx-chips-label { font-weight:900; font-size:15px; color:#111827; flex-shrink:0; }
+        .bx-chip { flex-shrink:0; height:44px; padding:0 20px; border:3px solid #111827; border-radius:999px; background:#fff7e6; font-weight:900; font-size:15px; color:#111827; box-shadow:2px 2px 0 #111827; white-space:nowrap; cursor:pointer; }
+        .bx-chip.bx-on { background:#f59e0b; }
+        .bx-count-pill { align-self:flex-start; padding:5px 16px; border:3px solid #111827; border-radius:999px; background:#fff7e6; font-weight:900; font-size:15px; color:#111827; box-shadow:2px 2px 0 #111827; }
+        #smartCatalogBar { gap:10px !important; padding:2px 2px 8px !important; }
+        #smartCatalogBar button { border-radius:999px !important; padding:10px 20px !important; font-size:15px !important; font-weight:900 !important; background:#fff7e6 !important; color:#111827 !important; border-color:#111827 !important; box-shadow:2px 2px 0 #111827 !important; }
+        #smartCatalogBar button.bg-sky-600 { background:#111827 !important; color:#fff !important; }
+        html.dark #bxToolbar .bx-sort-wrap select, html.dark .bx-tb-btn, html.dark .bx-chip, html.dark .bx-count-pill, html.dark #bxFilterPanel { background:#162033; color:#f1f5f9; border-color:#64748b; box-shadow:3px 3px 0 #020617; }
+        html.dark .bx-chip.bx-on, html.dark .bx-tb-btn.bx-on { background:#b45309; }
+        html.dark .bx-chips-label { color:#f1f5f9; }
+        html.dark #smartCatalogBar button { background:#162033 !important; color:#f1f5f9 !important; border-color:#64748b !important; }
+        html.dark #smartCatalogBar button.bg-sky-600 { background:#f1f5f9 !important; color:#0f172a !important; }
+
+        /* تحسين وضوح اسم المنتج */
+        .bx-name { font-size:15px !important; font-weight:900 !important; line-height:1.6 !important; color:#0b1220 !important; -webkit-line-clamp:3 !important; min-height:3.3em; unicode-bidi:plaintext; text-align:start !important; word-break:break-word; overflow-wrap:anywhere; letter-spacing:0; }
+        html.dark .bx-name { color:#fff !important; }
+        .bx-code { font-size:11px; font-weight:800; color:#64748b; direction:ltr; text-align:right; unicode-bidi:isolate; }
+        .bx-prow { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+        .bx-prow .bx-price { font-size:24px; }
+
+        @media (max-width: 639px) {
+            #productsGrid { grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:12px !important; }
+            .bx-card { border-width:2.5px; border-radius:16px; box-shadow:3px 3px 0 #111827; }
+            .bx-img { height:128px; border-bottom-width:2.5px; }
+            .bx-img .bx-art { width:72px; height:72px; }
+            .bx-burst { width:50px; height:50px; top:4px; right:4px; }
+            .bx-burst span { font-size:11.5px; }
+            .bx-round { width:34px; height:34px; }
+            .bx-ico { width:30px; height:30px; }
+            .bx-body { padding:10px 10px 12px; gap:7px; }
+            .bx-cat { font-size:11.5px; }
+            .bx-name { font-size:14px !important; line-height:1.65 !important; min-height:3.3em; }
+            .bx-prow .bx-price { font-size:19px; }
+            .bx-old { font-size:11.5px; }
+            .bx-tag { font-size:11px; padding:5px 8px; border-radius:9px; gap:5px; }
+            .bx-hist { display:none; }
+            .bx-actions { flex-wrap:nowrap; gap:6px; }
+            .bx-incart .bx-actions { flex-wrap:wrap; }
+            .bx-btn { flex:1 1 0; min-width:0; padding:7px 6px; font-size:11.5px; line-height:1.25; gap:4px; white-space:normal; border-width:2.5px; border-radius:12px; text-align:right; }
+            .bx-btn svg { width:15px; height:15px; flex-shrink:0; }
+            .bx-pill { font-size:10px; padding:2px 7px; top:6px; left:6px; }
+        }
+
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -150,7 +313,7 @@
                 padding: 0 !important;
                 overflow: visible !important;
             }
-            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #editPriceModal, #webPriceModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, #pdfRenderStage, .no-print {
+            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #editPriceModal, #brandModal, #chatModal, #chatBtn, #webPriceModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, #pdfRenderStage, .no-print {
                 display: none !important;
             }
             #quoteModal {
@@ -215,26 +378,42 @@
 
     <!-- الشريط العلوي (Header) -->
     <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#162033]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/90 shadow-sm no-print">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div id="headerRow" class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
+            <!-- زر القائمة الجانبية (الهاتف فقط) -->
+            <button type="button" id="menuToggleBtn" onclick="openSideMenu()" aria-label="القائمة" class="bx-menu-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <span id="menuCartBadge" class="bx-menu-badge">0</span>
+            </button>
+            <div id="sideMenuOverlay" class="bx-menu-overlay" onclick="closeSideMenu()"></div>
 
             <!-- الشعار على اليمين -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="goHome()" title="الرئيسية - أركس ووتر">
-                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
+            <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="goHome()" title="الرئيسية - PriceList">
+                <div id="brandLogoBox" class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0 overflow-hidden">
                     <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
                     </svg>
                 </div>
-                <div class="hidden sm:block">
+                <div id="brandTextBox" class="hidden sm:block">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none">أركس ووتر</h1>
-                        <span class="text-xs font-extrabold text-sky-600 dark:text-sky-400">Arex Water</span>
+                        <h1 id="brandNameH1" class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white leading-none">PriceList</h1>
+                        <span id="brandSubEn" class="hidden text-xs font-extrabold text-sky-600 dark:text-sky-400"></span>
                     </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">منظومة الكتالوجات وعروض الأسعار</p>
                 </div>
             </div>
 
+            <!-- زر الشات الجماعي بجانب الشعار -->
+            <button type="button" id="chatBtn" onclick="openChat()" aria-label="الشات" title="شات الفريق" class="bx-chat-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                <span id="chatUnreadBadge" class="bx-chat-badge hidden">0</span>
+            </button>
+
             <!-- أزرار الشريط العلوي على اليسار -->
-            <div class="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1 justify-end overflow-x-auto no-scrollbar py-1">
+            <div id="headerActions" class="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1 justify-end overflow-x-auto no-scrollbar py-1">
+                <div class="bx-drawer-head">
+                    <span>القائمة</span>
+                    <button type="button" onclick="closeSideMenu()" aria-label="إغلاق">✕</button>
+                </div>
                 <!-- زر العودة للرئيسية -->
                 <button id="homeNavBtn" onclick="goHome()" title="الرئيسية" class="hidden items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition shrink-0">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,7 +444,14 @@
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
                     </svg>
+                    <span class="bx-menu-label">مراجعة الأدمن</span>
                     <span id="adminPendingBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">0</span>
+                </button>
+
+                <!-- زر هوية الشركة (الاسم والشعار) -->
+                <button id="brandNavBtn" onclick="openBrandModal()" title="اسم الشركة والشعار" aria-label="اسم الشركة والشعار" class="relative flex items-center justify-center gap-1.5 w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/80 text-xs font-extrabold transition shrink-0">
+                    <span>🏢</span>
+                    <span class="bx-menu-label">اسم الشركة والشعار</span>
                 </button>
 
                 <!-- زر الوضع الليلي / النهاري -->
@@ -320,43 +506,43 @@
                 <!-- أزرار التنقل السريع -->
             </div>
 
-            <!-- شريط الأدوات والفلترة والضريبة -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full">
-                <div class="flex items-center justify-between sm:justify-start gap-2.5">
-                    <h2 id="activeCatalogTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">مواسير UPVC</h2>
-                    <span id="activeCatalogCount" class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-extrabold shrink-0">0 صنف</span>
+            <!-- شريط الأدوات: الترتيب + فلاتر + المفضلة -->
+            <div id="bxToolbar">
+                <h2 id="activeCatalogTitle" class="hidden"></h2>
+                <div class="bx-tb-row">
+                <button type="button" class="bx-back-btn" onclick="goHome()" aria-label="رجوع">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    <span>رجوع</span>
+                </button>
+                    <div class="bx-sort-wrap">
+                        <input type="search" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="بحث في الكتالوج..." autocomplete="off" aria-label="بحث في الكتالوج">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                    </div>
+                    <button type="button" id="bxFilterBtn" class="bx-tb-btn" onclick="toggleFilterPanel()" aria-label="فلاتر">
+                        <span>فلاتر</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 4v16M7 4l-2 2M7 4l2 2M17 20V4M17 20l-2-2M17 20l2-2" /></svg>
+                    </button>
+                    <button type="button" id="favFilterBtn" class="bx-tb-btn" onclick="toggleFavFilter()" aria-label="المفضلة فقط">
+                        <span id="favFilterStar" class="inline-flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>
+                        <span id="favCountBadge" class="bx-fav-count">0</span>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
-                    <!-- بحث داخل الكتالوج (عرض كامل على الهاتف) -->
-                    <div class="relative col-span-2 sm:flex-1 sm:min-w-[210px]">
-                        <input type="text" id="catalogSearchInput" oninput="renderCatalogItems()" placeholder="بحث بالاسم أو الكود..." class="w-full h-10 pr-9 pl-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold outline-none focus:border-sky-500">
-                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-
-                    <!-- فلتر المورد -->
-                    <select id="supplierFilter" onchange="renderCatalogItems()" class="col-span-2 sm:col-span-1 h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500 w-full sm:w-auto">
+                <div id="bxFilterPanel" class="hidden">
+                    <select id="supplierFilter" onchange="renderCatalogItems()" class="full h-11 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-900 text-sm font-bold outline-none w-full">
                         <option value="all">كل الموردين</option>
                     </select>
-
-                    <!-- زر المفضلة فقط -->
-                    <button id="favFilterBtn" onclick="toggleFavFilter()" class="h-10 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
-                        <span id="favFilterStar" class="text-slate-400">★</span>
-                        <span>المفضلة</span>
-                    </button>
-
-                    <!-- محول الضريبة 14% -->
-                    <label class="h-10 px-2.5 sm:px-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer select-none">
+                    <label class="full h-11 px-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 border-2 border-slate-900 flex items-center justify-center gap-2 cursor-pointer select-none">
                         <input type="checkbox" id="includeVatToggle" onchange="toggleVatMode()" class="w-4 h-4 accent-sky-600 rounded shrink-0">
-                        <span class="text-xs sm:text-sm font-extrabold text-sky-800 dark:text-sky-300 whitespace-nowrap">شامل 14%</span>
+                        <span class="text-sm font-extrabold text-sky-800 dark:text-sky-300 whitespace-nowrap">شامل ضريبة 14%</span>
                     </label>
                 </div>
+
+                <span id="activeCatalogCount" class="hidden"></span>
             </div>
 
             <!-- شبكة بطاقات المنتجات -->
-            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 w-full bx-grid-bg">
+            <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 w-full bx-grid-bg">
                 <!-- يتم توليد البطاقات ديناميكياً -->
             </div>
         </section>
@@ -713,7 +899,7 @@
                 <span>تصميم وتطوير: <strong class="text-sky-600 dark:text-sky-400 font-black">محمد عبد الباري</strong> <span class="text-slate-400 dark:text-slate-500 font-bold">| Muhammed Abdul Bari</span></span>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">أركس ووتر (Arex Water)</span>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">PriceList</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.42</span>
             </div>
         </div>
@@ -728,7 +914,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs sm:text-sm font-black text-white">تثبيت «أركس ووتر» كبرنامج على جهازك</span>
+                        <span class="text-xs sm:text-sm font-black text-white">تثبيت «PriceList» كبرنامج على جهازك</span>
                         <span id="installCountdownBadge" class="px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/40 text-[11px] font-black">10 ث</span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-slate-300 font-semibold mt-0.5 leading-relaxed">
@@ -758,7 +944,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="text-xl">📲</span>
-                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">تثبيت «أركس ووتر» وسط برامجك</h3>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">تثبيت «PriceList» وسط برامجك</h3>
                 </div>
                 <button type="button" onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-black">✕</button>
             </div>
@@ -768,7 +954,7 @@
             <div class="space-y-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
                 <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800">
                     <div class="font-black text-sky-800 dark:text-sky-300 mb-1">💻 الكمبيوتر (Chrome / Edge):</div>
-                    <p>اضغط على أيقونة التثبيت في شريط العنوان بالأعلى، أو افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت أركس ووتر» / «Install»</strong>.</p>
+                    <p>اضغط على أيقونة التثبيت في شريط العنوان بالأعلى، أو افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت PriceList» / «Install»</strong>.</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
                     <div class="font-black text-emerald-800 dark:text-emerald-300 mb-1">📱 أندرويد (Chrome):</div>
@@ -802,7 +988,7 @@
             <!-- رأس النافذة -->
             <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 no-print">
                 <div class="flex items-center gap-2.5">
-                    <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">معاينة وتعديل عرض السعر — أركس ووتر</h3>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">معاينة وتعديل عرض السعر — PriceList</h3>
                     <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-xs font-extrabold">الأسعار قابلة للتعديل والتكرار</span>
                 </div>
                 <button onclick="closeQuoteModal()" class="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-slate-700 hover:bg-rose-500 hover:text-white flex items-center justify-center font-black transition">✕</button>
@@ -813,11 +999,11 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3.5">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-2xl font-black text-sky-600">أركس ووتر (Arex Water)</h2>
+                            <img id="printBrandLogo" alt="" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200">
+                            <h2 id="printBrandName" class="text-2xl font-black text-sky-600">PriceList</h2>
                             <span id="activeQuoteNumberBadge" class="px-3 py-1 rounded-xl bg-sky-50 dark:bg-sky-950/80 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-black tracking-wide">#ARX-2026-1001</span>
                             <button type="button" onclick="generateNextQuoteNumber(true)" title="توليد رقم عرض سعر تسلسلي جديد" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-extrabold transition no-print">🔄 رقم جديد</button>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">عرض سعر توريد مهمات ومواسير وطلمبات مياه</p>
                     </div>
                     <div class="flex flex-col sm:items-end gap-1.5">
                         <input type="text" id="customerNameInput" placeholder="اكتب اسم العميل / المشروع هنا..." class="h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold outline-none focus:border-sky-500 w-full sm:w-72">
@@ -847,10 +1033,10 @@
 
                 <!-- ملخص الإجماليات ومربعات اختيار الضرائب -->
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 pt-2.5 border-t border-slate-200 dark:border-slate-700">
-                    <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1">
-                        <p>• رقم عرض السعر: <strong id="printFooterQuoteNum" class="text-slate-800 dark:text-slate-200">#ARX-2026-1001</strong></p>
-                        <p>• الأسعار بالجنيه المصري (ج.م).</p>
-                        <p>• طول الماسورة (العود) القياسي لمواسير UPVC هو 6 أمتار.</p>
+                    <div class="bx-notes-box">
+                        <label for="quoteGeneralNotes" class="bx-notes-label no-print">📝 ملاحظات عرض السعر (تظهر في الطباعة)</label>
+                        <textarea id="quoteGeneralNotes" rows="3" maxlength="800" oninput="onQuoteNotesInput(this.value)" placeholder="اكتب ملاحظاتك هنا..." class="bx-notes-input"></textarea>
+                        <div id="quoteNotesPrint" class="bx-notes-print"></div>
                     </div>
                     <div class="w-full sm:w-96 bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5 space-y-2 border border-slate-200/80 dark:border-slate-700">
                         <div class="flex justify-between text-xs sm:text-sm font-bold">
@@ -909,6 +1095,49 @@
             <div id="priceHistoryBody" class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <!-- تفاصيل المنتج وتاريخ الأسعار -->
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة هوية الشركة (الاسم والشعار) لكل مستخدم -->
+    <div id="brandModal" class="hidden bx-overlay no-print">
+        <div class="bx-panel">
+            <div class="bx-panel-head">
+                <div class="bx-panel-title"><span>🏢</span><h3>اسم الشركة والشعار</h3></div>
+                <button type="button" class="bx-x" onclick="closeBrandModal()">✕</button>
+            </div>
+            <form onsubmit="saveBrandSettings(event)" class="bx-panel-body">
+                <p id="brandOwnerNote" class="bx-note"></p>
+                <div class="bx-brand-row">
+                    <div id="brandPreviewBox" class="bx-brand-preview"></div>
+                    <div class="bx-brand-actions">
+                        <label class="bx-yellow-btn">📷 اختيار شعار<input type="file" id="brandLogoFile" accept="image/*" style="display:none" onchange="onBrandLogoPicked(this)"></label>
+                        <button type="button" class="bx-plain-btn" onclick="clearBrandLogoDraft()">إزالة الشعار</button>
+                    </div>
+                </div>
+                <label class="bx-label" for="brandNameInput">اسم الشركة</label>
+                <input type="text" id="brandNameInput" maxlength="40" placeholder="مثال: شركة النور للمياه" class="bx-input">
+                <div class="bx-row-btns">
+                    <button type="submit" class="bx-blue-btn">💾 حفظ</button>
+                    <button type="button" class="bx-plain-btn" onclick="closeBrandModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة الشات الجماعي -->
+    <div id="chatModal" class="hidden bx-overlay bx-overlay-bottom no-print">
+        <div class="bx-panel bx-chat-panel">
+            <div class="bx-panel-head">
+                <div class="bx-panel-title"><span>💬</span>
+                    <div><h3>شات الفريق</h3><p id="chatStatusLine" class="bx-sub">رسائل مشتركة بين كل المستخدمين</p></div>
+                </div>
+                <button type="button" class="bx-x" onclick="closeChat()">✕</button>
+            </div>
+            <div id="chatList" class="bx-chat-list"></div>
+            <form onsubmit="sendChatMessage(event)" class="bx-chat-form">
+                <input type="text" id="chatInput" maxlength="600" autocomplete="off" placeholder="اكتب رسالتك..." class="bx-input" style="flex:1;margin:0">
+                <button type="submit" class="bx-yellow-btn" style="width:auto;padding:0 20px">إرسال</button>
+            </form>
         </div>
     </div>
 
@@ -1037,9 +1266,9 @@
                 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0284c7"/><path d="M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/></svg>`;
                 const iconDataUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
                 const manifestObj = {
-                    name: 'أركس ووتر - Arex Water',
-                    short_name: 'أركس ووتر',
-                    description: 'منظومة الكتالوجات وعروض الأسعار — أركس ووتر (Arex Water)',
+                    name: 'PriceList',
+                    short_name: 'PriceList',
+                    description: 'منظومة الكتالوجات وعروض الأسعار — PriceList',
                     start_url: window.location.href,
                     scope: './',
                     display: 'standalone',
@@ -1100,7 +1329,7 @@
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
             dismissInstallNotification();
-            showToast('✅ تم تثبيت «أركس ووتر» كبرنامج بنجاح على جهازك!');
+            showToast('✅ تم تثبيت «PriceList» كبرنامج بنجاح على جهازك!');
         });
 
         function startTenSecondInstallNotification() {
@@ -1156,7 +1385,7 @@
                     promptEvent.prompt();
                     const choiceResult = await promptEvent.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
-                        showToast('✅ جاري تثبيت «أركس ووتر» وسط برامج جهازك...');
+                        showToast('✅ جاري تثبيت «PriceList» وسط برامج جهازك...');
                     } else {
                         showToast('يمكنك التثبيت في أي وقت من قائمة المتصفح');
                     }
@@ -1728,6 +1957,8 @@
             includeVat: false,
             includeWithholdingTax: false,
             onlyFavorites: false,
+            sortMode: 'relevance',
+            priceRange: 'all',
             favorites: JSON.parse(localStorage.getItem('arex_favorites_v3') || '[]').map(String),
             cartLines: JSON.parse(localStorage.getItem('arex_cart_lines_v3') || '[]'),
             adminUnlocked: false,
@@ -1957,6 +2188,17 @@
         // تعديل سعر المنتج مباشرة وحفظه محلياً وسحابياً وفي سجل الأسعار
         // =====================================================================
         let basePriceOverrides = JSON.parse(localStorage.getItem('arex_base_price_overrides_v1') || '{}');
+        // تعديلات أسعار الأصناف السحابية التي لم تتأكد من السحابة بعد (حتى لا تعيدها المزامنة للسعر القديم)
+        let pendingPriceOverrides = JSON.parse(localStorage.getItem('arex_pending_price_overrides_v1') || '{}');
+        function savePendingPriceOverrides() {
+            localStorage.setItem('arex_pending_price_overrides_v1', JSON.stringify(pendingPriceOverrides));
+        }
+        function applyPendingPriceOverrides() {
+            customItems.forEach(item => {
+                const ov = pendingPriceOverrides[String(item.id)];
+                if (ov !== undefined && Number(ov) > 0) item.price = Number(ov);
+            });
+        }
 
         function applyBasePriceOverrides() {
             baseItems.forEach(item => {
@@ -1976,8 +2218,10 @@
             document.getElementById('editPriceItemCode').textContent = item.code;
             document.getElementById('editPriceItemUnit').textContent = item.unit;
             document.getElementById('editPriceItemName').textContent = item.name;
-            document.getElementById('editPriceOldVal').textContent = `${formatNum(item.price)} ج.م`;
-            document.getElementById('editPriceNewInput').value = Number(item.price).toFixed(2);
+            const shownPrice = getEffectivePrice(item);
+            const vatNote = (!item.taxInclusive && appState.includeVat) ? ' (شامل 14%)' : '';
+            document.getElementById('editPriceOldVal').textContent = `${formatNum(shownPrice)} ج.م${vatNote}`;
+            document.getElementById('editPriceNewInput').value = Number(shownPrice).toFixed(2);
             document.getElementById('editPriceNoteInput').value = '';
 
             document.getElementById('editPriceModal').classList.remove('hidden');
@@ -2006,17 +2250,21 @@
                 return;
             }
 
+            // السعر المكتوب هو السعر الظاهر في البطاقة؛ نحوّله للسعر الأساسي (قبل الضريبة) عند تفعيل «شامل 14%»
+            const vatOn = !item.taxInclusive && appState.includeVat;
+            const newBasePrice = Number((vatOn ? newPrice / 1.14 : newPrice).toFixed(4));
             const oldPrice = Number(item.price || 0);
-            if (Math.abs(oldPrice - newPrice) < 0.01) {
+            if (Math.abs(oldPrice - newBasePrice) < 0.005) {
                 closeEditPriceModal();
+                showToast('السعر الجديد مطابق للسعر الحالي');
                 return;
             }
 
             // 1. تسجيل التغيير في سجل الأسعار القديمة
-            recordPriceChangeHistory(item, oldPrice, newPrice, note);
+            recordPriceChangeHistory(item, oldPrice, newBasePrice, note);
 
             // 2. تحديث السعر في البيانات
-            item.price = Number(newPrice.toFixed(2));
+            item.price = newBasePrice;
             const customTarget = customItems.find(i => String(i.id) === String(itemId));
 
             // 3. تحديث السعر في السلة إذا كان الصنف مضافاً بالفعل
@@ -2037,6 +2285,8 @@
 
             if (customTarget) {
                 customTarget.price = item.price;
+                pendingPriceOverrides[String(customTarget.id)] = item.price;
+                savePendingPriceOverrides();
                 setCloudIndicator('syncing');
                 try {
                     const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${customTarget.id}`, {
@@ -2049,18 +2299,28 @@
                         body: JSON.stringify({ price: customTarget.price })
                     });
                     if (!res.ok) throw new Error(`Cloud price patch failed: ${res.status}`);
-                    setCloudIndicator('online');
-                    showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(item.price)} ج.م ومزامنته سحابياً`);
+                    let patched = [];
+                    try { patched = await res.json(); } catch (_) { patched = []; }
+                    const confirmed = Array.isArray(patched) && patched.length > 0 && Math.abs(Number(patched[0].price) - item.price) < 0.005;
+                    if (confirmed) {
+                        delete pendingPriceOverrides[String(customTarget.id)];
+                        savePendingPriceOverrides();
+                        setCloudIndicator('online');
+                        showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(getEffectivePrice(item))} ج.م ومزامنته سحابياً`);
+                    } else {
+                        setCloudIndicator('offline');
+                        showToast(`✅ تم تحديث السعر على هذا الجهاز إلى ${formatNum(getEffectivePrice(item))} ج.م (لم تؤكد السحابة الحفظ)`);
+                    }
                 } catch (err) {
                     console.warn('Cloud patch failed, saved locally:', err);
                     setCloudIndicator('offline');
-                    showToast(`✅ تم تحديث السعر محلياً إلى ${formatNum(item.price)} ج.م`);
+                    showToast(`✅ تم تحديث السعر محلياً إلى ${formatNum(getEffectivePrice(item))} ج.م`);
                 }
             } else {
                 // حفظ تعديل سعر الصنف الأساسي محلياً
                 basePriceOverrides[String(item.id)] = item.price;
                 localStorage.setItem('arex_base_price_overrides_v1', JSON.stringify(basePriceOverrides));
-                showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(item.price)} ج.م وحفظه في السجل`);
+                showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(getEffectivePrice(item))} ج.م وحفظه في السجل`);
             }
 
             if (btn) {
@@ -2429,6 +2689,7 @@
         }
 
         function updateQuoteUserBadge() {
+            if (typeof applyBranding === 'function') applyBranding();
             const badge = document.getElementById('navUserBadge');
             const pubNavBadge = document.getElementById('publicQuotesNavBadge');
             const pubTabCount = document.getElementById('publicQuotesTabCount');
@@ -2651,6 +2912,7 @@
                 includeWithholdingTax: appState.includeWithholdingTax,
                 itemsCount: totals.itemsCount,
                 grandTotal: totals.grandTotal,
+                notes: (appState.quoteNotes || '').trim(),
                 lines: JSON.parse(JSON.stringify(appState.cartLines))
             };
 
@@ -2705,6 +2967,7 @@
                 includeWithholdingTax: appState.includeWithholdingTax,
                 itemsCount: totals.itemsCount,
                 grandTotal: totals.grandTotal,
+                notes: (appState.quoteNotes || '').trim(),
                 lines: JSON.parse(JSON.stringify(appState.cartLines))
             };
 
@@ -2735,7 +2998,7 @@
 
             const publicRecord = {
                 id: q.id,
-                creatorName: q.userName || (appState.currentQuoteUser ? appState.currentQuoteUser.name : 'فريق أركس ووتر'),
+                creatorName: q.userName || (appState.currentQuoteUser ? appState.currentQuoteUser.name : 'فريق PriceList'),
                 shareTitle: q.customerName,
                 customerName: q.customerName,
                 date: new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }),
@@ -2743,6 +3006,7 @@
                 includeWithholdingTax: Boolean(q.includeWithholdingTax),
                 itemsCount: q.itemsCount,
                 grandTotal: q.grandTotal,
+                notes: q.notes || '',
                 lines: JSON.parse(JSON.stringify(q.lines || []))
             };
 
@@ -2844,7 +3108,7 @@
                         <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2.5">${q.shareTitle || q.customerName}</h3>
                         <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-300">
                             <span>👤 المُعِد:</span>
-                            <span class="text-teal-700 dark:text-teal-300">${q.creatorName || 'فريق أركس ووتر'}</span>
+                            <span class="text-teal-700 dark:text-teal-300">${q.creatorName || 'فريق PriceList'}</span>
                         </div>
                         <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                             <span>عدد البنود: <strong class="text-slate-800 dark:text-slate-200">${q.itemsCount}</strong></span>
@@ -2888,6 +3152,7 @@
             saveCartLines();
             updateFloatingBar();
             document.getElementById('customerNameInput').value = q.customerName || '';
+            setQuoteNotes(q.notes || '');
             openQuoteModal();
             showToast(`📂 تم تحميل عرض السعر (${q.id}) بنجاح`);
 
@@ -2959,7 +3224,7 @@
         async function fetchCloudProducts(manualNotify = false) {
             setCloudIndicator('syncing');
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=id.desc`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&code=not.like.SYS_CHAT_*&order=id.desc`, {
                     headers: {
                         'apikey': SUPABASE_KEY,
                         'Content-Type': 'application/json'
@@ -2983,6 +3248,16 @@
                     status: r.status || 'pending',
                     createdAt: r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : ''
                 }));
+                // لا نسمح للمزامنة بإرجاع سعر عدّلناه ولم تؤكده السحابة بعد
+                customItems.forEach(it => {
+                    const ov = pendingPriceOverrides[String(it.id)];
+                    if (ov === undefined) return;
+                    if (Math.abs(Number(it.price) - Number(ov)) < 0.005) {
+                        delete pendingPriceOverrides[String(it.id)];
+                    }
+                });
+                savePendingPriceOverrides();
+                applyPendingPriceOverrides();
 
                 const cloudUsers = [];
                 const cloudPersonalQuotes = [];
@@ -3026,6 +3301,10 @@
 
                 if (appState.currentQuoteUser) {
                     const refreshedUser = appState.quoteUsers.find(u => String(u.password) === String(appState.currentQuoteUser.password) || String(u.id) === String(appState.currentQuoteUser.id));
+                    if (refreshedUser && appState.currentQuoteUser.brandName !== undefined && refreshedUser.brandName === undefined) {
+                        refreshedUser.brandName = appState.currentQuoteUser.brandName;
+                        refreshedUser.brandLogo = appState.currentQuoteUser.brandLogo;
+                    }
                     if (refreshedUser) {
                         appState.currentQuoteUser = refreshedUser;
                         sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(refreshedUser));
@@ -3225,20 +3504,408 @@
                 suppliers.map(s => `<option value="${s}" ${currentVal === s ? 'selected' : ''}>${s}</option>`).join('');
         }
 
+
+        function openSideMenu() { document.body.classList.add('bx-menu-open'); }
+        function closeSideMenu() { document.body.classList.remove('bx-menu-open'); }
+        document.addEventListener('click', function (e) {
+            if (!document.body.classList.contains('bx-menu-open')) return;
+            const box = document.getElementById('headerActions');
+            if (box && box.contains(e.target) && e.target.closest('button') && !e.target.closest('.bx-drawer-head')) {
+                setTimeout(closeSideMenu, 50);
+            }
+        });
+        (function syncMenuCartBadge() {
+            const src = document.getElementById('headerCartCount');
+            const dst = document.getElementById('menuCartBadge');
+            if (!src || !dst) return;
+            const upd = () => { dst.textContent = src.textContent; };
+            new MutationObserver(upd).observe(src, { childList: true, characterData: true, subtree: true });
+            upd();
+        })();
+
+
+        // =====================================================================
+        // هوية الشركة لكل مستخدم (الاسم + الشعار) — محفوظة سحابياً مع حساب المستخدم
+        // =====================================================================
+        const DEFAULT_LOGO_HTML = document.getElementById('brandLogoBox') ? document.getElementById('brandLogoBox').innerHTML : '';
+        let brandDraftLogo = null; // null = بدون تغيير، '' = إزالة، نص = شعار جديد
+
+        function getBrand() {
+            const u = appState.currentQuoteUser;
+            return {
+                name: (u && u.brandName ? String(u.brandName).trim() : ''),
+                logo: (u && u.brandLogo ? String(u.brandLogo) : '')
+            };
+        }
+
+        function applyBranding() {
+            const b = getBrand();
+            const h1 = document.getElementById('brandNameH1');
+            const en = document.getElementById('brandSubEn');
+            const box = document.getElementById('brandLogoBox');
+            if (h1) h1.textContent = b.name || 'PriceList';
+            if (en) en.classList.add('hidden');
+            if (box) {
+                box.innerHTML = b.logo
+                    ? '<img src="' + b.logo + '" alt="" style="width:100%;height:100%;object-fit:cover;">'
+                    : DEFAULT_LOGO_HTML;
+            }
+            const pn = document.getElementById('printBrandName');
+            const pl = document.getElementById('printBrandLogo');
+            if (pn) pn.textContent = b.name || 'PriceList';
+            if (pl) {
+                if (b.logo) { pl.src = b.logo; pl.classList.remove('hidden'); }
+                else { pl.removeAttribute('src'); pl.classList.add('hidden'); }
+            }
+            document.title = (b.name || 'PriceList') + ' - منظومة الكتالوجات وعروض الأسعار';
+        }
+
+        function renderBrandPreview(logo) {
+            const prev = document.getElementById('brandPreviewBox');
+            if (!prev) return;
+            prev.innerHTML = logo
+                ? '<img src="' + logo + '" alt="" style="width:100%;height:100%;object-fit:cover;">'
+                : DEFAULT_LOGO_HTML;
+        }
+
+        function openBrandModal() {
+            const u = appState.currentQuoteUser;
+            if (!u) {
+                showToast('سجّل الدخول من «عروضي» أولاً لتخصيص اسم الشركة والشعار الخاص بحسابك');
+                openMyQuotesView('personal');
+                return;
+            }
+            brandDraftLogo = null;
+            document.getElementById('brandNameInput').value = u.brandName || '';
+            document.getElementById('brandLogoFile').value = '';
+            document.getElementById('brandOwnerNote').textContent = 'هذه الهوية خاصة بحسابك (' + u.name + ') وتظهر في الشريط العلوي وعروض الأسعار والطباعة، وتُحفظ سحابياً.';
+            renderBrandPreview(u.brandLogo || '');
+            document.getElementById('brandModal').classList.remove('hidden');
+        }
+
+        function closeBrandModal() {
+            document.getElementById('brandModal').classList.add('hidden');
+        }
+
+        function clearBrandLogoDraft() {
+            brandDraftLogo = '';
+            document.getElementById('brandLogoFile').value = '';
+            renderBrandPreview('');
+        }
+
+        function onBrandLogoPicked(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!/^image\//.test(file.type)) { showToast('اختر ملف صورة صالح'); return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 160;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size; canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const ratio = Math.min(size / img.width, size / img.height);
+                    const w = img.width * ratio, h = img.height * ratio;
+                    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+                    let data = canvas.toDataURL('image/png');
+                    if (data.length > 70000) {
+                        const c2 = document.createElement('canvas');
+                        c2.width = size; c2.height = size;
+                        const x2 = c2.getContext('2d');
+                        x2.fillStyle = '#ffffff'; x2.fillRect(0, 0, size, size);
+                        x2.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+                        data = c2.toDataURL('image/jpeg', 0.82);
+                    }
+                    brandDraftLogo = data;
+                    renderBrandPreview(data);
+                };
+                img.onerror = () => showToast('تعذر قراءة الصورة');
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveBrandSettings(e) {
+            e.preventDefault();
+            const cur = appState.currentQuoteUser;
+            if (!cur) { closeBrandModal(); return; }
+            const user = appState.quoteUsers.find(u => String(u.id) === String(cur.id) || String(u.password) === String(cur.password)) || cur;
+            user.brandName = document.getElementById('brandNameInput').value.trim().slice(0, 40);
+            if (brandDraftLogo !== null) user.brandLogo = brandDraftLogo;
+            if (!appState.quoteUsers.includes(user)) appState.quoteUsers.push(user);
+            localStorage.setItem('arex_quote_users_v1', JSON.stringify(appState.quoteUsers));
+            appState.currentQuoteUser = user;
+            sessionStorage.setItem('arex_active_quote_user_v1', JSON.stringify(user));
+            applyBranding();
+            closeBrandModal();
+            showToast('⏳ جاري حفظ هوية الشركة...');
+            const ok = await syncUserAccountToCloud(user);
+            showToast(ok ? '✅ تم حفظ اسم الشركة والشعار ومزامنتهما سحابياً' : '⚠️ تم الحفظ على هذا الجهاز فقط — تعذرت المزامنة السحابية');
+        }
+
+        // =====================================================================
+        // الشات الجماعي — الرسائل محفوظة سحابياً ومشتركة بين كل المستخدمين
+        // =====================================================================
+        const CHAT_CODE_PREFIX = 'SYS_CHAT_';
+        const chatState = {
+            messages: JSON.parse(localStorage.getItem('arex_chat_cache_v1') || '[]'),
+            open: false,
+            timer: null,
+            lastSeen: Number(localStorage.getItem('arex_chat_last_seen_v1') || 0),
+            failed: {},
+            guestId: localStorage.getItem('arex_chat_guest_id_v1') || ('g_' + Math.random().toString(36).slice(2, 10))
+        };
+        localStorage.setItem('arex_chat_guest_id_v1', chatState.guestId);
+
+        function chatIdentity() {
+            const u = appState.currentQuoteUser;
+            if (u) return { uid: String(u.id || u.password), name: u.brandName ? (u.name + ' • ' + u.brandName) : u.name };
+            let nm = localStorage.getItem('arex_chat_guest_name_v1') || '';
+            return { uid: chatState.guestId, name: nm };
+        }
+
+        async function chatFetch() {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,code,name&code=like.${CHAT_CODE_PREFIX}*&order=id.desc&limit=150`, {
+                    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('chat fetch ' + res.status);
+                const rows = await res.json();
+                const list = [];
+                rows.forEach(r => {
+                    try {
+                        const m = decodeSysPayload(r.name);
+                        if (m && m.text) list.push({ id: Number(r.id), code: r.code, text: String(m.text), uid: String(m.uid || ''), name: String(m.sender || 'مستخدم'), ts: Number(m.ts || 0) });
+                    } catch (_) {}
+                });
+                list.sort((a, b) => a.id - b.id);
+                // أبقِ الرسائل التي لم تصل للسحابة بعد
+                const cloudIds = new Set(list.map(m => m.id));
+                chatState.messages.filter(m => m.pending && !cloudIds.has(m.id)).forEach(m => list.push(m));
+                chatState.messages = list;
+                localStorage.setItem('arex_chat_cache_v1', JSON.stringify(list.filter(m => !m.pending).slice(-150)));
+                const st = document.getElementById('chatStatusLine');
+                if (st) st.textContent = 'رسائل مشتركة بين كل المستخدمين';
+                chatAfterUpdate();
+            } catch (err) {
+                const st = document.getElementById('chatStatusLine');
+                if (st) st.textContent = 'تعذر الاتصال — يتم عرض آخر الرسائل المحفوظة';
+            }
+        }
+
+        function chatUnreadCount() {
+            const me = chatIdentity().uid;
+            return chatState.messages.filter(m => m.uid !== me && m.ts > chatState.lastSeen).length;
+        }
+
+        function chatAfterUpdate() {
+            if (chatState.open) {
+                const newest = chatState.messages.reduce((mx, m) => Math.max(mx, m.ts || 0), 0);
+                if (newest) { chatState.lastSeen = newest; localStorage.setItem('arex_chat_last_seen_v1', String(newest)); }
+                renderChat();
+            }
+            const badge = document.getElementById('chatUnreadBadge');
+            if (badge) {
+                const n = chatState.open ? 0 : chatUnreadCount();
+                badge.textContent = n > 99 ? '99+' : n;
+                badge.classList.toggle('hidden', n === 0);
+            }
+        }
+
+        function chatTime(ts) {
+            if (!ts) return '';
+            return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderChat() {
+            const box = document.getElementById('chatList');
+            if (!box) return;
+            const me = chatIdentity().uid;
+            const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+            if (chatState.messages.length === 0) {
+                box.innerHTML = '<div class="text-center text-sm font-bold text-slate-500 py-10">لا توجد رسائل بعد — ابدأ المحادثة 👋</div>';
+                return;
+            }
+            box.innerHTML = chatState.messages.map(m => {
+                const mine = m.uid === me;
+                const meta = '<div class="bx-msg-meta"><span>' + (mine ? 'أنت' : escHtml(m.name)) + '</span><span>' + chatTime(m.ts) + (m.pending ? ' ⏳' : '') + (chatState.failed[m.id] ? ' ⚠️' : '') + '</span></div>';
+                const del = (mine && !m.pending) ? ' <button type="button" onclick="deleteChatMessage(' + m.id + ')" style="font-size:10px;font-weight:900;color:#be123c;margin-top:2px">حذف</button>' : '';
+                const retry = chatState.failed[m.id] ? ' <button type="button" onclick="retryChatMessage(' + m.id + ')" style="font-size:11px;font-weight:900;color:#be123c">إعادة المحاولة</button>' : '';
+                return '<div class="bx-msg ' + (mine ? 'bx-msg-me' : 'bx-msg-other') + '">' + meta + '<div>' + escHtml(m.text) + '</div>' + del + retry + '</div>';
+            }).join('');
+            if (nearBottom || chatState.justOpened) { box.scrollTop = box.scrollHeight; chatState.justOpened = false; }
+        }
+
+        function openChat() {
+            document.getElementById('chatModal').classList.remove('hidden');
+            chatState.open = true;
+            chatState.justOpened = true;
+            renderChat();
+            chatAfterUpdate();
+            chatFetch();
+            const inp = document.getElementById('chatInput');
+            if (inp) setTimeout(() => inp.focus(), 150);
+            if (typeof closeSideMenu === 'function') closeSideMenu();
+        }
+
+        function closeChat() {
+            document.getElementById('chatModal').classList.add('hidden');
+            chatState.open = false;
+            chatAfterUpdate();
+        }
+
+        async function postChatMessage(msg) {
+            const payload = { text: msg.text, uid: msg.uid, sender: msg.name, ts: msg.ts };
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                    body: JSON.stringify({
+                        id: msg.id,
+                        code: CHAT_CODE_PREFIX + msg.id,
+                        name: 'SYSB64:' + encodeSysPayload(payload),
+                        price: 0, unit: 'sys', cat: SYS_SYNC_CATEGORY, supplier: 'system_sync', is_inclusive: false, status: 'approved'
+                    })
+                });
+                if (!res.ok) throw new Error('chat post ' + res.status);
+                delete chatState.failed[msg.id];
+                msg.pending = false;
+                chatFetch();
+            } catch (err) {
+                chatState.failed[msg.id] = true;
+                renderChat();
+                showToast('⚠️ تعذر إرسال الرسالة — اضغط «إعادة المحاولة»');
+            }
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = (input.value || '').trim();
+            if (!text) return;
+            let ident = chatIdentity();
+            if (!ident.name) {
+                const nm = (prompt('اكتب اسمك ليظهر في الشات:') || '').trim().slice(0, 30);
+                if (!nm) return;
+                localStorage.setItem('arex_chat_guest_name_v1', nm);
+                ident = chatIdentity();
+            }
+            const msg = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), text, uid: ident.uid, name: ident.name, ts: Date.now(), pending: true };
+            chatState.messages.push(msg);
+            input.value = '';
+            chatState.justOpened = true;
+            renderChat();
+            postChatMessage(msg);
+        }
+
+        function retryChatMessage(id) {
+            const msg = chatState.messages.find(m => m.id === id);
+            if (!msg) return;
+            delete chatState.failed[id];
+            renderChat();
+            postChatMessage(msg);
+        }
+
+        async function deleteChatMessage(id) {
+            const msg = chatState.messages.find(m => m.id === id);
+            if (!msg) return;
+            chatState.messages = chatState.messages.filter(m => m.id !== id);
+            renderChat();
+            try {
+                await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?code=eq.${encodeURIComponent(CHAT_CODE_PREFIX + id)}`, {
+                    method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }
+                });
+            } catch (_) {}
+            chatFetch();
+        }
+
+        function startChatPolling() {
+            const tick = () => {
+                if (document.hidden) return;
+                chatFetch();
+            };
+            setInterval(() => { if (chatState.open) tick(); }, 7000);
+            setInterval(() => { if (!chatState.open) tick(); }, 45000);
+            setTimeout(tick, 1500);
+        }
+
+
+        // =====================================================================
+        // ملاحظات عرض السعر (تظهر في الطباعة وملف PDF والواتساب)
+        // =====================================================================
+        appState.quoteNotes = localStorage.getItem('arex_quote_notes_v1') || '';
+
+        function syncQuoteNotesUI() {
+            const ta = document.getElementById('quoteGeneralNotes');
+            if (ta && ta.value !== appState.quoteNotes) ta.value = appState.quoteNotes;
+            const pr = document.getElementById('quoteNotesPrint');
+            if (pr) {
+                const txt = (appState.quoteNotes || '').trim();
+                pr.textContent = txt ? ('ملاحظات: ' + txt) : '';
+                pr.classList.toggle('has', !!txt);
+            }
+        }
+
+        function setQuoteNotes(val) {
+            appState.quoteNotes = String(val || '');
+            localStorage.setItem('arex_quote_notes_v1', appState.quoteNotes);
+            syncQuoteNotesUI();
+        }
+
+        function onQuoteNotesInput(val) {
+            appState.quoteNotes = String(val || '');
+            localStorage.setItem('arex_quote_notes_v1', appState.quoteNotes);
+            syncQuoteNotesUI();
+        }
+
+        window.addEventListener('beforeprint', () => {
+            const modal = document.getElementById('quoteModal');
+            if (modal && !modal.classList.contains('hidden')) renderQuoteTable();
+            syncQuoteNotesUI();
+        });
+
         function toggleFavFilter() {
             appState.onlyFavorites = !appState.onlyFavorites;
             const btn = document.getElementById('favFilterBtn');
-            const star = document.getElementById('favFilterStar');
-            if (appState.onlyFavorites) {
-                btn.classList.add('border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50', 'text-amber-700', 'dark:text-amber-300');
-                star.classList.remove('text-slate-400');
-                star.classList.add('text-amber-500');
-            } else {
-                btn.classList.remove('border-amber-400', 'bg-amber-50', 'dark:bg-amber-950/50', 'text-amber-700', 'dark:text-amber-300');
-                star.classList.add('text-slate-400');
-                star.classList.remove('text-amber-500');
-            }
+            if (btn) btn.classList.toggle('bx-on', appState.onlyFavorites);
             renderCatalogItems();
+        }
+
+        function toggleFilterPanel() {
+            const panel = document.getElementById('bxFilterPanel');
+            const btn = document.getElementById('bxFilterBtn');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (btn) btn.classList.toggle('bx-on', !panel.classList.contains('hidden'));
+        }
+
+        function setCatalogSort(mode) {
+            appState.sortMode = mode || 'relevance';
+            renderCatalogItems();
+        }
+
+        function setPriceRange(key) {
+            appState.priceRange = key || 'all';
+            document.querySelectorAll('#bxPriceChips .bx-chip').forEach(ch => {
+                ch.classList.toggle('bx-on', ch.dataset.range === appState.priceRange);
+            });
+            renderCatalogItems();
+        }
+
+        function bxPriceInRange(price, key) {
+            switch (key) {
+                case 'lt500': return price < 500;
+                case '500_2000': return price >= 500 && price <= 2000;
+                case '2000_10000': return price > 2000 && price <= 10000;
+                case 'gt10000': return price > 10000;
+                default: return true;
+            }
+        }
+
+        function bxMoney(n) {
+            const v = Number(n || 0);
+            return v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
         }
 
         function toggleVatMode() {
@@ -3313,7 +3980,25 @@
                 );
             }
 
-            if (countBadge) countBadge.textContent = `${filtered.length} صنف`;
+            if (appState.priceRange && appState.priceRange !== 'all') {
+                filtered = filtered.filter(i => bxPriceInRange(getEffectivePrice(i), appState.priceRange));
+            }
+
+            const bxDiscountPct = (i) => {
+                const eff = getEffectivePrice(i);
+                if (!(eff > 0)) return 0;
+                const w = getWebPriceInfo(i).webPrice;
+                const webEff = (!i.taxInclusive && appState.includeVat) ? w * 1.14 : w;
+                return ((webEff - eff) / eff) * 100;
+            };
+            if (appState.sortMode === 'price_asc') filtered.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
+            else if (appState.sortMode === 'price_desc') filtered.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
+            else if (appState.sortMode === 'discount') filtered.sort((a, b) => bxDiscountPct(b) - bxDiscountPct(a));
+            else if (appState.sortMode === 'name') filtered.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+
+            if (countBadge) countBadge.textContent = `${filtered.length} منتج`;
+            const favBadge = document.getElementById('favCountBadge');
+            if (favBadge) favBadge.textContent = appState.favorites.length;
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
@@ -3497,7 +4182,7 @@
                     const unitPrice = getLineEffectiveUnitPrice(line, item);
                     const rowTotal = unitPrice * Number(line.qty || 0);
                     const isPipe = item.category === 'pipes' || item.unit === 'بالمتر';
-                    const pipeHint = isPipe ? `<div class="text-[11px] text-teal-600 dark:text-teal-400 font-bold mt-0.5">(${(Number(line.qty || 0) / 6).toFixed(2)} ماسورة × 6م)</div>` : '';
+                    const pipeHint = isPipe ? `<div class="bx-screen-only text-[11px] text-teal-600 dark:text-teal-400 font-bold mt-0.5">(${(Number(line.qty || 0) / 6).toFixed(2)} ماسورة × 6م)</div>` : '';
 
                     return `
                         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
@@ -3506,6 +4191,7 @@
                             <td class="p-2">
                                 <div class="font-black text-slate-900 dark:text-white">${item.name}</div>
                                 <div class="text-[11px] text-slate-400 font-semibold">${item.unit} • ${item.supplier || ''}</div>
+                                ${line.note ? `<div class="bx-print-note">ملاحظة: ${escHtml(line.note)}</div>` : ''}
                                 <input type="text" value="${(line.note || '').replace(/"/g, '&quot;')}" oninput="updateLineNote('${line.lineId}', this.value)" placeholder="ملاحظة على هذا السطر (اختياري)..." class="mt-1 w-full h-7 px-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500">
                             </td>
                             <td class="p-2 text-center">
@@ -3531,6 +4217,7 @@
             document.getElementById('quoteWithholdingTotal').textContent = `- ${formatNum(totals.withholdingAmount)} ج.م`;
             document.getElementById('quoteGrandTotal').textContent = `${formatNum(totals.grandTotal)} ج.م`;
             updateQuoteNumberDisplay();
+            syncQuoteNotesUI();
         }
 
         function updateLineQty(lineId, val) {
@@ -3578,6 +4265,7 @@
         }
 
         function clearCart() {
+            setQuoteNotes('');
             appState.cartLines = [];
             saveCartLines();
             updateFloatingBar();
@@ -3593,6 +4281,7 @@
 
         function cancelAndClearCart() {
             if (appState.cartLines.length === 0) return;
+            setQuoteNotes('');
             appState.cartLines = [];
             saveCartLines();
             updateFloatingBar();
@@ -3651,7 +4340,7 @@
                 taxSummary += `خصم ضريبة الخصم والتحصيل (1%): *- ${formatNum(totals.withholdingAmount)} ج.م*\n`;
             }
 
-            return `*عرض سعر — أركس ووتر (Arex Water)*\n` +
+            return `*عرض سعر — ${getBrand().name || 'PriceList'}*\n` +
                 `رقم العرض: *${quoteNum}*\n` +
                 `العميل / المشروع: *${customer}*\n` +
                 `التاريخ: ${dateStr}\n` +
@@ -3660,6 +4349,7 @@
                 `------------------------\n` +
                 `${taxSummary}` +
                 `*الإجمالي النهائي: ${formatNum(totals.grandTotal)} ج.م*` +
+                ((appState.quoteNotes || '').trim() ? `\n\nملاحظات: ${appState.quoteNotes.trim()}` : '') +
                 (extraHint ? `\n\n${extraHint}` : '');
         }
 
@@ -3675,7 +4365,7 @@
                 const uPrice = getLineEffectiveUnitPrice(line, item);
                 const total = uPrice * Number(line.qty || 0);
                 const noteHtml = line.note
-                    ? `<div style="font-size:11px;color:#0369a1;margin-top:2px;font-weight:700;">ملاحظة: ${line.note}</div>`
+                    ? `<div style="font-size:11px;color:#0369a1;margin-top:2px;font-weight:700;">ملاحظة: ${escHtml(line.note)}</div>`
                     : '';
 
                 return `
@@ -3702,8 +4392,7 @@
             wrapper.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0284c7;padding-bottom:14px;margin-bottom:18px;">
                     <div>
-                        <div style="font-size:24px;font-weight:900;color:#0284c7;line-height:1.2;">أركس ووتر (Arex Water)</div>
-                        <div style="font-size:12px;font-weight:700;color:#475569;margin-top:4px;">منظومة الكتالوجات وعروض الأسعار — توريد مهمات ومواسير وطلمبات المياه</div>
+                        <div style="display:flex;align-items:center;gap:10px;">${getBrand().logo ? `<img src="${getBrand().logo}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;">` : ''}<div style="font-size:24px;font-weight:900;color:#0284c7;line-height:1.2;">${escHtml(getBrand().name || 'PriceList')}</div></div>
                     </div>
                     <div style="text-align:left;">
                         <div style="display:inline-block;padding:5px 12px;border-radius:10px;background:#e0f2fe;color:#0369a1;font-weight:900;font-size:13px;">${quoteNum}</div>
@@ -3733,10 +4422,8 @@
                 </table>
 
                 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-top:1px solid #cbd5e1;padding-top:14px;">
-                    <div style="font-size:11px;color:#475569;line-height:1.7;max-width:340px;">
-                        <div>• رقم عرض السعر: <strong>${quoteNum}</strong></div>
-                        <div>• جميع الأسعار محددة بالجنيه المصري (ج.م).</div>
-                        <div>• الطول القياسي للعود في مواسير UPVC هو 6 أمتار.</div>
+                    <div style="font-size:11.5px;color:#0f172a;line-height:1.8;max-width:340px;">
+                        ${(appState.quoteNotes || '').trim() ? `<div style="font-weight:900;margin-bottom:2px;">ملاحظات:</div><div style="white-space:pre-wrap;font-weight:700;">${escHtml(appState.quoteNotes.trim())}</div>` : ''}
                     </div>
                     <div style="width:290px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:12px;">
                         <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-weight:700;">
@@ -3843,7 +4530,7 @@
                     if (navigator.canShare && navigator.share && navigator.canShare({ files: [pdfFile] })) {
                         try {
                             await navigator.share({
-                                title: `عرض سعر أركس ووتر (${quoteNum})`,
+                                title: `عرض سعر PriceList (${quoteNum})`,
                                 text: buildQuoteSummaryText('مرفق ملف عرض السعر بصيغة PDF.'),
                                 files: [pdfFile]
                             });
@@ -4715,7 +5402,7 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
         function bxCartRow(item, qty, isPipe) {
             const id = escHtml(item.id);
             if (qty <= 0) {
-                const label = isPipe ? 'أضف لعرض السعر (عود 6م)' : 'أضف لعرض السعر';
+                const label = 'أضف لعرض<br>السعر';
                 return '<button type="button" onclick="updateCartQty(\'' + id + '\', ' + (isPipe ? 6 : 1) + ')" class="bx-btn bx-btn-y">' + BX_ICONS.cart + '<span>' + label + '</span></button>';
             }
             const pipes = isPipe ? '<div class="bx-pipes" style="margin-bottom:8px">' +
@@ -4747,12 +5434,12 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
             const absPct = Math.abs(pct).toFixed(0);
 
             let cmp;
-            if (pct >= 0.5) cmp = '<div class="bx-tag bx-green">' + BX_ICONS.down + '<span class="t">سعرنا أرخص ' + absPct + '% من الإنترنت</span></div>';
-            else if (pct <= -0.5) cmp = '<div class="bx-tag bx-red">' + BX_ICONS.up + '<span class="t">الإنترنت أرخص ' + absPct + '% من سعرنا</span></div>';
+            if (pct >= 0.5) cmp = '<div class="bx-tag bx-green">' + BX_ICONS.down + '<span class="t">أرخص ' + absPct + '% من السوق</span></div>';
+            else if (pct <= -0.5) cmp = '<div class="bx-tag bx-red">' + BX_ICONS.up + '<span class="t">السوق أرخص ' + absPct + '%</span></div>';
             else cmp = '<div class="bx-tag bx-gray">' + BX_ICONS.eq + '<span class="t">مطابق لسعر الإنترنت</span></div>';
 
             const burst = pct >= 1 ? '<div class="bx-burst">' + bxBurstSvg() + '<span>-' + absPct + '%</span></div>' : '';
-            const oldPrice = pct >= 1 ? '<span class="bx-old">' + formatNum(webEff) + ' ج.م</span>' : '';
+            const oldPrice = pct >= 1 ? '<span class="bx-old">' + bxMoney(webEff) + ' ج.م</span>' : '';
 
             const histReal = (appState.priceHistoryMap[String(item.id)] || []);
             let sparkBlock;
@@ -4778,13 +5465,14 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                 '<div class="bx-body">' +
                     '<div class="bx-cat">' + escHtml(catName) + '</div>' +
                     '<div class="bx-name" onclick="openProductPage(\'' + id + '\')" title="' + escHtml(item.name) + '">' + escHtml(item.name) + '</div>' +
-                    '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="bx-price">' + formatNum(effPrice) + ' ج.م</span>' + oldPrice + '</div>' +
-                    '<div class="bx-avg" style="margin-top:-4px">لكل ' + escHtml(item.unit) + ' • ' + (item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'غير شامل الضريبة') + '</div>' +
+                    (item.code ? '<div class="bx-code">' + escHtml(item.code) + '</div>' : '') +
+                    '<div class="bx-prow"><span class="bx-price">' + bxMoney(effPrice) + ' ج.م</span>' + oldPrice + '</div>' +
+                    '<div class="bx-avg" style="margin-top:-4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + (item.taxInclusive || appState.includeVat ? 'شامل الضريبة' : 'غير شامل الضريبة') + '">لكل ' + escHtml(item.unit) + (item.taxInclusive || appState.includeVat ? ' • شامل ض.' : '') + '</div>' +
                     cmp +
                     '<div class="bx-tag bx-yellow" title="المورد">' + BX_ICONS.truck + '<span class="t">' + escHtml(item.supplier || 'مورد غير محدد') + '</span></div>' +
-                    sparkBlock +
+                    '<div class="bx-hist">' + sparkBlock + '</div>' +
                     '<div class="bx-actions">' + bxCartRow(item, qty, isPipe) +
-                        '<button type="button" onclick="openEditPriceModal(\'' + id + '\')" class="bx-btn bx-btn-w" >' + BX_ICONS.edit + '<span>تعديل السعر</span></button>' +
+                        '<button type="button" onclick="openEditPriceModal(\'' + id + '\')" class="bx-btn bx-btn-w" >' + BX_ICONS.edit + '<span>تعديل<br>السعر</span></button>' +
                     '</div>' +
                 '</div></div>';
         }
@@ -5183,7 +5871,9 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
             updateQuoteUserBadge();
             renderHomeCatalogs();
             updateFloatingBar();
+            applyBranding();
             fetchCloudProducts(false);
+            startChatPolling();
             setTimeout(() => {
                 startTenSecondInstallNotification();
             }, 400);
