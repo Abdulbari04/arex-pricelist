@@ -91,7 +91,7 @@
                 padding: 0 !important;
                 overflow: visible !important;
             }
-            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #webPriceModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, #pdfRenderStage, .no-print {
+            header, main, footer, #floatingCartBar, #toastBox, #priceHistoryModal, #editPriceModal, #webPriceModal, #quickSaveAuthModal, #publicShareModal, #installNotificationBanner, #installGuideModal, #pdfRenderStage, .no-print {
                 display: none !important;
             }
             #quoteModal {
@@ -839,6 +839,47 @@
             <div id="priceHistoryBody" class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <!-- تفاصيل المنتج وتاريخ الأسعار -->
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل سعر المنتج مباشرة -->
+    <div id="editPriceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">✏️</span>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">تعديل سعر المنتج</h3>
+                </div>
+                <button type="button" onclick="closeEditPriceModal()" class="w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-700 hover:bg-rose-500 hover:text-white flex items-center justify-center font-black transition">✕</button>
+            </div>
+            <form onsubmit="submitQuickPriceEdit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editPriceItemId">
+                <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="editPriceItemCode" class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-xs font-black text-sky-700 dark:text-sky-300"></span>
+                        <span id="editPriceItemUnit" class="text-xs font-extrabold text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                    <h4 id="editPriceItemName" class="text-sm font-black text-slate-900 dark:text-white mt-1.5"></h4>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
+                        السعر الحالي: <strong id="editPriceOldVal" class="text-sky-600 dark:text-sky-400"></strong>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">السعر الجديد (ج.م) *</label>
+                    <input type="number" step="0.01" min="0.01" id="editPriceNewInput" required class="w-full h-11 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-black text-sky-600 dark:text-sky-400 outline-none focus:border-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">سبب التعديل / المرجع (اختياري)</label>
+                    <input type="text" id="editPriceNoteInput" placeholder="مثال: تحديث قائمة المورد الجديدة..." class="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold outline-none focus:border-sky-500">
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="submit" id="saveQuickPriceBtn" class="flex-1 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow transition">💾 حفظ وتحديث السعر</button>
+                    <button type="button" onclick="closeEditPriceModal()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-sm transition">إلغاء</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1835,6 +1876,125 @@
 
         function closePriceHistoryModal() {
             document.getElementById('priceHistoryModal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // تعديل سعر المنتج مباشرة وحفظه محلياً وسحابياً وفي سجل الأسعار
+        // =====================================================================
+        let basePriceOverrides = JSON.parse(localStorage.getItem('arex_base_price_overrides_v1') || '{}');
+
+        function applyBasePriceOverrides() {
+            baseItems.forEach(item => {
+                const ov = basePriceOverrides[String(item.id)];
+                if (ov !== undefined && !isNaN(Number(ov)) && Number(ov) > 0) {
+                    item.price = Number(ov);
+                }
+            });
+        }
+        applyBasePriceOverrides();
+
+        function openEditPriceModal(itemId) {
+            const item = findItemById(itemId);
+            if (!item) return;
+
+            document.getElementById('editPriceItemId').value = item.id;
+            document.getElementById('editPriceItemCode').textContent = item.code;
+            document.getElementById('editPriceItemUnit').textContent = item.unit;
+            document.getElementById('editPriceItemName').textContent = item.name;
+            document.getElementById('editPriceOldVal').textContent = `${formatNum(item.price)} ج.م`;
+            document.getElementById('editPriceNewInput').value = Number(item.price).toFixed(2);
+            document.getElementById('editPriceNoteInput').value = '';
+
+            document.getElementById('editPriceModal').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('editPriceNewInput');
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }, 60);
+        }
+
+        function closeEditPriceModal() {
+            document.getElementById('editPriceModal').classList.add('hidden');
+        }
+
+        async function submitQuickPriceEdit(e) {
+            e.preventDefault();
+            const itemId = document.getElementById('editPriceItemId').value;
+            const newPrice = parseFloat(document.getElementById('editPriceNewInput').value);
+            const note = document.getElementById('editPriceNoteInput').value.trim() || 'تعديل سريع للسعر من الكتالوج';
+
+            const item = findItemById(itemId);
+            if (!item || isNaN(newPrice) || newPrice <= 0) {
+                showToast('أدخل سعراً صحيحاً أكبر من الصفر');
+                return;
+            }
+
+            const oldPrice = Number(item.price || 0);
+            if (Math.abs(oldPrice - newPrice) < 0.01) {
+                closeEditPriceModal();
+                return;
+            }
+
+            // 1. تسجيل التغيير في سجل الأسعار القديمة
+            recordPriceChangeHistory(item, oldPrice, newPrice, note);
+
+            // 2. تحديث السعر في البيانات
+            item.price = Number(newPrice.toFixed(2));
+            const customTarget = customItems.find(i => String(i.id) === String(itemId));
+
+            // 3. تحديث السعر في السلة إذا كان الصنف مضافاً بالفعل
+            appState.cartLines.forEach(line => {
+                if (String(line.itemId) === String(itemId)) {
+                    line.customBasePrice = item.price;
+                }
+            });
+            saveCartLines();
+            updateFloatingBar();
+
+            const btn = document.getElementById('saveQuickPriceBtn');
+            const origText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ جاري الحفظ...';
+            }
+
+            if (customTarget) {
+                customTarget.price = item.price;
+                setCloudIndicator('syncing');
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${customTarget.id}`, {
+                        method: 'PATCH',
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=representation'
+                        },
+                        body: JSON.stringify({ price: customTarget.price })
+                    });
+                    if (!res.ok) throw new Error(`Cloud price patch failed: ${res.status}`);
+                    setCloudIndicator('online');
+                    showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(item.price)} ج.م ومزامنته سحابياً`);
+                } catch (err) {
+                    console.warn('Cloud patch failed, saved locally:', err);
+                    setCloudIndicator('offline');
+                    showToast(`✅ تم تحديث السعر محلياً إلى ${formatNum(item.price)} ج.م`);
+                }
+            } else {
+                // حفظ تعديل سعر الصنف الأساسي محلياً
+                basePriceOverrides[String(item.id)] = item.price;
+                localStorage.setItem('arex_base_price_overrides_v1', JSON.stringify(basePriceOverrides));
+                showToast(`✅ تم تحديث سعر (${item.code}) إلى ${formatNum(item.price)} ج.م وحفظه في السجل`);
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+
+            syncItemsStorage();
+            closeEditPriceModal();
         }
 
         function getWebPriceInfo(item) {
@@ -3205,6 +3365,7 @@
                             <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-bold">
                                 <span class="truncate max-w-[145px]">المورد: ${item.supplier || 'غير محدد'}</span>
                                 <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openEditPriceModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 text-[11px] font-black transition">✏️ تعديل السعر</button>
                                     <button type="button" onclick="openWebPriceModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/70 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 text-[11px] font-black transition">🌐 سعر الإنترنت</button>
                                     <button type="button" onclick="openPriceHistoryModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">🕒 سجل الأسعار</button>
                                 </div>
