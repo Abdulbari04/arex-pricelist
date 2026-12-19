@@ -514,3 +514,54 @@ html.dark .stk-tbl-wrap { background:#1e293b; border-color:#64748b; } html.dark 
 .stk-tbl .subrow .x { margin-inline-start:auto; }
 .stk-tbl tbody tr:not(.sub) td { border-bottom:0 !important; padding-top:9px; }
 html.dark .stk-tbl .subrow .who { background:#0f172a; color:#f1f5f9; border-color:#64748b; } html.dark .stk-tbl .subrow { color:#cbd5e1; }
+
+/* ===== صفحات مستقلة: المخازن + الاستيراد (v2.43) ===== */
+.stk-sheet.stk-page { max-width:none; min-height:62vh; border:3px solid #111827; border-radius:22px; box-shadow:5px 5px 0 #111827; overflow:hidden; }
+.stk-page .stk-body { overflow:visible; }
+html.dark .stk-sheet.stk-page { border-color:#64748b; box-shadow:5px 5px 0 #020617; }
+.stk-page .stk-head { gap:8px; flex-wrap:wrap; }
+.stk-page .stk-title { min-width:0; }
+.pg-back { display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 14px 0 10px; border:3px solid #111827; border-radius:14px; background:#fff7e6; box-shadow:3px 3px 0 #111827; font-weight:900; font-size:14px; color:#111827; cursor:pointer; font-family:inherit; flex-shrink:0; }
+.pg-back:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #111827; }
+html.dark .pg-back { background:#162033; color:#f1f5f9; border-color:#64748b; box-shadow:3px 3px 0 #020617; }
+.stk-head-actions { display:flex; gap:8px; }
+.stk-x.wide { width:auto; padding:0 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+html.dark .stk-x { background:#1e293b; color:#f1f5f9; border-color:#64748b; }
+@media (max-width:520px) { .hide-sm { display:none; } .stk-title { font-size:20px; } }
+.stk-grid2 { display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:760px) { .stk-grid2 { grid-template-columns:1fr 1fr; } }
+
+/* بلاطات صفحة المخازن */
+.stk-hub { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; padding:10px 4px 18px; }
+.stk-hub-tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:230px; padding:22px 14px; border:3px solid #111827; border-radius:24px; background:#fff; box-shadow:5px 5px 0 #111827; color:#111827; cursor:pointer; font-family:inherit; text-align:center; transition:transform .15s, box-shadow .15s; }
+.stk-hub-tile:hover { transform:translate(-2px,-2px); box-shadow:7px 7px 0 #111827; }
+.stk-hub-tile:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #111827; }
+.stk-hub-ic { font-size:68px; line-height:1; }
+.stk-hub-t { font-size:24px; font-weight:900; }
+.stk-hub-s { font-size:13px; font-weight:800; color:#64748b; line-height:1.6; }
+.stk-hub-badge { position:absolute; top:-10px; right:-6px; padding:2px 10px; border:2.5px solid #111827; border-radius:999px; background:#fbbf24; color:#0f172a; font-size:12px; font-weight:900; }
+.stk-hub-tile:nth-child(1) .stk-hub-ic { filter:drop-shadow(2px 2px 0 rgba(0,0,0,.15)); }
+html.dark .stk-hub-tile { background:#1e293b; color:#f1f5f9; border-color:#64748b; box-shadow:5px 5px 0 #020617; }
+html.dark .stk-hub-tile:hover { box-shadow:7px 7px 0 #020617; }
+html.dark .stk-hub-s { color:#94a3b8; }
+@media (max-width:700px) {
+  .stk-hub { grid-template-columns:1fr; gap:16px; }
+  .stk-hub-tile { flex-direction:row; justify-content:flex-start; gap:16px; min-height:104px; padding:14px 18px; text-align:start; }
+  .stk-hub-tile > span:not(.stk-hub-badge) { display:block; }
+  .stk-hub-ic { font-size:48px; }
+  .stk-hub-t { font-size:20px; }
+}
+
+/* تاريخ السعر على بطاقة المنتج */
+.bx-pdate { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:2px 0; padding:5px 9px; border:2px solid #111827; border-radius:10px; font-size:12.5px; font-weight:800; line-height:1.4; background:#f1f5f9; color:#334155; }
+.bx-pdate b { font-weight:900; font-size:13.5px; }
+.bx-pdate .age { font-size:11px; font-weight:800; opacity:.85; }
+.bx-pdate.fresh { background:#dcfce7; color:#14532d; }
+.bx-pdate.aging { background:#fef3c7; color:#78350f; }
+.bx-pdate.old { background:#ffe4e6; color:#881337; }
+@media (max-width:639px) { .bx-pdate { font-size:11px; padding:4px 7px; gap:4px; } .bx-pdate b { font-size:12px; } }
+
+/* نتائج البحث السريع: المتاح بالمخزن */
+.hs-stock { display:inline-block; margin-top:4px; padding:2px 8px; border:2px solid #111827; border-radius:8px; font-size:11.5px; font-weight:800; line-height:1.5; background:#f1f5f9; color:#475569; }
+.hs-stock b { font-size:13px; font-weight:900; }
+.hs-stock.ok { background:#bbf7d0; color:#14532d; } .hs-stock.low { background:#fde68a; color:#78350f; } .hs-stock.out { background:#fecdd3; color:#881337; }

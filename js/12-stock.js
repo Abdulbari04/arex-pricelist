@@ -213,32 +213,59 @@
             stkDone('تم حذف الحركة', 'delete');
         }
 
-        // ---------- الواجهة ----------
-        function openStock(tab = 'balances', itemId = null, type = null) {
-            document.getElementById('stockModal').classList.remove('hidden');
+        // ---------- الواجهة (صفحة مستقلة: بلاطات ← أرصدة / حركة جديدة / سجل الحركات) ----------
+        const STK_PAGES = {
+            hub: { icon: '📦', title: 'المخازن' },
+            balances: { icon: '📊', title: 'الأرصدة' },
+            move: { icon: '➕', title: 'حركة جديدة' },
+            log: { icon: '🧾', title: 'سجل الحركات' }
+        };
+        function stkViewVisible() {
+            const v = document.getElementById('stockView');
+            return !!v && !v.classList.contains('hidden');
+        }
+        function openStock(tab = 'hub', itemId = null, type = null, opts = null) {
+            hideAllMainViews();
+            document.getElementById('stockView').classList.remove('hidden');
+            appState.currentCatalogId = null;
+            const homeBtn = document.getElementById('homeNavBtn');
+            if (homeBtn) { homeBtn.classList.remove('hidden'); homeBtn.classList.add('inline-flex'); }
             if (typeof closeSideMenu === 'function') closeSideMenu();
             if (itemId) { stockState.pick = findItemById(itemId) || null; }
             if (type) stockState.type = type;
-            stkTab(tab);
-            stkFetch();
+            stockState.tab = 'hub';
+            stkTab(tab || 'hub', true);
+            if (!(opts && opts.noFetch)) stkFetch();
             clearInterval(stockState.timer);
-            stockState.timer = setInterval(() => { if (!document.hidden) stkFetch(); }, 30000);
+            stockState.timer = setInterval(() => { if (!document.hidden && stkViewVisible()) stkFetch(); }, 30000);
+            window.scrollTo({ top: 0 });
         }
+        // يُستدعى تلقائياً عند مغادرة صفحة المخازن إلى أي صفحة أخرى
+        function stkLeave() { clearInterval(stockState.timer); }
         function closeStock() {
-            document.getElementById('stockModal').classList.add('hidden');
-            clearInterval(stockState.timer);
-            if (typeof renderCatalogItems === 'function' && appState.currentCatalogId && !['add_new', 'admin', 'my_quotes'].includes(appState.currentCatalogId)) renderCatalogItems();
-            if (!document.getElementById('quoteModal').classList.contains('hidden')) renderQuoteTable();
+            const v = document.getElementById('stockView'); if (v) v.classList.add('hidden');
+            stkLeave();
         }
-        function stkTab(tab) {
+        function stkTab(tab, isBack) {
+            if (!STK_PAGES[tab]) tab = 'hub';
             if (tab === 'log' && !stockState._keepItem) stockState.logItem = null;
             stockState._keepItem = false;
+            const prev = stkViewVisible() ? stockState.tab : 'hub';
+            stockState.backTo = (!isBack && prev && prev !== 'hub' && prev !== tab) ? prev : 'hub';
             stockState.tab = tab;
-            document.querySelectorAll('#stkTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+            const pg = STK_PAGES[tab];
+            const ic = document.getElementById('stkPageIcon'), tt = document.getElementById('stkPageTitle');
+            if (ic) ic.textContent = pg.icon;
+            if (tt) tt.textContent = pg.title;
             stkRender();
+            if (!isBack) window.scrollTo({ top: 0 });
+        }
+        function stkBack() {
+            if (stockState.tab === 'hub') { goHome(); return; }
+            stkTab(stockState.backTo || 'hub', true);
         }
         function stkRefreshViews() {
-            if (document.getElementById('stockModal').classList.contains('hidden')) return;
+            if (!stkViewVisible()) return;
             // لا نعيد رسم نموذج الإدخال أثناء الكتابة
             if (stockState.tab === 'move') return;
             stkRender();
@@ -246,9 +273,28 @@
         function stkRender() {
             const body = document.getElementById('stkBody');
             if (!body) return;
-            if (stockState.tab === 'balances') body.innerHTML = stkBalancesHtml();
+            if (stockState.tab === 'hub') body.innerHTML = stkHubHtml();
+            else if (stockState.tab === 'balances') body.innerHTML = stkBalancesHtml();
             else if (stockState.tab === 'move') body.innerHTML = stkMoveFormHtml();
             else body.innerHTML = stkLogHtml();
+        }
+
+        function stkHubHtml() {
+            let tracked = 0, low = 0, out = 0;
+            itemsData.forEach(it => { const i = stkInfo(it.id); if (i) { tracked++; if (i.status === 'low') low++; if (i.status === 'out') out++; } });
+            const movesCount = stockState.moves.filter(m => m.t !== 'min').length;
+            const alerts = low + out;
+            const tile = (tab, icon, title, sub, badge) =>
+                '<button type="button" class="stk-hub-tile" onclick="stkTab(\'' + tab + '\')">' +
+                    (badge ? '<span class="stk-hub-badge">' + badge + '</span>' : '') +
+                    '<span class="stk-hub-ic">' + icon + '</span>' +
+                    '<span class="stk-hub-t">' + title + '</span>' +
+                    '<span class="stk-hub-s">' + sub + '</span></button>';
+            return '<div class="stk-hub">' +
+                tile('balances', '📊', 'الأرصدة', tracked + ' صنف مسجل', alerts ? alerts + ' تنبيه' : '') +
+                tile('move', '➕', 'حركة جديدة', 'رصيد افتتاحي • وارد • منصرف • جرد', '') +
+                tile('log', '🧾', 'سجل الحركات', movesCount + ' حركة', '') +
+                '</div>';
         }
 
         function stkBalancesHtml() {
@@ -294,7 +340,7 @@
             stockState.logType = 'all'; stockState.logSearch = '';
             stockState._keepItem = true;
             stkTab('log');
-            const body = document.getElementById('stkBody'); if (body) body.scrollTop = 0;
+            window.scrollTo({ top: 0 });
         }
         function stkOpenProductPage(itemId) {
             closeStock();
@@ -304,11 +350,11 @@
         function stkSetSearch(v) {
             stockState.search = v; stockState.limit = 80;
             const body = document.getElementById('stkBody');
-            const pos = body.scrollTop;
+            const pos = window.scrollY;
             stkRender();
             const inp = body.querySelector('input[type=search]');
-            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-            body.scrollTop = pos;
+            if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            window.scrollTo({ top: pos });
         }
         function stkQuick(itemId, type) {
             stockState.pick = findItemById(itemId) || null;
@@ -453,8 +499,8 @@
             const cols = li ? 4 : 5;
             const rowsHtml = list.slice(0, 200).map(m => {
                 const label = m.t === 'adjust' ? 'جرد' : (m.t === 'out' ? 'منصرف' : (m.t === 'in' ? 'وارد' : 'افتتاحي'));
-                const neg = m.t === 'out' || (m.t === 'adjust' && m.q < 0);
-                const qty = m.t === 'adjust' ? Math.abs(m.q) : m.q;
+                const neg = m.t === 'out' || ((m.t === 'adjust' || m.t === 'opening') && m.q < 0);
+                const qty = (m.t === 'adjust' || m.t === 'opening') ? Math.abs(m.q) : m.q;
                 const it = findItemById(m.i);
                 const unit = it ? (it.unit || '') : '';
                 const meta = [m.ref ? 'إذن ' + m.ref : '', m.party || '', m.note || ''].filter(Boolean).map(escHtml).join(' • ');
@@ -472,9 +518,11 @@
         function stkLogSearch(v) {
             stockState.logSearch = v;
             const body = document.getElementById('stkBody');
+            const pos = window.scrollY;
             stkRender();
             const inp = body.querySelector('input[type=search]');
-            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            window.scrollTo({ top: pos });
         }
 
         // ----- صرف عرض السعر من المخزن -----

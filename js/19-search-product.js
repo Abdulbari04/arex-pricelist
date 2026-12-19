@@ -108,6 +108,7 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                 '<div class="bx-body">' +
                     '<div class="bx-name" onclick="openProductPage(\'' + id + '\')" title="' + escHtml(item.name) + '">' + escHtml(item.name) + '</div>' +
                     stkBadgeHtml(item) +
+                    priceDateHtml(item) +
                     '<div class="bx-prow"><span class="bx-price">' + bxMoney(effPrice) + ' ج.م</span></div>' +
                     '<div class="bx-actions">' + bxCartRow(item, qty, isPipe) + '</div>' +
                 '</div></div>';
@@ -200,14 +201,19 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
 
             const rows = matches.slice(0, 8).map(item => {
                 const qty = getItemTotalCartQty(item.id);
+                const info = stkInfo(item.id);
+                const bal = info ? info.balance : 0;
+                const st = info ? info.status : 'zero';
+                const stNote = st === 'out' ? ' • نفد' : (st === 'low' ? ' • منخفض' : '');
                 return `
                     <div class="flex items-center gap-2 p-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
                         <button type="button" onclick="openProductPage('${item.id}')" class="flex-1 min-w-0 text-right">
-                            <span class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">${escHtml(item.name)}</span>
-                            <span class="block text-[11px] font-bold text-slate-400 truncate">${escHtml(item.code)} • ${escHtml(item.supplier || 'غير محدد')}</span>
+                            <span class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">${escHtml(item.name)}</span>
+                            <span class="block text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">🏭 ${escHtml(item.supplier || 'غير محدد')} <span class="text-slate-300 dark:text-slate-600">•</span> ${escHtml(item.code)}</span>
+                            <span class="hs-stock ${st}">📦 المتاح بالمخزن: <b>${stkNum(bal)}</b> ${escHtml(item.unit || '')}${stNote}</span>
                         </button>
                         <div class="text-left shrink-0">
-                            <div class="text-xs sm:text-sm font-black text-sky-600 dark:text-sky-400">${formatNum(getEffectivePrice(item))}</div>
+                            <div class="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400">${formatNum(getEffectivePrice(item))}</div>
                             <div class="text-[10px] font-bold text-slate-400">ج.م ${escHtml(item.unit)}</div>
                         </div>
                         <button type="button" onclick="quickAddFromHomeSearch('${item.id}')" title="أضف لعرض السعر" aria-label="أضف لعرض السعر" class="relative w-8 h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-black flex items-center justify-center shrink-0">
@@ -365,6 +371,7 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                     ? `<button type="button" data-supplier="${esc(item.supplier)}" data-cat="${esc(item.category)}" onclick="goToSupplierInCatalog(this.dataset.supplier, this.dataset.cat)" class="font-black text-amber-600 dark:text-amber-400 hover:underline text-right">${esc(item.supplier)}</button>`
                     : 'غير محدد'],
                 ['حالة الضريبة', item.taxInclusive ? 'السعر المسجل شامل ضريبة 14%' : 'السعر المسجل غير شامل الضريبة'],
+                ['تاريخ السعر', `<span class="font-black">${getItemPriceDateText(item)}</span> <span class="text-xs text-slate-400">(${priceAgeText(getItemPriceTs(item))})</span>`],
                 ...(item.createdAt ? [['تاريخ الإضافة', esc(item.createdAt)]] : []),
                 ['حالة الصنف', isPending ? '⏳ تحت المراجعة' : '✓ معتمد'],
                 ['مصدر الصنف', isBaseItem ? 'قائمة الأصناف الأساسية' : 'مضاف سحابياً'],

@@ -21,7 +21,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="PriceList">
-    <title>PriceList - منظومة الكتالوجات وعروض الأسعار (v2.42)</title>
+    <title>PriceList - منظومة الكتالوجات وعروض الأسعار (v2.43)</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M24 14h16l-2 3v11l11 16c2 3 0 7-4 7H19c-4 0-6-4-4-7l11-16V17l-2-3z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -30,8 +30,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=20261218" onerror="this.onerror=null;this.href='base.css?v=20261218'">
-    <link rel="stylesheet" href="css/tailwind.css?v=20261218" onerror="this.onerror=null;this.href='tailwind.css?v=20261218'">
+    <link rel="stylesheet" href="css/base.css?v=20261219" onerror="this.onerror=null;this.href='base.css?v=20261219'">
+    <link rel="stylesheet" href="css/tailwind.css?v=20261219" onerror="this.onerror=null;this.href='tailwind.css?v=20261219'">
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-sky-500 selection:text-white">
 <div id="bootLoader" role="status" aria-live="polite">
@@ -132,7 +132,7 @@
                 </button>
 
                 <!-- زر المخازن -->
-                <button id="stockNavBtn" onclick="openStock('balances')" title="المخازن" aria-label="المخازن" class="relative flex items-center justify-center gap-1.5 w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 text-xs font-extrabold transition shrink-0">
+                <button id="stockNavBtn" onclick="openStock('hub')" title="المخازن" aria-label="المخازن" class="relative flex items-center justify-center gap-1.5 w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 text-xs font-extrabold transition shrink-0">
                     <span>📦</span>
                     <span class="bx-menu-label">المخازن</span>
                 </button>
@@ -180,10 +180,10 @@
             </div>
 
             <!-- نتائج البحث السريع (تبقى في الرئيسية بدون الدخول للكتالوج) -->
-            <div id="homeSearchResults" class="hidden max-w-xl mx-auto w-full"></div>
+            <div id="homeSearchResults" class="hidden max-w-2xl mx-auto w-full"></div>
 
             <!-- شبكة مربعات الكتالوجات (صفان × 5 أعمدة على الشاشات المتوسطة والكبيرة) -->
-            <div id="catalogTilesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-y-8 gap-x-4 sm:gap-y-11 sm:gap-x-7 max-w-4xl mx-auto justify-items-center">
+            <div id="catalogTilesGrid" class="grid grid-cols-2 gap-5 sm:gap-10 max-w-md sm:max-w-xl mx-auto justify-items-center">
                 <!-- يتم توليد المربعات ديناميكياً -->
             </div>
         </section>
@@ -233,6 +233,39 @@
             <!-- شبكة بطاقات المنتجات -->
             <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 w-full bx-grid-bg">
                 <!-- يتم توليد البطاقات ديناميكياً -->
+            </div>
+        </section>
+
+        <!-- 2-ج. صفحة المخازن المستقلة (بلاطات: الأرصدة • حركة جديدة • سجل الحركات) -->
+        <section id="stockView" class="hidden max-w-5xl mx-auto w-full min-w-0 no-print">
+            <div class="stk-sheet stk-page">
+                <div class="stk-head">
+                    <div class="stk-title">
+                        <button type="button" class="pg-back" onclick="stkBack()" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>رجوع</span></button>
+                        <span id="stkPageIcon">📦</span>
+                        <div><h3 id="stkPageTitle">المخازن</h3><p id="stkSyncLine">رصيد افتتاحي • وارد • صادر • جرد</p></div>
+                    </div>
+                    <div class="stk-head-actions">
+                        <button type="button" class="stk-x wide" onclick="openStkTools()">📥📤 <span class="hide-sm">استيراد / تصدير</span></button>
+                        <button type="button" class="stk-x wide" onclick="stkManualSync()">🔄 <span class="hide-sm">مزامنة</span></button>
+                    </div>
+                </div>
+                <div class="stk-body" id="stkBody"></div>
+            </div>
+        </section>
+
+        <!-- 2-د. صفحة الاستيراد والتصدير المستقلة -->
+        <section id="importView" class="hidden max-w-5xl mx-auto w-full min-w-0 no-print">
+            <div class="stk-sheet stk-page">
+                <div class="stk-head">
+                    <div class="stk-title">
+                        <button type="button" class="pg-back" onclick="closeStkTools('stock')" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>رجوع</span></button>
+                        <span>📥📤</span>
+                        <div><h3 id="stkToolsTitle">استيراد وتصدير</h3><p>Excel / CSV</p></div>
+                    </div>
+                </div>
+                <div class="stk-body" id="stkToolsBody"></div>
+                <input type="file" id="stkImportFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="stkImportFileChosen(this)">
             </div>
         </section>
 
@@ -589,7 +622,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">PriceList</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.42</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sky-700 dark:text-sky-300 text-xs font-black tracking-wide">الإصدار v2.43</span>
             </div>
         </div>
     </footer>
@@ -788,24 +821,6 @@
         </div>
     </div>
 
-    <!-- ===================== موديول المخازن ===================== -->
-    <div id="stockModal" class="hidden stk-overlay no-print">
-        <div class="stk-sheet">
-            <div class="stk-head">
-                <div class="stk-title"><span>📦</span>
-                    <div><h3>المخازن</h3><p id="stkSyncLine">رصيد افتتاحي • وارد • صادر • جرد</p></div>
-                </div>
-                <div style="display:flex;gap:8px"><button type="button" class="stk-x" style="width:auto;padding:0 10px;font-size:13px" onclick="stkManualSync()">🔄 مزامنة</button><button type="button" class="stk-x" onclick="closeStock()">✕</button></div>
-            </div>
-            <div class="stk-tabs" id="stkTabs">
-                <button type="button" data-tab="balances" onclick="stkTab('balances')">📊 الأرصدة</button>
-                <button type="button" data-tab="move" onclick="stkTab('move')">➕ حركة جديدة</button>
-                <button type="button" data-tab="log" onclick="stkTab('log')">🧾 سجل الحركات</button>
-            </div>
-            <div class="stk-body" id="stkBody"></div>
-        </div>
-    </div>
-
     <!-- نافذة هوية الشركة (الاسم والشعار) لكل مستخدم -->
     <div id="brandModal" class="hidden bx-overlay no-print">
         <div class="bx-panel">
@@ -964,7 +979,7 @@
     <script>
     /* تحميل ملفات البرنامج بالترتيب — يعمل سواء كانت الملفات داخل مجلد js/ أو كلها بجوار index.html */
     (function () {
-        var V = '?v=20261218';
+        var V = '?v=20261219';
         var files = ["00-ui-dialogs", "01-pwa", "02-config", "03-catalogs", "04-items-data", "05-state", "05b-item-manage", "06-accounts-cloud", "07-cloud-sync", "08-theme-nav", "09-brand", "10-chat", "11-quote-notes", "12-stock", "12b-stock-tools", "13-catalog-filters", "14-product-cards", "15-cart", "16-quote-share", "17-add-items", "18-admin", "19-search-product", "20-init"];
         function fail(name) {
             var d = document.createElement('div');

@@ -37,6 +37,8 @@
             document.getElementById('myQuotesView').classList.add('hidden');
             const productViewEl = document.getElementById('productView');
             if (productViewEl) productViewEl.classList.add('hidden');
+            ['stockView', 'importView'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+            if (typeof stkLeave === 'function') stkLeave();
             appState.currentProductId = null;
         }
 
@@ -56,59 +58,53 @@
         function renderHomeCatalogs() {
             const grid = document.getElementById('catalogTilesGrid');
             if (!grid) return;
-            const pendingCount = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY && i.status === 'pending').length;
-
-            grid.innerHTML = stockTileHtml() + catalogs.map(cat => {
-                const isAdd = cat.isAddTile;
-                const selectedFromCatCount = getCatalogSelectedCount(cat.id);
-                const tileBoxStyle = isAdd
-                    ? 'bg-emerald-50/60 dark:bg-emerald-950/35 border-2 border-dashed border-emerald-400/90 dark:border-emerald-500/70'
-                    : selectedFromCatCount > 0
-                        ? 'bg-white dark:bg-[#242f42] border-2 border-rose-500/80 dark:border-rose-500/80'
-                        : 'bg-white dark:bg-[#242f42] border border-slate-200/80 dark:border-slate-700/70';
-
-                const labelColor = isAdd
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-800 dark:text-slate-100';
-
-                const pendingBadgeHtml = isAdd && pendingCount > 0
-                    ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">${pendingCount} مراجعة</span>`
-                    : '';
-
-                const selectedRedBadgeHtml = !isAdd && selectedFromCatCount > 0
-                    ? `<span title="تم اختيار ${selectedFromCatCount} صنف من هذا الكتالوج" class="absolute -top-2 -right-2 min-w-[26px] h-[26px] px-1.5 rounded-full bg-rose-600 text-white border-2 border-white dark:border-[#111827] text-xs font-black flex items-center justify-center shadow-lg animate-bounce">${selectedFromCatCount}</span>`
-                    : '';
-
-                return `
-                    <button onclick="openCatalog('${cat.id}')" class="group flex flex-col items-center text-center focus:outline-none w-28 sm:w-32">
-                        <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl ${tileBoxStyle} odoo-tile flex items-center justify-center mb-3">
-                            ${pendingBadgeHtml}
-                            ${selectedRedBadgeHtml}
-                            ${cat.svg}
-                        </div>
-                        <span class="text-xs sm:text-sm font-black ${labelColor} leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">
-                            ${cat.name}
-                        </span>
-                    </button>
-                `;
-            }).join('');
+            grid.innerHTML = stockTileHtml() + productsTileHtml();
         }
+
+        const HOME_TILE_CLS = 'relative w-32 h-32 sm:w-44 sm:h-44 rounded-3xl bg-white dark:bg-[#242f42] border border-slate-200/80 dark:border-slate-700/70 odoo-tile flex items-center justify-center mb-3';
+        const HOME_LABEL_CLS = 'text-sm sm:text-lg font-black text-slate-800 dark:text-slate-100 leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition';
 
         function stockTileHtml() {
             let alerts = 0;
             try { itemsData.forEach(it => { const i = stkInfo(it.id); if (i && i.status !== 'ok') alerts++; }); } catch (_) {}
-            const badge = alerts > 0 ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">${alerts} تنبيه</span>` : '';
+            const badge = alerts > 0 ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-black shadow">${alerts} تنبيه</span>` : '';
             return `
-                <button onclick="openStock('balances')" class="group flex flex-col items-center text-center focus:outline-none w-28 sm:w-32">
-                    <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white dark:bg-[#242f42] border border-slate-200/80 dark:border-slate-700/70 odoo-tile flex items-center justify-center mb-3">
+                <button onclick="openStock('hub')" class="group flex flex-col items-center text-center focus:outline-none w-36 sm:w-48">
+                    <div class="${HOME_TILE_CLS}">
                         ${badge}
-                        <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke-linejoin="round">
+                        <svg viewBox="0 0 64 64" class="w-20 h-20 sm:w-28 sm:h-28" fill="none" stroke-linejoin="round">
                             <path d="M8 22 32 10l24 12v26L32 60 8 48z" fill="#fbbf24" stroke="#111827" stroke-width="3"/>
                             <path d="M8 22l24 12 24-12M32 34v26" stroke="#111827" stroke-width="3"/>
                             <path d="M20 16l24 12" stroke="#111827" stroke-width="3"/>
                         </svg>
                     </div>
-                    <span class="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">المخازن</span>
+                    <span class="${HOME_LABEL_CLS}">المخازن</span>
+                </button>
+            `;
+        }
+
+        function productsTileHtml() {
+            const total = itemsData.filter(i => i.category !== SYS_SYNC_CATEGORY && !i.disabled).length;
+            const selected = getCatalogSelectedCount('all');
+            const pending = customItems.filter(i => i.category !== SYS_SYNC_CATEGORY && i.status === 'pending').length;
+            const badge = selected > 0
+                ? `<span title="أصناف مختارة في عرض السعر" class="absolute -top-2 -right-2 min-w-[28px] h-[28px] px-1.5 rounded-full bg-rose-600 text-white border-2 border-white dark:border-slate-900 text-xs font-black flex items-center justify-center shadow">${selected}</span>`
+                : (pending > 0 ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-black shadow">${pending} مراجعة</span>` : '');
+            return `
+                <button onclick="openCatalog('all')" class="group flex flex-col items-center text-center focus:outline-none w-36 sm:w-48">
+                    <div class="${HOME_TILE_CLS}">
+                        ${badge}
+                        <svg viewBox="0 0 48 48" class="w-20 h-20 sm:w-28 sm:h-28" fill="none">
+                            <rect x="6" y="9" width="36" height="7" rx="3.5" fill="#14b8a6"/>
+                            <rect x="4" y="8" width="5" height="9" rx="2" fill="#0284c7"/>
+                            <rect x="6" y="21" width="36" height="7" rx="3.5" fill="#0ea5e9"/>
+                            <rect x="39" y="20" width="5" height="9" rx="2" fill="#0d9488"/>
+                            <rect x="6" y="33" width="22" height="7" rx="3.5" fill="#f97316"/>
+                            <circle cx="36" cy="36.5" r="4.5" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="${HOME_LABEL_CLS}">المنتجات</span>
+                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 mt-0.5">${total} صنف</span>
                 </button>
             `;
         }
@@ -149,7 +145,8 @@
         function renderSmartCatalogBar() {
             const bar = document.getElementById('smartCatalogBar');
             if (!bar) return;
-            bar.innerHTML = catalogs.map(cat => {
+            const ordered = [...catalogs.filter(c => c.id === 'all'), ...catalogs.filter(c => c.id !== 'all')];
+            bar.innerHTML = ordered.map(cat => {
                 const isActive = appState.currentCatalogId === cat.id;
                 const selectedCount = getCatalogSelectedCount(cat.id);
                 const activeCls = isActive

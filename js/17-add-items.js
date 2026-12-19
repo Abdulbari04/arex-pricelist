@@ -382,7 +382,8 @@
                     unit: row.unit || 'بالوحدة',
                     taxInclusive: Boolean(row.taxInclusive),
                     status: 'pending',
-                    createdAt: new Date().toLocaleDateString('ar-EG')
+                    createdAt: new Date().toLocaleDateString('ar-EG'),
+                    createdTs: Date.now()
                 };
             });
 
@@ -469,7 +470,8 @@
                 unit,
                 taxInclusive,
                 status: 'pending',
-                createdAt: new Date().toLocaleDateString('ar-EG')
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                    createdTs: Date.now()
             };
 
             setCloudIndicator('syncing');

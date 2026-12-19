@@ -163,12 +163,55 @@
             ];
         }
 
+        // ---------- تاريخ السعر (آخر مرة تغيّر فيها سعر الصنف) ----------
+        let priceDatesMap = JSON.parse(localStorage.getItem('arex_price_dates_v1') || '{}');
+        function stampPriceDate(itemId, ts) {
+            priceDatesMap[String(itemId)] = ts || Date.now();
+            try { localStorage.setItem('arex_price_dates_v1', JSON.stringify(priceDatesMap)); } catch (_) {}
+        }
+        function getItemPriceTs(item) {
+            if (!item) return 0;
+            const id = String(item.id);
+            let best = Number(priceDatesMap[id] || 0);
+            const ov = (typeof itemOverrides !== 'undefined') ? itemOverrides[id] : null;
+            if (ov && Number(ov.p) > 0 && Number(ov.pt) > best) best = Number(ov.pt);
+            [item.createdTs, item.updatedTs].forEach(t => { if (Number(t) > best) best = Number(t); });
+            if (best > 0) return best;
+            const base = new Date(BASE_PRICES_DATE + 'T00:00:00').getTime();
+            return isNaN(base) ? Date.now() : base;
+        }
+        function fmtPriceDate(ts) {
+            const d = new Date(ts); const p = n => String(n).padStart(2, '0');
+            return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+        }
+        function priceAgeText(ts) {
+            const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+            if (days === 0) return 'اليوم';
+            if (days === 1) return 'أمس';
+            if (days === 2) return 'منذ يومين';
+            if (days <= 10) return 'منذ ' + days + ' أيام';
+            if (days < 30) return 'منذ ' + days + ' يوم';
+            const months = Math.floor(days / 30);
+            if (days < 360) return months === 1 ? 'منذ شهر' : months === 2 ? 'منذ شهرين' : months <= 10 ? 'منذ ' + months + ' أشهر' : 'منذ ' + months + ' شهر';
+            const years = Math.floor(days / 365);
+            return years <= 1 ? 'منذ سنة' : years === 2 ? 'منذ سنتين' : 'منذ ' + years + ' سنوات';
+        }
+        function getItemPriceDateText(item) { return fmtPriceDate(getItemPriceTs(item)); }
+        function priceDateHtml(item) {
+            const ts = getItemPriceTs(item);
+            const days = (Date.now() - ts) / 86400000;
+            const cls = days <= 30 ? 'fresh' : (days <= 90 ? 'aging' : 'old');
+            return '<div class="bx-pdate ' + cls + '" title="تاريخ آخر تحديث لسعر الصنف">📅 تاريخ السعر: <b>' + fmtPriceDate(ts) + '</b> <span class="age">(' + priceAgeText(ts) + ')</span></div>';
+        }
+
         function recordPriceChangeHistory(item, oldPrice, newPrice, refNote = 'تعديل إدارة الأسعار') {
             if (!item || Math.abs(oldPrice - newPrice) < 0.01) return;
+            stampPriceDate(item.id);
             const currentList = getItemPriceHistory(item).map(entry => ({ ...entry, isCurrent: false }));
             const todayStr = new Date().toLocaleDateString('ar-EG');
             currentList.unshift({
                 date: todayStr,
+                ts: Date.now(),
                 price: Number(newPrice),
                 ref: refNote,
                 isCurrent: true
@@ -223,6 +266,7 @@
                     </div>
                     <h4 class="text-base font-black text-slate-900 dark:text-white mt-2">${item.name}</h4>
                     <div class="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">السعر الحالي المعروض: <span class="text-sky-600 dark:text-sky-400 font-black">${formatNum(currentEff)} ج.م</span></div>
+                    <div class="mt-2">${priceDateHtml(item)}</div>
                 </div>
                 <div class="space-y-2.5">
                     <h5 class="text-xs font-black text-slate-500 dark:text-slate-400">التسلسل الزمني للأسعار (${history.length} سجل):</h5>

@@ -112,42 +112,40 @@
 
         // ---------- 3) نافذة الاستيراد والتصدير ----------
         const STK_IMPORTS = {
-            opening: { title: '📦 رصيد افتتاحي', desc: 'تسجيل الأرصدة في بداية التشغيل (يُضاف للرصيد).', cols: ['الكود', 'الصنف', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
-            in: { title: '⬇️ وارد', desc: 'إضافة كميات واردة للمخزن (فاتورة مورد، مرتجع...).', cols: ['الكود', 'الصنف', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
-            out: { title: '⬆️ منصرف', desc: 'صرف كميات من المخزن (بيع، تسليم...).', cols: ['الكود', 'الصنف', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
-            count: { title: '🧮 جرد / تحديث الكميات المتاحة', desc: 'الكمية في الملف = الرصيد الفعلي؛ يسجل النظام الفرق كتسوية جرد.', cols: ['الكود', 'الصنف', 'الكمية الفعلية', 'ملاحظات'] },
-            price: { title: '💲 تحديث الأسعار', desc: 'السعر الأساسي الجديد لكل صنف (قبل الضريبة) مع حفظه في سجل الأسعار.', cols: ['الكود', 'الصنف', 'السعر الجديد'] }
+            opening: { title: '📦 رصيد افتتاحي', desc: 'نزّل النموذج (فيه كل المنتجات والرصيد الافتتاحي الحالي)، عدّل الكميات في Excel ثم ارفعه — يسجل النظام الفرق فقط.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية', 'ملاحظات'] },
+            in: { title: '⬇️ وارد', desc: 'إضافة كميات واردة للمخزن (فاتورة مورد، مرتجع...). اكتب الكمية للأصناف الواردة فقط.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
+            out: { title: '⬆️ منصرف', desc: 'صرف كميات من المخزن (بيع، تسليم...). اكتب الكمية للأصناف المصروفة فقط.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
+            count: { title: '🧮 جرد / تحديث الكميات المتاحة', desc: 'الكمية في الملف = الرصيد الفعلي؛ يسجل النظام الفرق كتسوية جرد.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية الفعلية', 'ملاحظات'] },
+            price: { title: '💲 تحديث الأسعار', desc: 'السعر الأساسي الجديد لكل صنف (قبل الضريبة) مع حفظه في سجل الأسعار وتسجيل تاريخ السعر.', cols: ['الكود', 'الصنف', 'الوحدة', 'السعر الجديد'] }
         };
         let stkImportType = null;
 
-        function stkToolsEnsure() {
-            let ov = document.getElementById('stkToolsModal');
-            if (!ov) {
-                ov = document.createElement('div');
-                ov.id = 'stkToolsModal';
-                ov.className = 'hidden stk-overlay stk-tools-ov no-print';
-                ov.innerHTML = '<div class="stk-sheet"><div class="stk-head"><div class="stk-title"><span>📥📤</span><div><h3 id="stkToolsTitle">استيراد وتصدير</h3><p>Excel / CSV</p></div></div><button type="button" class="stk-x" onclick="closeStkTools()">✕</button></div><div class="stk-body" id="stkToolsBody"></div></div>' +
-                    '<input type="file" id="stkImportFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="stkImportFileChosen(this)">';
-                document.body.appendChild(ov);
-            }
-            return ov;
-        }
+        function stkToolsEnsure() { return document.getElementById('importView'); }
         function openStkTools() {
+            hideAllMainViews();
+            appState.currentCatalogId = null;
             stkToolsEnsure().classList.remove('hidden');
+            const homeBtn = document.getElementById('homeNavBtn');
+            if (homeBtn) { homeBtn.classList.remove('hidden'); homeBtn.classList.add('inline-flex'); }
+            if (typeof closeSideMenu === 'function') closeSideMenu();
             stkToolsMenu();
+            window.scrollTo({ top: 0 });
         }
-        function closeStkTools() {
-            const ov = document.getElementById('stkToolsModal'); if (ov) ov.classList.add('hidden');
-            stkRender();
+        // dest: 'stock' = صفحة المخازن • 'balances' = الأرصدة • 'products' = المنتجات • بدون = قائمة الاستيراد
+        function closeStkTools(dest) {
+            if (dest === 'stock') openStock('hub');
+            else if (dest === 'balances') openStock('balances', null, null, { noFetch: true });
+            else if (dest === 'products') openCatalog('all');
+            else { stkToolsMenu(); window.scrollTo({ top: 0 }); }
         }
         function stkToolsMenu() {
             document.getElementById('stkToolsTitle').textContent = 'استيراد وتصدير';
             const imp = Object.keys(STK_IMPORTS).map(k => '<div class="stk-card"><div><h4>' + STK_IMPORTS[k].title + '</h4><small>' + STK_IMPORTS[k].desc + '</small></div>' +
-                '<div class="stk-row"><button type="button" class="stk-btn sm" onclick="stkImportPick(\'' + k + '\')">📤 رفع ملف</button><button type="button" class="stk-btn sm plain" onclick="stkDownloadTemplate(\'' + k + '\')">⬇️ نموذج</button></div></div>').join('');
+                '<div class="stk-row"><button type="button" class="stk-btn sm" onclick="stkImportPick(\'' + k + '\')">📤 رفع ملف</button><button type="button" class="stk-btn sm plain" onclick="stkDownloadTemplate(\'' + k + '\')">⬇️ نموذج (كل المنتجات)</button></div></div>').join('');
             document.getElementById('stkToolsBody').innerHTML =
                 '<div class="stk-label" style="font-size:14px">⬇️ تصدير</div>' +
                 '<div class="stk-row"><button type="button" class="stk-btn" onclick="stkExportBalances()">📊 الأرصدة</button><button type="button" class="stk-btn" onclick="stkExportMoves()">🧾 سجل الحركات</button><button type="button" class="stk-btn" onclick="stkExportPrices()">💲 الأصناف والأسعار</button></div>' +
-                '<div class="stk-label" style="font-size:14px;margin-top:6px">⬆️ استيراد من ملف</div>' + imp +
+                '<div class="stk-label" style="font-size:14px;margin-top:6px">⬆️ استيراد من ملف <small style="font-weight:800">— زر «نموذج» يحمّل ملف Excel فيه كل المنتجات جاهزة للتعديل</small></div><div class="stk-grid2">' + imp + '</div>' +
                 '<div class="stk-label" style="font-size:14px;margin-top:6px">🧹 أدوات</div>' +
                 '<div class="stk-card"><div><h4>فحص الاتصال بالسحابة</h4><small>يكشف سبب خطأ «Failed to fetch» (إنترنت / Supabase متوقف / صلاحيات).</small></div><div class="stk-row"><button type="button" class="stk-btn sm blue" onclick="cloudDiagnose()">🩺 فحص الاتصال</button></div></div>' +
                 '<div class="stk-card"><div><h4>فحص المنتجات المكررة</h4><small>يكشف الأصناف المتشابهة ويحذف الأقل سعراً (بعد موافقتك).</small></div><div class="stk-row"><button type="button" class="stk-btn sm blue" onclick="stkDupScan()">🔍 فحص الآن</button></div></div>';
@@ -169,15 +167,30 @@
             showToast('✅ تم تصدير سجل الحركات (' + k.toUpperCase() + ')');
         }
         function stkExportPrices() {
-            const rows = itemsData.map(it => [it.code, it.name, it.unit, Number(it.price || 0), it.supplier || '']);
-            const k = stkSaveTable('items_prices_' + stkToday(), ['الكود', 'الصنف', 'الوحدة', 'السعر', 'المورد'], rows);
+            const rows = itemsData.map(it => [it.code, it.name, it.unit, Number(it.price || 0), it.supplier || '', getItemPriceDateText(it)]);
+            const k = stkSaveTable('items_prices_' + stkToday(), ['الكود', 'الصنف', 'الوحدة', 'السعر', 'المورد', 'تاريخ السعر'], rows);
             showToast('✅ تم تصدير الأصناف والأسعار (' + k.toUpperCase() + ')');
+        }
+        function stkTemplateItems() {
+            const order = {}; catalogs.forEach((c, i) => { order[c.id] = i; });
+            return itemsData.filter(i => i.category !== SYS_SYNC_CATEGORY && !i.disabled)
+                .map((it, idx) => ({ it, idx }))
+                .sort((a, b) => ((order[a.it.category] ?? 99) - (order[b.it.category] ?? 99)) || (a.idx - b.idx))
+                .map(x => x.it);
         }
         function stkDownloadTemplate(type) {
             const def = STK_IMPORTS[type];
-            const sample = itemsData.slice(0, 2).map(it => def.cols.map(c => c === 'الكود' ? it.code : c === 'الصنف' ? it.name : (c.indexOf('السعر') >= 0 ? Number(it.price) : (c.indexOf('الكمية') >= 0 ? 10 : ''))));
-            const k = stkSaveTable('نموذج_' + type, def.cols, sample);
-            showToast('⬇️ تم تحميل النموذج (' + k.toUpperCase() + ')');
+            const stats = stkCompute();
+            const rows = stkTemplateItems().map(it => {
+                const r = stats[String(it.id)] || {};
+                const qty = type === 'opening' ? Number(r.opening || 0)
+                    : type === 'count' ? Number(r.balance || 0)
+                    : type === 'price' ? Number(it.price || 0) : '';
+                return def.cols.map(c => c === 'الكود' ? it.code : c === 'الصنف' ? it.name : c === 'الوحدة' ? (it.unit || '')
+                    : (c === 'الكمية' || c === 'الكمية الفعلية' || c === 'السعر الجديد') ? qty : '');
+            });
+            const k = stkSaveTable('نموذج_' + type, def.cols, rows);
+            showToast('⬇️ تم تحميل النموذج بكل المنتجات (' + rows.length + ' صنف) — ' + k.toUpperCase());
         }
 
         // ----- استيراد -----
@@ -200,6 +213,7 @@
                 if (found.err) { errors.push('سطر ' + rowNo + ': ' + found.err); return; }
                 const item = found.item;
                 if (type === 'price') {
+                    if (String(stkPickCol(r, 'price')).trim() === '') return; // سطر فارغ في نموذج كل المنتجات
                     const p = stkNumParse(stkPickCol(r, 'price'));
                     if (!(p > 0)) { errors.push('سطر ' + rowNo + ': سعر غير صحيح (' + item.code + ')'); return; }
                     const old = Number(item.price || 0);
@@ -207,10 +221,16 @@
                     plan.push({ item, price: p, old, rowNo });
                     return;
                 }
+                if (String(stkPickCol(r, 'qty')).trim() === '') return; // سطر فارغ في نموذج كل المنتجات
                 const q = stkNumParse(stkPickCol(r, 'qty'));
-                if (!(q >= 0) || (type !== 'count' && !(q > 0))) { errors.push('سطر ' + rowNo + ': كمية غير صحيحة (' + item.code + ')'); return; }
+                if (!(q >= 0) || (type !== 'count' && type !== 'opening' && !(q > 0))) { errors.push('سطر ' + rowNo + ': كمية غير صحيحة (' + item.code + ')'); return; }
                 const bal = (stkInfo(item.id) || { balance: 0 }).balance;
-                if (type === 'count') {
+                if (type === 'opening') {
+                    // الكمية في الملف = الرصيد الافتتاحي المطلوب؛ نسجل الفرق عن الحالي فقط
+                    const cur = Number((stkCompute()[String(item.id)] || {}).opening || 0);
+                    const diff = q - cur; if (Math.abs(diff) < 1e-9) return;
+                    plan.push({ item, qty: q, cur, diff, bal, rowNo, note: String(stkPickCol(r, 'note')) });
+                } else if (type === 'count') {
                     const diff = q - bal; if (diff === 0) return;
                     plan.push({ item, qty: q, diff, bal, rowNo, note: String(stkPickCol(r, 'note')) });
                 } else {
@@ -224,8 +244,9 @@
             stkImportPlan = { type, plan, fileName };
             document.getElementById('stkToolsTitle').textContent = def.title;
             const negs = type === 'out' ? plan.filter(p => p.qty > p.bal).length : 0;
-            const lines = plan.slice(0, 12).map(p => {
+            const lines = plan.slice(0, 40).map(p => {
                 const right = type === 'price' ? (stkNum(p.old) + ' ← <b>' + stkNum(p.price) + '</b>') :
+                    type === 'opening' ? ('الافتتاحي ' + stkNum(p.cur) + ' ← <b>' + stkNum(p.qty) + '</b> (' + (p.diff > 0 ? '+' : '−') + stkNum(Math.abs(p.diff)) + ')') :
                     type === 'count' ? ('الدفتري ' + stkNum(p.bal) + ' ← الفعلي <b>' + stkNum(p.qty) + '</b> (' + (p.diff > 0 ? '+' : '−') + stkNum(Math.abs(p.diff)) + ')') :
                     ((type === 'out' ? '−' : '+') + '<b>' + stkNum(p.qty) + '</b>');
                 return '<div class="stk-mv"><div class="info"><b>' + escHtml(p.item.name) + '</b><br>' + escHtml(p.item.code || '') + ' • ' + right + '</div></div>';
@@ -235,7 +256,7 @@
                 '<div class="stk-sum" style="grid-template-columns:repeat(2,1fr)"><div class="" style="padding:8px"><b style="color:#15803d">' + plan.length + '</b>سيتم تنفيذها</div><div class="bad" style="padding:8px"><b>' + errors.length + '</b>أسطر بها أخطاء</div></div>' +
                 (negs ? '<small style="color:#be123c">⚠️ ' + negs + ' صنف سيصبح رصيده بالسالب بعد الصرف.</small>' : '') +
                 (type === 'price' ? '<small>الأسعار المرفوعة تُعتبر السعر الأساسي (قبل ضريبة 14%).</small>' : '') + '</div>' +
-                (plan.length ? lines + (plan.length > 12 ? '<div class="stk-empty">... و ' + (plan.length - 12) + ' صنف آخر</div>' : '') : '<div class="stk-empty">لا توجد تغييرات صالحة للتنفيذ</div>') +
+                (plan.length ? lines + (plan.length > 40 ? '<div class="stk-empty">... و ' + (plan.length - 40) + ' صنف آخر</div>' : '') : '<div class="stk-empty">لا توجد تغييرات صالحة للتنفيذ</div>') +
                 (errors.length ? '<div class="stk-card" style="border-color:#e11d48"><h4>⚠️ أخطاء (' + errors.length + ')</h4><small style="line-height:1.9">' + errors.slice(0, 15).map(escHtml).join('<br>') + (errors.length > 15 ? '<br>... والمزيد' : '') + '</small></div>' : '') +
                 '<div class="stk-row"><button type="button" class="stk-btn blue" style="flex:1" ' + (plan.length ? '' : 'disabled') + ' onclick="stkImportApply()">✅ تنفيذ (' + plan.length + ')</button><button type="button" class="stk-btn plain" onclick="stkToolsMenu()">رجوع</button></div>';
         }
@@ -294,12 +315,12 @@
                         if (Array.isArray(rows) && rows.length && Math.abs(Number(rows[0].price) - c.price) < 0.005) { delete pendingPriceOverrides[String(c.id)]; savePendingPriceOverrides(); }
                     } catch (_) {}
                 });
-                closeStkTools(); return;
+                closeStkTools('products'); return;
             }
             const created = [];
             plan.forEach(p => {
                 const t = type === 'count' ? 'adjust' : type;
-                const q = type === 'count' ? p.diff : p.qty;
+                const q = (type === 'count' || type === 'opening') ? p.diff : p.qty;
                 const m = {
                     id: Date.now() * 1000 + Math.floor(Math.random() * 1000) + created.length * 1000,
                     t, i: String(p.item.id), c: p.item.code || '', n: String(p.item.name || '').slice(0, 120), q: Number(q), ts: Date.now() + created.length,
@@ -312,7 +333,7 @@
             stockState.moves.push(...created);
             stkSave();
             stkDone('تم تنفيذ ' + created.length + ' حركة');
-            closeStkTools();
+            closeStkTools('balances');
             stkPostBatch(created);
         }
 

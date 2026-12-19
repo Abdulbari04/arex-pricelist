@@ -62,7 +62,9 @@
                     unit: r.unit || 'بالوحدة',
                     taxInclusive: Boolean(r.is_inclusive),
                     status: r.status || 'pending',
-                    createdAt: r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : ''
+                    createdAt: r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : '',
+                    createdTs: r.created_at ? (Date.parse(r.created_at) || 0) : 0,
+                    updatedTs: r.updated_at ? (Date.parse(r.updated_at) || 0) : 0
                 }));
                 // لا نسمح للمزامنة بإرجاع سعر عدّلناه ولم تؤكده السحابة بعد
                 customItems.forEach(it => {

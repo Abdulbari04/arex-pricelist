@@ -40,7 +40,7 @@
 
                 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
                     const swCode = `
-                        const CACHE_NAME = 'arex-water-v242';
+                        const CACHE_NAME = 'arex-water-v243';
                         self.addEventListener('install', (event) => {
                             self.skipWaiting();
                         });

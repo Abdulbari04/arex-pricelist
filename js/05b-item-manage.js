@@ -24,7 +24,7 @@
             const merged = {};
             Object.keys(cloudMap).forEach(k => {
                 const c = cloudMap[k];
-                merged[k] = { n: c.n, off: !!c.off, del: !!c.del, p: c.p, t: c.t || c._updatedAt || 0 };
+                merged[k] = { n: c.n, off: !!c.off, del: !!c.del, p: c.p, pt: c.pt || 0, t: c.t || c._updatedAt || 0 };
             });
             // التعديلات المحلية التي لم تتأكد من السحابة تبقى كما هي
             Object.keys(itemOverrides).forEach(k => {
@@ -37,10 +37,11 @@
         async function setItemOverride(itemId, patch) {
             const key = String(itemId);
             const ov = Object.assign({}, itemOverrides[key] || {}, patch, { t: Date.now(), _pending: true });
+            if (patch && patch.p !== undefined) ov.pt = ov.t;   // وقت آخر تعديل للسعر (يُزامَن سحابياً)
             itemOverrides[key] = ov;
             saveItemOverrides();
             applyItemOverrides();
-            const payload = { n: ov.n || '', off: !!ov.off, del: !!ov.del, p: ov.p || 0, t: ov.t };
+            const payload = { n: ov.n || '', off: !!ov.off, del: !!ov.del, p: ov.p || 0, pt: ov.pt || 0, t: ov.t };
             let ok = false;
             try { ok = await upsertSystemRecordToCloud('SYS_IOV_', key, payload); } catch (_) { ok = false; }
             if (ok) {
