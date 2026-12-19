@@ -88,7 +88,9 @@
             party: ['الجهة', 'المورد', 'العميل', 'party', 'supplier', 'customer'],
             note: ['ملاحظات', 'ملاحظة', 'note', 'notes'],
             price: ['السعر الجديد', 'السعر', 'سعر', 'سعر الوحدة', 'price'],
-            date: ['التاريخ', 'date']
+            date: ['التاريخ', 'date'],
+            supplier: ['المورد', 'اسم المورد', 'supplier'],
+            pdate: ['تاريخ التسعير', 'تاريخ السعر', 'تاريخ التسعيرة', 'pricing date', 'price date']
         };
         function stkPickCol(row, key) {
             const keys = Object.keys(row);
@@ -103,12 +105,25 @@
             const t = String(v == null ? '' : v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،\s]/g, '').replace('٫', '.');
             return t === '' ? NaN : Number(t);
         }
-        function stkFindItem(code, name) {
-            const c = stkNorm(code), n = stkNorm(name);
-            if (c) { const hit = itemsData.filter(i => stkNorm(i.code) === c); if (hit.length === 1) return { item: hit[0] }; if (hit.length > 1) return { err: 'الكود مكرر في أكثر من صنف' }; }
-            if (n) { const hit = itemsData.filter(i => stkNorm(i.name) === n); if (hit.length === 1) return { item: hit[0] }; if (hit.length > 1) return { err: 'الاسم مكرر في أكثر من صنف — استخدم الكود' }; }
+        function stkFindItem(code, name, supplier) {
+            const c = stkNorm(code), n = stkNorm(name), sp = stkNorm(supplier);
+            const bySup = list => { if (list.length <= 1 || !sp) return list; const f = list.filter(i => stkNorm(i.supplier) === sp); return f.length ? f : list.filter(i => stkNorm(i.supplier).includes(sp) || sp.includes(stkNorm(i.supplier))); };
+            if (c) { const hit = bySup(itemsData.filter(i => stkNorm(i.code) === c)); if (hit.length === 1) return { item: hit[0] }; if (hit.length > 1) return { err: 'الكود مكرر في أكثر من صنف' }; }
+            if (n) { const hit = bySup(itemsData.filter(i => stkNorm(i.name) === n)); if (hit.length === 1) return { item: hit[0] }; if (hit.length > 1) return { err: 'الصنف عند أكثر من مورد — اكتب المورد أو الكود' }; }
             return { err: 'الصنف غير موجود' + ((code || name) ? ': ' + (code || name) : '') };
         }
+        // تحويل خلية التاريخ (نص / رقم Excel / Date) إلى وقت محلي (12 ظهراً) — 0 لو فارغ، NaN لو غير مفهوم
+        function stkParseDate(v) {
+            if (v === null || v === undefined || String(v).trim() === '') return 0;
+            const mk = (y, m, d) => { const t = new Date(y, m - 1, d, 12).getTime(); return (m >= 1 && m <= 12 && d >= 1 && d <= 31 && !isNaN(t)) ? t : NaN; };
+            if (v instanceof Date) return mk(v.getFullYear(), v.getMonth() + 1, v.getDate());
+            if (typeof v === 'number' && v > 20000 && v < 80000) { const u = new Date(Math.round((v - 25569) * 86400000)); return mk(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate()); }
+            const t = String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+            let m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/); if (m) return mk(+m[1], +m[2], +m[3]);
+            m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/); if (m) return mk(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+            return NaN;
+        }
+        function stkIsoDate(ts) { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 
         // ---------- 3) نافذة الاستيراد والتصدير ----------
         const STK_IMPORTS = {
@@ -116,7 +131,7 @@
             in: { title: '⬇️ وارد', desc: 'إضافة كميات واردة للمخزن (فاتورة مورد، مرتجع...). اكتب الكمية للأصناف الواردة فقط.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
             out: { title: '⬆️ منصرف', desc: 'صرف كميات من المخزن (بيع، تسليم...). اكتب الكمية للأصناف المصروفة فقط.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية', 'رقم الإذن', 'الجهة', 'ملاحظات'] },
             count: { title: '🧮 جرد / تحديث الكميات المتاحة', desc: 'الكمية في الملف = الرصيد الفعلي؛ يسجل النظام الفرق كتسوية جرد.', cols: ['الكود', 'الصنف', 'الوحدة', 'الكمية الفعلية', 'ملاحظات'] },
-            price: { title: '💲 تحديث الأسعار', desc: 'السعر الأساسي الجديد لكل صنف (قبل الضريبة) مع حفظه في سجل الأسعار وتسجيل تاريخ السعر.', cols: ['الكود', 'الصنف', 'الوحدة', 'السعر الجديد'] }
+            price: { title: '💲 تحديث الأسعار', desc: 'السعر الأساسي الجديد لكل صنف (قبل الضريبة) + المورد (لتمييز الصنف المتكرر) + تاريخ التسعير (اختياري، الافتراضي اليوم).', cols: ['الكود', 'الصنف', 'المورد', 'الوحدة', 'السعر الجديد', 'تاريخ التسعير'] }
         };
         let stkImportType = null;
 
@@ -167,8 +182,8 @@
             showToast('✅ تم تصدير سجل الحركات (' + k.toUpperCase() + ')');
         }
         function stkExportPrices() {
-            const rows = itemsData.map(it => [it.code, it.name, it.unit, Number(it.price || 0), it.supplier || '', getItemPriceDateText(it)]);
-            const k = stkSaveTable('items_prices_' + stkToday(), ['الكود', 'الصنف', 'الوحدة', 'السعر', 'المورد', 'تاريخ السعر'], rows);
+            const rows = itemsData.map(it => [it.code, it.name, it.unit, Number(it.price || 0), it.supplier || '', stkIsoDate(getItemPriceTs(it))]);
+            const k = stkSaveTable('items_prices_' + stkToday(), ['الكود', 'الصنف', 'الوحدة', 'السعر', 'المورد', 'تاريخ التسعير'], rows);
             showToast('✅ تم تصدير الأصناف والأسعار (' + k.toUpperCase() + ')');
         }
         function stkTemplateItems() {
@@ -186,7 +201,7 @@
                 const qty = type === 'opening' ? Number(r.opening || 0)
                     : type === 'count' ? Number(r.balance || 0)
                     : type === 'price' ? Number(it.price || 0) : '';
-                return def.cols.map(c => c === 'الكود' ? it.code : c === 'الصنف' ? it.name : c === 'الوحدة' ? (it.unit || '')
+                return def.cols.map(c => c === 'الكود' ? it.code : c === 'الصنف' ? it.name : c === 'الوحدة' ? (it.unit || '') : c === 'المورد' ? (it.supplier || '') : c === 'تاريخ التسعير' ? stkIsoDate(getItemPriceTs(it))
                     : (c === 'الكمية' || c === 'الكمية الفعلية' || c === 'السعر الجديد') ? qty : '');
             });
             const k = stkSaveTable('نموذج_' + type, def.cols, rows);
@@ -209,16 +224,21 @@
                 const rowNo = idx + 2;
                 const code = String(stkPickCol(r, 'code')).trim(), name = String(stkPickCol(r, 'name')).trim();
                 if (!code && !name) return;
-                const found = stkFindItem(code, name);
+                const found = stkFindItem(code, name, String(stkPickCol(r, 'supplier')).trim());
                 if (found.err) { errors.push('سطر ' + rowNo + ': ' + found.err); return; }
                 const item = found.item;
                 if (type === 'price') {
                     if (String(stkPickCol(r, 'price')).trim() === '') return; // سطر فارغ في نموذج كل المنتجات
                     const p = stkNumParse(stkPickCol(r, 'price'));
                     if (!(p > 0)) { errors.push('سطر ' + rowNo + ': سعر غير صحيح (' + item.code + ')'); return; }
-                    const old = Number(item.price || 0);
-                    if (Math.abs(old - p) < 0.005) return;
-                    plan.push({ item, price: p, old, rowNo });
+                    const dts = stkParseDate(stkPickCol(r, 'pdate'));
+                    if (isNaN(dts)) { errors.push('سطر ' + rowNo + ': تاريخ التسعير غير مفهوم (' + item.code + ') — استخدم شكل 2026-12-31'); return; }
+                    const old = Number(item.price || 0), oldTs = getItemPriceTs(item);
+                    const ts = dts || Date.now();
+                    const priceChanged = Math.abs(old - p) >= 0.005;
+                    const dateChanged = !!dts && stkIsoDate(dts) !== stkIsoDate(oldTs);
+                    if (!priceChanged && !dateChanged) return;
+                    plan.push({ item, price: p, old, ts, oldTs, priceChanged, rowNo });
                     return;
                 }
                 if (String(stkPickCol(r, 'qty')).trim() === '') return; // سطر فارغ في نموذج كل المنتجات
@@ -245,7 +265,7 @@
             document.getElementById('stkToolsTitle').textContent = def.title;
             const negs = type === 'out' ? plan.filter(p => p.qty > p.bal).length : 0;
             const lines = plan.slice(0, 40).map(p => {
-                const right = type === 'price' ? (stkNum(p.old) + ' ← <b>' + stkNum(p.price) + '</b>') :
+                const right = type === 'price' ? ('🏭 ' + escHtml(p.item.supplier || '—') + ' • ' + (p.priceChanged ? stkNum(p.old) + ' ← <b>' + stkNum(p.price) + '</b>' : 'السعر كما هو <b>' + stkNum(p.price) + '</b>') + ' • 📅 ' + fmtPriceDate(p.oldTs) + ' ← <b>' + fmtPriceDate(p.ts) + '</b>') :
                     type === 'opening' ? ('الافتتاحي ' + stkNum(p.cur) + ' ← <b>' + stkNum(p.qty) + '</b> (' + (p.diff > 0 ? '+' : '−') + stkNum(Math.abs(p.diff)) + ')') :
                     type === 'count' ? ('الدفتري ' + stkNum(p.bal) + ' ← الفعلي <b>' + stkNum(p.qty) + '</b> (' + (p.diff > 0 ? '+' : '−') + stkNum(Math.abs(p.diff)) + ')') :
                     ((type === 'out' ? '−' : '+') + '<b>' + stkNum(p.qty) + '</b>');
@@ -280,10 +300,16 @@
             stkSyncLine(stkPendingCount() ? ('⏳ ' + stkPendingCount() + ' حركة لم تُرفع بعد — ستُرفع تلقائياً') : '☁️ متزامن سحابياً');
         }
 
-        function stkBulkSetPrice(item, newBase, note) {
+        function stkBulkSetPrice(item, newBase, note, ts) {
+            ts = Number(ts) || Date.now();
             const old = Number(item.price || 0);
-            if (Math.abs(old - newBase) < 0.005) return null;
-            recordPriceChangeHistory(item, old, newBase, note);
+            if (Math.abs(old - newBase) < 0.005) {
+                // السعر كما هو — نحدّث تاريخ التسعير فقط
+                stampPriceDate(item.id, ts);
+                if (!customItems.some(c => String(c.id) === String(item.id))) setItemOverride(item.id, { p: item.price, pt: ts });
+                return {};
+            }
+            recordPriceChangeHistory(item, old, newBase, note, ts);
             item.price = newBase;
             appState.cartLines.forEach(l => { if (String(l.itemId) === String(item.id)) l.customBasePrice = newBase; });
             const custom = customItems.find(c => String(c.id) === String(item.id));
@@ -294,7 +320,7 @@
             }
             basePriceOverrides[String(item.id)] = newBase;
             localStorage.setItem('arex_base_price_overrides_v1', JSON.stringify(basePriceOverrides));
-            setItemOverride(item.id, { p: newBase });
+            setItemOverride(item.id, { p: newBase, pt: ts });
             return {};
         }
 
@@ -305,7 +331,7 @@
             if (!who) { showToast('الاسم إلزامي لتسجيل الحركات'); return; }
             if (type === 'price') {
                 const customs = [];
-                plan.forEach(p => { const r = stkBulkSetPrice(p.item, p.price, 'تحديث أسعار من ملف: ' + fileName); if (r && r.custom) customs.push(r.custom); });
+                plan.forEach(p => { const r = stkBulkSetPrice(p.item, p.price, 'تحديث أسعار من ملف: ' + fileName, p.ts); if (r && r.custom) customs.push(r.custom); });
                 savePendingPriceOverrides(); saveCartLines(); syncItemsStorage(); if (typeof updateFloatingBar === 'function') updateFloatingBar();
                 stkDone('تم تحديث ' + plan.length + ' سعر');
                 customs.forEach(async c => {

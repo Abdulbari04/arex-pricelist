@@ -37,7 +37,7 @@
         async function setItemOverride(itemId, patch) {
             const key = String(itemId);
             const ov = Object.assign({}, itemOverrides[key] || {}, patch, { t: Date.now(), _pending: true });
-            if (patch && patch.p !== undefined) ov.pt = ov.t;   // وقت آخر تعديل للسعر (يُزامَن سحابياً)
+            if (patch && patch.p !== undefined && patch.pt === undefined) ov.pt = ov.t;   // وقت آخر تعديل للسعر (يُزامَن سحابياً)
             itemOverrides[key] = ov;
             saveItemOverrides();
             applyItemOverrides();

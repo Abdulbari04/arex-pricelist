@@ -10,6 +10,7 @@
             const grid = document.getElementById('productsGrid');
             const countBadge = document.getElementById('activeCatalogCount');
             if (!grid) return;
+            buildSupplierGroups();
 
             const searchTerm = (document.getElementById('catalogSearchInput')?.value || '').trim().toLowerCase();
             const supplierVal = document.getElementById('supplierFilter')?.value || 'all';

@@ -204,14 +204,47 @@
             return '<div class="bx-pdate ' + cls + '" title="تاريخ آخر تحديث لسعر الصنف">📅 تاريخ السعر: <b>' + fmtPriceDate(ts) + '</b> <span class="age">(' + priceAgeText(ts) + ')</span></div>';
         }
 
-        function recordPriceChangeHistory(item, oldPrice, newPrice, refNote = 'تعديل إدارة الأسعار') {
+        // ---------- نفس الصنف عند أكثر من مورد: تجميع بالاسم ----------
+        let _supGroups = {};
+        function supGroupKey(item) { return (typeof stkNorm === 'function' ? stkNorm(item.name) : String(item.name || '').trim().toLowerCase()); }
+        function buildSupplierGroups() {
+            const g = {};
+            itemsData.forEach(it => {
+                if (!it || it.category === SYS_SYNC_CATEGORY || it.disabled) return;
+                const k = supGroupKey(it); if (!k) return;
+                (g[k] || (g[k] = [])).push(it);
+            });
+            _supGroups = g;
+            return g;
+        }
+        function getSupplierGroup(item) {
+            const list = _supGroups[supGroupKey(item)];
+            return (list && list.length > 1 && list.some(i => String(i.id) === String(item.id))) ? list : null;
+        }
+        // صندوق «أسعار الموردين» لنفس الصنف (الأرخص عليه ⭐)
+        function supplierPricesHtml(item, withTitle = true) {
+            const grp = getSupplierGroup(item); if (!grp) return '';
+            const min = Math.min(...grp.map(i => getEffectivePrice(i)));
+            const rows = grp.slice().sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b)).map(i => {
+                const me = String(i.id) === String(item.id);
+                const cheap = Math.abs(getEffectivePrice(i) - min) < 0.005;
+                return '<button type="button" class="sp-row' + (me ? ' me' : '') + '" onclick="event.stopPropagation();openProductPage(\'' + escHtml(i.id) + '\')">' +
+                    '<span class="sp-sup">' + (cheap ? '⭐ ' : '') + escHtml(i.supplier || 'غير محدد') + '</span>' +
+                    '<span class="sp-date">' + getItemPriceDateText(i) + '</span>' +
+                    '<span class="sp-price">' + formatNum(getEffectivePrice(i)) + '</span></button>';
+            }).join('');
+            return '<div class="sp-box">' + (withTitle ? '<div class="sp-title">🏭 نفس الصنف عند ' + grp.length + ' موردين</div>' : '') + rows + '</div>';
+        }
+
+        function recordPriceChangeHistory(item, oldPrice, newPrice, refNote = 'تعديل إدارة الأسعار', ts = 0) {
             if (!item || Math.abs(oldPrice - newPrice) < 0.01) return;
-            stampPriceDate(item.id);
+            ts = Number(ts) || Date.now();
+            stampPriceDate(item.id, ts);
             const currentList = getItemPriceHistory(item).map(entry => ({ ...entry, isCurrent: false }));
-            const todayStr = new Date().toLocaleDateString('ar-EG');
+            const todayStr = new Date(ts).toLocaleDateString('ar-EG');
             currentList.unshift({
                 date: todayStr,
-                ts: Date.now(),
+                ts: ts,
                 price: Number(newPrice),
                 ref: refNote,
                 isCurrent: true

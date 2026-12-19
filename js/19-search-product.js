@@ -107,8 +107,10 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                 '</div>' +
                 '<div class="bx-body">' +
                     '<div class="bx-name" onclick="openProductPage(\'' + id + '\')" title="' + escHtml(item.name) + '">' + escHtml(item.name) + '</div>' +
+                    '<div class="bx-sup">🏭 ' + escHtml(item.supplier || 'غير محدد') + '</div>' +
                     stkBadgeHtml(item) +
                     priceDateHtml(item) +
+                    supplierPricesHtml(item) +
                     '<div class="bx-prow"><span class="bx-price">' + bxMoney(effPrice) + ' ج.م</span></div>' +
                     '<div class="bx-actions">' + bxCartRow(item, qty, isPipe) + '</div>' +
                 '</div></div>';
@@ -199,18 +201,26 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                 return;
             }
 
-            const rows = matches.slice(0, 8).map(item => {
+            buildSupplierGroups();
+            // تجميع النتائج: الصنف المتكرر عند أكثر من مورد يظهر مرة واحدة وتحته سطر لكل مورد
+            const groups = []; const seen = {};
+            matches.forEach(it => {
+                const k = supGroupKey(it);
+                if (seen[k] === undefined) { seen[k] = groups.length; groups.push([]); }
+                groups[seen[k]].push(it);
+            });
+            const rowHtml = item => {
                 const qty = getItemTotalCartQty(item.id);
                 const info = stkInfo(item.id);
                 const bal = info ? info.balance : 0;
                 const st = info ? info.status : 'zero';
                 const stNote = st === 'out' ? ' • نفد' : (st === 'low' ? ' • منخفض' : '');
                 return `
-                    <div class="flex items-center gap-2 p-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                    <div class="flex items-center gap-2 py-1.5">
                         <button type="button" onclick="openProductPage('${item.id}')" class="flex-1 min-w-0 text-right">
-                            <span class="block text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">${escHtml(item.name)}</span>
-                            <span class="block text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 mt-0.5">🏭 ${escHtml(item.supplier || 'غير محدد')} <span class="text-slate-300 dark:text-slate-600">•</span> ${escHtml(item.code)}</span>
-                            <span class="hs-stock ${st}">📦 المتاح بالمخزن: <b>${stkNum(bal)}</b> ${escHtml(item.unit || '')}${stNote}</span>
+                            <span class="block text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300">🏭 <b class="font-black text-slate-800 dark:text-slate-100">${escHtml(item.supplier || 'غير محدد')}</b> <span class="text-slate-300 dark:text-slate-600">•</span> ${escHtml(item.code)}</span>
+                            <span class="hs-stock ${st}">📦 المتاح: <b>${stkNum(bal)}</b> ${escHtml(item.unit || '')}${stNote}</span>
+                            <span class="hs-date">📅 ${getItemPriceDateText(item)}</span>
                         </button>
                         <div class="text-left shrink-0">
                             <div class="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400">${formatNum(getEffectivePrice(item))}</div>
@@ -220,8 +230,17 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                             +
                             ${qty > 0 ? `<span class="absolute -top-1.5 -left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">✓</span>` : ''}
                         </button>
-                    </div>
-                `;
+                    </div>`;
+            };
+            const rows = groups.slice(0, 8).map(grp => {
+                const min = Math.min(...grp.map(i => getEffectivePrice(i)));
+                const multi = grp.length > 1;
+                const body = grp.slice().sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b)).map(rowHtml).join('<div class="border-t border-dashed border-slate-200 dark:border-slate-700"></div>');
+                return `
+                    <div class="p-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                        <div class="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">${escHtml(grp[0].name)}${multi ? ` <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black">${grp.length} موردين • الأرخص ${formatNum(min)}</span>` : ''}</div>
+                        ${body}
+                    </div>`;
             }).join('');
 
             box.innerHTML = `
@@ -372,6 +391,7 @@ const BX_ICONS = {"cart": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"
                     : 'غير محدد'],
                 ['حالة الضريبة', item.taxInclusive ? 'السعر المسجل شامل ضريبة 14%' : 'السعر المسجل غير شامل الضريبة'],
                 ['تاريخ السعر', `<span class="font-black">${getItemPriceDateText(item)}</span> <span class="text-xs text-slate-400">(${priceAgeText(getItemPriceTs(item))})</span>`],
+                ...(getSupplierGroup(item) ? [['أسعار الموردين لنفس الصنف', supplierPricesHtml(item, false)]] : []),
                 ...(item.createdAt ? [['تاريخ الإضافة', esc(item.createdAt)]] : []),
                 ['حالة الصنف', isPending ? '⏳ تحت المراجعة' : '✓ معتمد'],
                 ['مصدر الصنف', isBaseItem ? 'قائمة الأصناف الأساسية' : 'مضاف سحابياً'],
